@@ -42,8 +42,7 @@
   <section class="card">
     <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
     <div class="row">
-      <button class="btn" id="startVoice">🎙 شروع شنود دستیار</button>
-      <button class="btn secondary" id="micTest">🎙 آزمایش میکروفون داخل برنامه</button>
+      <button class="btn" id="startVoice">🎙 فعال‌سازی میکروفون و انتظار برای «سینتکس»</button>
       <button class="btn secondary" id="speakText">خواندن متن گزارش</button>
     </div>
     <div class="field wide" style="margin-top:12px">
@@ -89,7 +88,7 @@
   // Guided intake follows the official SYNTAX Score question structure.
   // This prototype records answers only; it does not calculate a clinical score.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, selectedVoice = null, microphoneTestMode = false;
+  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, selectedVoice = null;
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
@@ -290,16 +289,7 @@
     recognition.onresult = event => {
       const result = event.results[event.results.length - 1];
       if (!result || !result.isFinal) return;
-      const transcript = result[0].transcript.trim();
-      if (microphoneTestMode) {
-        $("report").value += ($("report").value ? "\\n" : "") + transcript;
-        microphoneTestMode = false;
-        listeningRequested = false;
-        stopListening();
-        status("میکروفون و تشخیص گفتار کار کردند. متن دریافت‌شده: «" + transcript + "»");
-        return;
-      }
-      handleSpeech(transcript);
+      handleSpeech(result[0].transcript.trim());
     };
     recognition.onerror = event => {
       listening = false;
@@ -328,18 +318,11 @@
       status("درخواست دسترسی میکروفون؛ اگر مرورگر پرسید، اجازه دهید.");
       startListening();
     };
-    $("startVoice").addEventListener("click", () => { microphoneTestMode = false; activate(); });
-    $("micTest").addEventListener("click", () => {
-      if (!recognition) { status("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود."); return; }
-      microphoneTestMode = true;
-      listeningRequested = true;
-      status("آزمایش میکروفون: اجازه دسترسی را بدهید و یک جمله فارسی بگویید.");
-      startListening();
-    });
+    $("startVoice").addEventListener("click", activate);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopListening(); else startListening();
     });
-    status("برای آزمایش مستقیم میکروفون، دکمه «آزمایش میکروفون داخل برنامه» را بزنید. برای شروع گفت‌وگوی سینتکس، دکمه «شروع شنود دستیار» را انتخاب کنید.");
+    status("یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «سینتکس» تا دستیار سؤال اول را مطرح کند.");
   }
 
   function loadVoices() {
