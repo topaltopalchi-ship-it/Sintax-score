@@ -8,7 +8,7 @@ let tts = null;
 self.Module = {
   locateFile(path, scriptDirectory = "") {
     if (TTS_BINARY_FILES.has(path)) {
-      return new URL("../tts-cache/" + path, self.location.href).href;
+      return new URL("../tts-source/" + path, self.location.href).href;
     }
     return scriptDirectory + path;
   },
