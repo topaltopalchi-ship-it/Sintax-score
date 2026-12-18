@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const SOURCE_BASE = "https://github.com/topaltopalchi-ship-it/Sintax-score/releases/download/persian-mana-tts-prototype/";
+  const SOURCE_BASE = new URL("./tts-source/", document.baseURI).href;
   const CACHE_NAME = "cardio-voice-tts-mana-v2";
   const ASSETS = [
     { name: "sherpa-onnx-wasm-main-tts.data", size: 127075910 },
