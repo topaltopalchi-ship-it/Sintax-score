@@ -163,7 +163,7 @@
       if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ شماره سگمنت‌های پایین‌دست را وارد نکنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
     }
     if(q.key==="dominance"){
-      questions.push({key:"lesionCount",prompt:"چَند ضایِعِه با تَنگیِ پَنجاه دَرْصَد یا بیشتَر، دَر رَگی با قُطْرِ حَدّاقَل یِک و نیم میلی‌مِتْر وُجود دارَد؟ تِعداد را اَز رویِ گُزینه‌ها اِنْتِخاب کُنید.",type:"count"});
+      questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.",type:"count"});
       askNext();return;
     }
     if(q.key==="lesionCount"){const n=Number(answer);questions=questions.slice(0,2);addLesionQuestions(n);askNext();return;}
@@ -216,7 +216,7 @@
   function buildQuestions(lesionCount) {
     questions = [
       { key: "dominance", prompt: "خون‌رَسانیِ غالِبِ قَلْب اَز طَرفِ کُرونَرِ راست اَست یا چَپ؟ گُزینهٔ «راست» یا «چَپ» را اِنْتِخاب کُنید. «کُو غالب» دَر این اِمْتیاز گُزینه نَدارَد.", type: "dominance" },
-      { key: "lesionCount", prompt: "تِعدادِ ضایِعاتی که دَر رَگِ با قُطْرِ حَدّاقَل یِک و نیم میلی‌مِتْر، تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند چَند تا اَست؟ اَز رویِ شُماره‌ها، یِک تا دَوازْدَه را اِنْتِخاب کُنید.", type: "count" }
+      { key: "lesionCount", prompt: "تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.", type: "count" }
     ];
     addLesionQuestions(lesionCount);
     questionIndex = -1;
