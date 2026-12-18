@@ -358,7 +358,7 @@
     recognition.onend = () => {
       listening = false;
       starting = false;
-      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 500);
+      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 120);
     };
     const activate = () => {
       if (listeningRequested) return;
