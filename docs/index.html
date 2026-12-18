@@ -209,9 +209,9 @@
     }
     if(q.key==="dominance"){
       if(answers.narrativeLesionCount){
-        questions.push({key:"confirmNarrativeLesionCount",prompt:"اَز شَرحِ شُما تِعدادِ ضایِعات را " + answers.narrativeLesionCount + " مورد تَشْخیص دادَم. آیا این تِعداد دُرُست اَست؟ «بَله» یا «خِیرْ»؟",type:"yesno"});
+        questions.push({key:"confirmNarrativeLesionCount",prompt:"تِعدادِ ضایِعات " + answers.narrativeLesionCount + " تا اَست؛ دُرُست اَست؟ بَله یا خِیرْ؟",type:"yesno"});
       } else {
-        questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.",type:"count"});
+        questions.push({key:"lesionCount",prompt:"چَند ضایِعِه وُجود دارَد؟ فَقَط عَدَد را بِگویید.",type:"count"});
       }
       askNext();return;
     }
