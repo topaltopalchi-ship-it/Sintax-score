@@ -308,13 +308,11 @@
       status("درخواست دسترسی میکروفون؛ اگر مرورگر پرسید، اجازه دهید.");
       startListening();
     };
-    document.addEventListener("pointerdown", activate, { once: true, capture: true });
-    document.addEventListener("keydown", activate, { once: true, capture: true });
     $("startVoice").addEventListener("click", activate);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopListening(); else startListening();
     });
-    status("برای فعال شدن میکروفون، یک بار صفحه را لمس کنید؛ سپس بگویید «سینتکس».");
+    status("برای شنود دستیار، دکمه «شروع شنود دستیار» را بزنید؛ برای ورودی بومی گوشی، دکمه آزمایش صفحه‌کلید را انتخاب کنید.");
   }
 
   function loadVoices() {
