@@ -1,5 +1,5 @@
 const APP_BASE = new URL(".", self.location.href).pathname;
-const APP_CACHE = "cardio-voice-app-v6";
+const APP_CACHE = "cardio-voice-app-v7";
 const TTS_CACHE = "cardio-voice-tts-v1";
 const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest"];
 
@@ -25,7 +25,12 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith(APP_BASE + "tts-source/")) {\n    event.respondWith(fetch(event.request, { cache: "no-store" }));\n    return;\n  }\n\n  if (url.pathname.startsWith(APP_BASE + "tts-cache/")) {
+  if (url.pathname.startsWith(APP_BASE + "tts-source/")) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
+    return;
+  }
+
+  if (url.pathname.startsWith(APP_BASE + "tts-cache/")) {
     event.respondWith(
       caches.open(TTS_CACHE).then(cache =>
         cache.match(event.request).then(response =>
