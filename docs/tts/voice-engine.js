@@ -198,11 +198,15 @@
         if (oldResponse) { await cache.put(key, oldResponse.clone()); break; }
       }
     }
+    const missingBytes = (await Promise.all(ASSETS.map(async asset =>
+      await cache.match(cacheKey(asset.name)) ? 0 : asset.size
+    ))).reduce((sum, size) => sum + size, 0);
     const storage = navigator.storage && navigator.storage.estimate
       ? await navigator.storage.estimate() : null;
     if (storage && Number.isFinite(storage.quota) &&
-        storage.quota - (storage.usage || 0) < TOTAL_BYTES * 1.1) {
-      throw new Error("فضای خالی گوشی برای دریافت کامل مدل کافی نیست. حدود ۲۴۴ مگابایت فضای خالی لازم است.");
+        storage.quota - (storage.usage || 0) < missingBytes * 1.1) {
+      throw new Error("فضای خالی گوشی برای دریافت فایل‌های باقی‌مانده کافی نیست. حدود " +
+        Math.ceil(missingBytes / 1000000) + " مگابایت فضای خالی لازم است.");
     }
     if (navigator.storage && navigator.storage.persist) {
       try { await navigator.storage.persist(); } catch (_) {}
