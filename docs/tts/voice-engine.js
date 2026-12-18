@@ -203,7 +203,7 @@
       ? await navigator.storage.estimate() : null;
     if (storage && Number.isFinite(storage.quota) &&
         storage.quota - (storage.usage || 0) < TOTAL_BYTES * 1.1) {
-      throw new Error("فضای خالی گوشی برای دریافت کامل مدل کافی نیست. حدود ۲۴۴ مگابایت فضای خالی لازم است.");
+      throw new Error("فضای خالی گوشی برای دریافت کامل مدل کافی نیست. حدود ۱۷۷ مگابایت فضای خالی لازم است.");
     }
     if (navigator.storage && navigator.storage.persist) {
       try { await navigator.storage.persist(); } catch (_) {}
