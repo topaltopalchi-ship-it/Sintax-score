@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/deploy-pages.yml"
       - "public/**"
+      - "docs/**"
 
 permissions:
   contents: read
@@ -36,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euxo pipefail
-          mkdir -p public/tts-source
+          mkdir -p public/tts-source docs/tts-source
           gh release download persian-gyro-tts-prototype \
             --repo "$GITHUB_REPOSITORY" \
             --dir public/tts-source \
@@ -45,7 +46,9 @@ jobs:
             --pattern "piper-phonemize-wasm-main.data" \
             --pattern "piper-phonemize-wasm-main.wasm"
           test "$(find public/tts-source -type f | wc -l)" -eq 4
-          du -sh public/tts-source
+          cp public/tts-source/* docs/tts-source/
+          test "$(find docs/tts-source -type f | wc -l)" -eq 4
+          du -sh public/tts-source docs/tts-source
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
