@@ -78,7 +78,7 @@ jobs:
           node --check docs/tts/voice-worker.js
           node --check docs/tts/sherpa-onnx-wasm-main-tts.js
           ! grep -q 'filename:"/mana.onnx"' docs/tts/sherpa-onnx-wasm-main-tts.js
-          grep -q 'loadPackage({files:[],remote_package_size:0})' docs/tts/sherpa-onnx-wasm-main-tts.js
+          grep -Fq 'loadPackage({files:[],remote_package_size:0})' docs/tts/sherpa-onnx-wasm-main-tts.js
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
