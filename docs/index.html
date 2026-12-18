@@ -104,6 +104,26 @@
   const $ = id => document.getElementById(id);
   const status = (message) => { $("voiceStatus").textContent = message; };
 
+  // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
+  function correctPersianPrompt(text) {
+    return String(text)
+      .replace(/کُرونَر/g, "کُرونِر")
+      .replace(/کُرونَری/g, "کُرونِری")
+      .replace(/کرونری/g, "کُرونِری")
+      .replace(/بِه/g, "به")
+      .replace(/کْه/g, "که")
+      .replace(/نَدادِه/g, "نَدادَه")
+      .replace(/رَسیده/g, "رِسیده")
+      .replace(/خون‌رَسانی/g, "خون‌رِسانی")
+      .replace(/سِه(?=\s|‌|-|،|؛|؟|\.|$)/g, "سَه")
+      .replace(/سِه‌شاخه/g, "سَه‌شاخه")
+      .replace(/سِه ماه/g, "سَه ماه")
+      .replace(/سِه رَقَم/g, "سَه رَقَم")
+      .replace(/بَینِ?/g, "بین")
+      .replace(/شاخِه/g, "شاخه")
+      .replace(/اَلْگوی/g, "اُلگوی");
+  }
+
   // Guided intake follows the official SYNTAX Score question structure.
   // This prototype records answers only; it does not calculate a clinical score.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -129,7 +149,7 @@
   function renderQuestion(q) {
     const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
     if(!q){panel.hidden=true;return;}
-    panel.hidden=false;$("currentQuestion").textContent=q.prompt;choices.replaceChildren();entry.hidden=true;input.value="";
+    panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
@@ -185,6 +205,7 @@
     askNext();
   }
   function speakPrompt(message) {
+    message = correctPersianPrompt(message);
     status(message);
     if (!window.PersianTTS || !window.PersianTTS.isReady()) {
       status("صدای فارسی آماده نیست؛ ابتدا موتور فارسی را دانلود و آماده کنید.");
