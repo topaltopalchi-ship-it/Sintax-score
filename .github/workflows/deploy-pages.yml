@@ -2,6 +2,12 @@ name: Deploy SYNTAX voice prototype to GitHub Pages
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - voice-dialogue-prototype
+    paths:
+      - ".github/workflows/deploy-pages.yml"
+      - "public/**"
 
 permissions:
   contents: read
@@ -24,6 +30,22 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
+      - name: Download Persian TTS binaries into same-origin Pages assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          mkdir -p public/tts-source
+          gh release download persian-gyro-tts-prototype \
+            --repo "$GITHUB_REPOSITORY" \
+            --dir public/tts-source \
+            --pattern "sherpa-onnx-wasm-main-tts.data" \
+            --pattern "sherpa-onnx-wasm-main-tts.wasm" \
+            --pattern "piper-phonemize-wasm-main.data" \
+            --pattern "piper-phonemize-wasm-main.wasm"
+          test "$(find public/tts-source -type f | wc -l)" -eq 4
+          du -sh public/tts-source
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
