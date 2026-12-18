@@ -44,6 +44,21 @@ jobs:
           done
           du -sh docs/tts/onnxruntime
 
+      - name: Stage Sherpa and Piper model files on the same site origin
+        run: |
+          set -euxo pipefail
+          mkdir -p docs/tts-source
+          BASE="https://github.com/topaltopalchi-ship-it/Sintax-score/releases/download/persian-mana-tts-prototype"
+          for file in \
+            sherpa-onnx-wasm-main-tts.data \
+            sherpa-onnx-wasm-main-tts.wasm \
+            piper-phonemize-wasm-main.data \
+            piper-phonemize-wasm-main.wasm; do
+            curl -fL --retry 4 --retry-delay 3 "$BASE/$file" -o "docs/tts-source/$file"
+            test -s "docs/tts-source/$file"
+          done
+          du -sh docs/tts-source
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
