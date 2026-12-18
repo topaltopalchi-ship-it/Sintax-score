@@ -20,6 +20,13 @@
     textarea,input,select{width:100%;background:#0b1728;border:1px solid #304762;border-radius:11px;color:var(--text);padding:11px;font:inherit;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--teal)}textarea{min-height:110px;resize:vertical}
     label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field{min-width:130px;margin-bottom:10px}.field.wide{flex-basis:100%}
     .hint{font-size:12px;color:var(--muted);margin:8px 0 0}.status{font-size:12px;color:var(--teal);min-height:22px;margin-top:8px}
+    .question-panel{margin-top:12px;padding:13px;border:1px solid #365573;border-radius:14px;background:#0b1728}
+    .current-question{font-weight:bold;font-size:15px;line-height:1.9;margin-bottom:12px}
+    .answer-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .answer-choices .btn{min-height:44px;padding:8px;font-size:14px}
+    .answer-entry{display:flex;gap:8px;margin-top:10px}.answer-entry input{min-width:0;flex:1}
+    @media(max-width:420px){.answer-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.answer-entry{flex-direction:column}}
+
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesion{background:#0b1728;border:1px solid #29415e;border-radius:13px;padding:11px;margin-top:9px;font-size:13px}.lesion strong{color:var(--teal)}
     .empty{color:var(--muted);font-size:13px;padding:10px 0}.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scorebox{background:#0b1728;border:1px dashed #3c5874;border-radius:13px;padding:13px}.scorebox b{display:block;font-size:14px}.scorebox span{font-size:12px;color:var(--muted)}
     .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}
@@ -57,6 +64,14 @@
       <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
     </div>
     <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن کلمه «سینتکس» است؛ پس از آن سؤال‌ها را یکی‌یکی می‌پرسد.</div>
+    <div id="questionPanel" class="question-panel" hidden>
+      <div id="currentQuestion" class="current-question"></div>
+      <div id="answerChoices" class="answer-choices"></div>
+      <div id="answerEntry" class="answer-entry" hidden>
+        <input id="answerInput" type="text" inputmode="text" autocomplete="off" placeholder="پاسخ را وارد کنید">
+        <button class="btn" id="submitAnswer" type="button">ثبت پاسخ</button>
+      </div>
+    </div>
     <p class="hint">ورودی صدا از تشخیص گفتار اندروید/مرورگر استفاده می‌کند؛ خروجی با موتور فارسی ذخیره‌شده در همین سایت تولید می‌شود. پس از دانلود اولیه، تولید صدای فارسی به اینترنت نیاز ندارد.</p>
   </section>
 
@@ -110,6 +125,42 @@
     starting = false;
     try { recognition.stop(); } catch (_) {}
   }
+  function renderQuestion(q) {
+    const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
+    if(!q){panel.hidden=true;return;}
+    panel.hidden=false;$("currentQuestion").textContent=q.prompt;choices.replaceChildren();entry.hidden=true;input.value="";
+    const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
+    if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
+    else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
+    else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
+    else if(q.type==="number"){entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="30";input.placeholder="عدد را وارد کنید";}
+    else if(q.type==="segments"){entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder="شماره سگمنت‌ها؛ مثال: ۶، ۷، ۸";}
+    else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
+    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":"پاسخ را وارد کنید";}
+  }
+  function submitAnswer(q,raw){
+    if(!sessionActive||questions[questionIndex]!==q)return;
+    const answer=interpretAnswer(q,String(raw));
+    if(answer===null){status("پاسخ معتبر تشخیص داده نشد. از گزینه‌های روی صفحه استفاده کنید یا پاسخ را دوباره بگویید.");return;}
+    acceptAnswer(q,answer);
+  }
+  $("submitAnswer").addEventListener("click",()=>{const q=questions[questionIndex];if(q)submitAnswer(q,$("answerInput").value.trim());});
+  $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
+  function acceptAnswer(q,answer){
+    answers[q.key]=answer;
+    $("report").value+=($("report").value?"\\n":"")+q.key+": "+answer;
+    if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
+      const sk=q.key.replace("_totalOcclusion","_segments");
+      const segs=(answers[sk]||"").split(",").map(x=>x.trim()).filter(Boolean);
+      if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ شماره سگمنت‌های پایین‌دست را وارد نکنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
+    }
+    if(q.key==="dominance"){
+      questions.push({key:"lesionCount",prompt:"چند ضایعه با تنگی ۵۰ درصد یا بیشتر در رگی با قطر حداقل ۱٫۵ میلی‌متر وجود دارد؟ تعداد را انتخاب کنید.",type:"count"});
+      askNext();return;
+    }
+    if(q.key==="lesionCount"){const n=Number(answer);questions=questions.slice(0,2);addLesionQuestions(n);askNext();return;}
+    askNext();
+  }
   function speakPrompt(message) {
     status(message);
     if (!window.PersianTTS || !window.PersianTTS.isReady()) {
@@ -134,8 +185,8 @@
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "ضایعه شماره " + i + "؛ تمام شماره سگمنت‌های درگیر را طبق نمودار استاندارد شانزده‌سگمنتی SYNTAX بیان کنید. اگر چند سگمنت است همه شماره‌ها را بگویید.", type: "segments" });
-      questions.push({ key: k + "totalOcclusion", prompt: "آیا ضایعه شماره " + i + " انسداد کامل با جریان TIMI صفر است؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "segments", prompt: "برای ضایعه شماره " + i + "، شماره تمام سگمنت‌های درگیر را بگویید؛ مثلاً شش و هفت. می‌توانید شماره‌ها را در کادر هم وارد کنید.", type: "segments" });
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا رگ در این محل کاملاً بسته است و جریان TIMI صفر دارد؟ بله یا خیر؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "اگر انسداد کامل است، سن آن بیش از سه ماه یا نامشخص است؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "اگر انسداد کامل است، استامپ صاف دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "اگر انسداد کامل است، کلا‌ترال بریجینگ وجود دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
@@ -235,7 +286,7 @@
     }
     if (q.type === "count" || q.type === "number") {
       const wordNumbers = { "صفر": 0, "یک": 1, "اول": 1, "دو": 2, "دوم": 2, "سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "شیش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14, "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18, "نوزده": 19, "بیست": 20, "بیست و یک": 21, "بیست و دو": 22, "بیست و سه": 23, "بیست و چهار": 24, "بیست و پنج": 25, "بیست و شش": 26, "بیست و هفت": 27, "بیست و هشت": 28, "بیست و نه": 29, "سی": 30 };
-      const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/\d+/);
+      const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d+/);
       let n = digits ? Number(digits[0]) : null;
       if (n === null) {
         const phrase = Object.keys(wordNumbers).sort((x, y) => y.length - x.length).find(word => low.includes(word));
@@ -249,53 +300,19 @@
     return heard;
   }
   function handleSpeech(value) {
-    const heard = normalizeSpeech(value);
-    if (!heard) return;
-    if (!sessionActive) {
-      if (heard.includes("سینتکس") || heard.toLowerCase().includes("syntax")) {
-        sessionActive = true; answers = {};
-        questions = [{ key: "dominance", prompt: "سیستم کرونر راست غالب است یا چپ غالب؟ در امتیاز SYNTAX گزینه کو غالب وجود ندارد.", type: "dominance" }];
-        questionIndex = 0;
-        speakPrompt(questions[0].prompt);
+    const heard=normalizeSpeech(value);
+    if(!heard)return;
+    if(!sessionActive){
+      if(heard.includes("سینتکس")||heard.toLowerCase().includes("syntax")){
+        sessionActive=true;answers={};
+        questions=[{key:"dominance",prompt:"خون‌رسانی غالب قلب از کدام سمت است؟ راست غالب یا چپ غالب؟",type:"dominance"}];
+        questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
       }
       return;
     }
-    const q = questions[questionIndex];
-    if (!q) return;
-    const answer = interpretAnswer(q, heard);
-    if (answer === null) {
-      speakPrompt("پاسخ قابل تشخیص نبود. لطفاً دوباره پاسخ دهید. " + q.prompt);
-      return;
-    }
-    answers[q.key] = answer;
-    $("report").value += ($("report").value ? "\\n" : "") + q.key + ": " + answer;
-    if (q.key.endsWith("_totalOcclusion") && answer === "بله") {
-      const segmentKey = q.key.replace("_totalOcclusion", "_segments");
-      const recordedSegments = (answers[segmentKey] || "").split(",").map(value => value.trim()).filter(Boolean);
-      if (recordedSegments.length > 1) {
-        delete answers[segmentKey];
-        const segmentQuestionIndex = questions.findIndex(item => item.key === segmentKey);
-        if (segmentQuestionIndex >= 0) {
-          questionIndex = segmentQuestionIndex;
-          speakPrompt("برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ سگمنت‌های پایین‌دست جداگانه ثبت نمی‌شوند. لطفاً فقط شماره سگمنت شروع انسداد را بگویید.");
-          return;
-        }
-      }
-    }
-    if (q.key === "dominance") {
-      questions.push({ key: "lesionCount", prompt: "تعداد ضایعاتی که تنگی حداقل پنجاه درصد در رگ با قطر حداقل یک و نیم میلی‌متر دارند چند تاست؟ حداکثر دوازده ضایعه.", type: "count" });
-      askNext();
-      return;
-    }
-    if (q.key === "lesionCount") {
-      const count = Number(answer);
-      const firstTwo = questions.slice(0, 2);
-      questions = firstTwo;
-      addLesionQuestions(count);
-      askNext();
-      return;
-    }
-    askNext();
+    if(speaking)return;
+    const q=questions[questionIndex];if(!q)return;
+    submitAnswer(q,heard);
   }
 
   if (!SpeechRecognition) {
