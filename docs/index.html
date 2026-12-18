@@ -193,29 +193,29 @@
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "بَرایِ ضایِعِهٔ شُمارهٔ " + i + "، سِگمِنت‌های دَرگیر را اَز رویِ شُماره‌هایِ رویِ صَفْحِه اِنْتِخاب کُنید؛ سِپَس گُزینهٔ «ثَبْتِ سِگمِنت‌ها» را بِزَنید.", type: "segments" });
-      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خَیر» را اِنْتِخاب کُنید.", type: "yesno" });
-      questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا مُدَّتِ آن بیش اَز سِه ماه اَست یا زَمانِ آن نامَشخَّص اَست؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bridging", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا کُلاتِرالِ بْریجینگ وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "distalVisibility", prompt: "اَگَر اِنْسِداد کامِل اَست، چَند سِگمِنت تا اَوَّلین سِگمِنتِ دیسْتالِ قابِلِ مُشاهِدِه پِنهان اَست؟ تِعداد را اَز رویِ گُزینه‌ها اِنْتِخاب کُنید.", type: "number", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "segments", prompt: "بَرایِ ضایِعِهٔ شُمارهٔ " + i + "، شُمارهٔ سِگمِنت‌هایِ دَرگیر را یکی‌یکی بِگویید؛ یا آن‌ها را رویِ صَفْحِه لَمْس کُنید و سِپَس «ثَبْتِ سِگمِنت‌ها» را بِزَنید.", type: "segments" });
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
+      questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا مُدَّتِ آن بیش اَز سِه ماه اَست یا زَمانِ آن نامَشخَّص اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bridging", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا کُلاتِرالِ بْریجینگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "distalVisibility", prompt: "اَگَر اِنْسِداد کامِل اَست، چَند سِگمِنت تا اَوَّلین سِگمِنتِ دیسْتالِ قابِلِ مُشاهِدِه پِنهان اَست؟ تِعداد را با صَدا بِگویید؛ یا گُزینهٔ مُناسِب را لَمْس کُنید.", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "دَر مَحَلِ اِنْسِداد، کُدام گُزینه دُرُست اَست؟ «هیچ شاخِه‌ای وُجود نَدارَد»، «فَقَط شاخِهٔ کُوچَک»، «هَر دو اَندازه»، یا «فَقَط شاخِهٔ بُزُرگ»؟", type: "text", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "trifurcation", prompt: "آیا ضایِعِه مَحَلِ سِه‌شاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "trifurcation", prompt: "آیا ضایِعِه مَحَلِ سِه‌شاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "trifurcationSegments", prompt: "دَر مَحَلِ سِه‌شاخه، چَند سِگمِنت تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند؟ یِک، دو، سِه یا چَهار؟", type: "number", parent: k + "trifurcation" });
-      questions.push({ key: k + "bifurcation", prompt: "آیا ضایِعِه مَحَلِ دوشاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
-      questions.push({ key: k + "medina", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، کُلاسِ مِدینا را با سِه رَقَمِ صِفْر و یِک اِنْتِخاب کُنید؛ مِثال: یِک، یِک، صِفْر.", type: "text", parent: k + "bifurcation" });
-      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "bifurcation" });
-      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایِعِه آئورْتوستِئال اَست؟ «بَله» یا «خَیر»؟", type: "yesno" });
-      questions.push({ key: k + "tortuosity", prompt: "آیا قَبْل اَز ضایِعِه، پیچ‌خُوردِگیِ شَدیدِ رَگ وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
-      questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خَیر»؟", type: "yesno" });
-      questions.push({ key: k + "calcification", prompt: "آیا کَلْسیفیکاسیونِ شَدید وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
-      questions.push({ key: k + "thrombus", prompt: "آیا دَر داخِلِ ضایِعِه، تُرومْبوز وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
-      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "دَر اِنْتِهایِ دیسْتالِ این ضایِعِه، چَند سِگمِنت دارایِ بیماریِ مُنْتَشِر یا عُروقِ کُوچَک هَسْتَند؟ مِعیار، قُطْرِ کَمْتَر اَز دو میلی‌مِتْر دَر حَدّاقَل هَفْتاد و پَنج دَرْصَدِ طولِ سِگمِنت اَست. تِعداد را اِنْتِخاب کُنید؛ اَگَر هیچ‌کُدام نیست، صِفْر را بِزَنید.", type: "number" });
+      questions.push({ key: k + "bifurcation", prompt: "آیا ضایِعِه مَحَلِ دوشاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "medina", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، کُلاسِ مِدینا را با سِه رَقَم بِگویید؛ یا آن‌ها را در کادِرِ پاسخ بِنوِیسید. مِثال: یِک، یِک، صِفْر.", type: "text", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایِعِه آئورْتوستِئال اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "tortuosity", prompt: "آیا قَبْل اَز ضایِعِه، پیچ‌خُوردِگیِ شَدیدِ رَگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "calcification", prompt: "آیا کَلْسیفیکاسیونِ شَدید وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "thrombus", prompt: "آیا دَر داخِلِ ضایِعِه، تُرومْبوز وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "دَر اِنْتِهایِ دیسْتالِ این ضایِعِه، چَند سِگمِنت دارایِ بیماریِ مُنْتَشِر یا عُروقِ کُوچَک هَسْتَند؟ مِعیار، قُطْرِ کَمْتَر اَز دو میلی‌مِتْر دَر حَدّاقَل هَفْتاد و پَنج دَرْصَدِ طولِ سِگمِنت اَست. تِعداد را با صَدا بِگویید؛ یا گُزینهٔ مُناسِب را لَمْس کُنید. اَگَر هیچ‌کُدام نیست، صِفْر را بِگویید یا لَمْس کُنید.", type: "number" });
     }
   }
   function buildQuestions(lesionCount) {
     questions = [
-      { key: "dominance", prompt: "خون‌رَسانیِ غالِبِ قَلْب اَز طَرفِ کُرونَرِ راست اَست یا چَپ؟ گُزینهٔ «راست» یا «چَپ» را اِنْتِخاب کُنید. «کُو غالب» دَر این اِمْتیاز گُزینه نَدارَد.", type: "dominance" },
+      { key: "dominance", prompt: "خون‌رَسانیِ غالِبِ قَلْب اَز طَرفِ کُرونَرِ راست اَست یا چَپ؟ گُزینهٔ «راست» یا «چَپ» را بِگویید؛ یا رویِ گُزینه لَمْس کُنید. «کُو غالب» دَر این اِمْتیاز گُزینه نَدارَد.", type: "dominance" },
       { key: "lesionCount", prompt: "تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.", type: "count" }
     ];
     addLesionQuestions(lesionCount);
