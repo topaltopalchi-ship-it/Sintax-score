@@ -171,6 +171,13 @@
   }
 
   async function downloadAndInitialize() {
+    if (!audioContext && ("AudioContext" in window || "webkitAudioContext" in window)) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioContext = new AudioContextClass();
+    }
+    if (audioContext && audioContext.state === "suspended") {
+      try { await audioContext.resume(); } catch (_) {}
+    }
     const cache = await getCache();
     const storage = navigator.storage && navigator.storage.estimate
       ? await navigator.storage.estimate() : null;
