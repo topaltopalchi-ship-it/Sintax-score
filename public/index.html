@@ -159,6 +159,11 @@
       }
       const q = questions[questionIndex];
       if (q.parent && answers[q.parent] !== "بله") continue;
+      if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
+        const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
+        if (answers[prefix + "totalOcclusion"] === "بله" &&
+            !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
+      }
       if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
       speakPrompt(q.prompt);
       return;
@@ -174,6 +179,13 @@
     if (q.type === "dominance") {
       if (low.includes("راست") || low.includes("right")) return "راست غالب";
       if (low.includes("چپ") || low.includes("left")) return "چپ غالب";
+      return null;
+    }
+    if (q.type === "text" && q.key.endsWith("_sideBranch")) {
+      if (low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
+      if (low.includes("هر دو")) return "هر دو اندازه";
+      if ((low.includes("فقط") && low.includes("بزرگ")) || low.includes("یک و نیم یا بیشتر")) return "فقط شاخه بزرگ";
+      if ((low.includes("فقط") && low.includes("کوچک")) || low.includes("کمتر از یک و نیم")) return "فقط شاخه کوچک";
       return null;
     }
     if (q.type === "segments") {
