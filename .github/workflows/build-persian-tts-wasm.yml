@@ -1,0 +1,92 @@
+name: Build Persian Gyro TTS for WebAssembly
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - voice-dialogue-prototype
+    paths:
+      - .github/workflows/build-persian-tts-wasm.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: persian-tts-wasm
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout app repository
+        uses: actions/checkout@v4
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.23
+          actions-cache-folder: emsdk-cache
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+
+      - name: Checkout official sherpa-onnx source
+        uses: actions/checkout@v4
+        with:
+          repository: k2-fsa/sherpa-onnx
+          ref: master
+          path: sherpa-onnx
+
+      - name: Prepare Persian Gyro model and phonemizer
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cd sherpa-onnx/wasm/tts/assets
+          curl -fL --retry 3 --retry-delay 2 \
+            -o gyro.tar.bz2 \
+            https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fa_IR-gyro-medium.tar.bz2
+          tar -xjf gyro.tar.bz2
+          model_dir="$(find . -maxdepth 2 -type f -name 'fa_IR-gyro-medium.onnx' -printf '%h\n' | head -n 1)"
+          test -n "$model_dir"
+          cp "$model_dir/fa_IR-gyro-medium.onnx" ./model.onnx
+          cp "$model_dir/tokens.txt" ./tokens.txt
+          test -s ./model.onnx
+          test -s ./tokens.txt
+          cd ..
+          curl -fL --retry 3 --retry-delay 2 \
+            -o piper-phonemize.zip \
+            https://github.com/csukuangfj/piper-phonemize/releases/download/wasm/piper-phonemize-v1.6.1-wasm-browser.zip
+          unzip -q piper-phonemize.zip
+          mv browser piper-phonemize
+          test -s piper-phonemize/piper-phonemize.js
+
+      - name: Build sherpa-onnx WebAssembly TTS
+        run: |
+          set -euxo pipefail
+          cd sherpa-onnx
+          ./build-wasm-simd-tts.sh
+
+      - name: Assemble browser engine
+        run: |
+          set -euxo pipefail
+          mkdir -p public/tts
+          cp -a sherpa-onnx/build-wasm-simd-tts/install/bin/wasm/tts/. public/tts/
+          cp sherpa-onnx/wasm/tts/sherpa-onnx-tts.js public/tts/
+          cp sherpa-onnx/wasm/tts/sherpa-onnx-tts.worker.js public/tts/
+          test -s public/tts/sherpa-onnx-wasm-main-tts.js
+          test -s public/tts/sherpa-onnx-wasm-main-tts.wasm
+          test -s public/tts/sherpa-onnx-wasm-main-tts.data
+          test -s public/tts/sherpa-onnx-tts.worker.js
+          du -sh public/tts
+
+      - name: Upload browser engine artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: persian-gyro-sherpa-wasm
+          path: public/tts/
+          if-no-files-found: error
+          retention-days: 7
