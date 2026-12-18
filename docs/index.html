@@ -133,8 +133,15 @@
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
     else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
-    else if(q.type==="number"){entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="30";input.placeholder="عدد را وارد کنید";}
-    else if(q.type==="segments"){entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder="شماره سگمنت‌ها؛ مثال: ۶، ۷، ۸";}
+    else if(q.type==="number"){for(let n=0;n<=30;n++)add(String(n),String(n));}
+    else if(q.type==="segments"){
+      const selected=new Set();
+      const allowed=["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"];
+      if(answers.dominance==="چپ غالب") ["4","16","16a","16b","16c"].forEach(x=>allowed.splice(allowed.indexOf(x),1));
+      if(answers.dominance==="راست غالب") allowed.splice(allowed.indexOf("15"),1);
+      allowed.forEach(seg=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=seg;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{if(selected.has(seg)){selected.delete(seg);b.setAttribute("aria-pressed","false");b.classList.remove("selected");}else{selected.add(seg);b.setAttribute("aria-pressed","true");b.classList.add("selected");}});choices.appendChild(b);});
+      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگمِنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگمِنت را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
+    }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
     else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":"پاسخ را وارد کنید";}
   }
@@ -155,7 +162,7 @@
       if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ شماره سگمنت‌های پایین‌دست را وارد نکنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
     }
     if(q.key==="dominance"){
-      questions.push({key:"lesionCount",prompt:"چند ضایعه با تنگی ۵۰ درصد یا بیشتر در رگی با قطر حداقل ۱٫۵ میلی‌متر وجود دارد؟ تعداد را انتخاب کنید.",type:"count"});
+      questions.push({key:"lesionCount",prompt:"چَند ضایِعِه با تَنگیِ پَنجاه دَرْصَد یا بیشتَر، دَر رَگی با قُطْرِ حَدّاقَل یِک و نیم میلی‌مِتْر وُجود دارَد؟ تِعداد را اَز رویِ گُزینه‌ها اِنْتِخاب کُنید.",type:"count"});
       askNext();return;
     }
     if(q.key==="lesionCount"){const n=Number(answer);questions=questions.slice(0,2);addLesionQuestions(n);askNext();return;}
@@ -185,30 +192,30 @@
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "برای ضایعه شماره " + i + "، شماره تمام سگمنت‌های درگیر را بگویید؛ مثلاً شش و هفت. می‌توانید شماره‌ها را در کادر هم وارد کنید.", type: "segments" });
-      questions.push({ key: k + "totalOcclusion", prompt: "آیا رگ در این محل کاملاً بسته است و جریان TIMI صفر دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "occlusionAge", prompt: "اگر انسداد کامل است، سن آن بیش از سه ماه یا نامشخص است؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bluntStump", prompt: "اگر انسداد کامل است، استامپ صاف دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bridging", prompt: "اگر انسداد کامل است، کلا‌ترال بریجینگ وجود دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "distalVisibility", prompt: "اگر انسداد کامل است، چند سگمنت تا اولین سگمنت دیستال قابل مشاهده پنهان است؟ تعداد را بگویید.", type: "number", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "sideBranch", prompt: "در محل انسداد شاخه جانبی وجود ندارد، فقط شاخه با قطر کمتر از یک و نیم میلی‌متر وجود دارد، هر دو اندازه وجود دارند، یا فقط شاخه یک و نیم میلی‌متر و بزرگ‌تر وجود دارد؟", type: "text", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "trifurcation", prompt: "آیا ضایعه محل سه‌شاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "trifurcationSegments", prompt: "در سه‌شاخه، چند سگمنت درگیر تنگی حداقل پنجاه درصد هستند؟ یک، دو، سه یا چهار؟", type: "number", parent: k + "trifurcation" });
-      questions.push({ key: k + "bifurcation", prompt: "آیا ضایعه محل دوشاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "medina", prompt: "اگر دوشاخه است، کلاس مدینا را با سه رقم صفر و یک بیان کنید؛ مانند یک، یک، صفر.", type: "text", parent: k + "bifurcation" });
-      questions.push({ key: k + "bifurcationAngle", prompt: "اگر دوشاخه است، زاویه بین شاخه‌ها کمتر از هفتاد درجه است؟ بله یا خیر؟", type: "yesno", parent: k + "bifurcation" });
-      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایعه آئورتوستئال است؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "tortuosity", prompt: "آیا پیش از ضایعه پیچ‌خوردگی شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "length20", prompt: "آیا طول ضایعه بیش از بیست میلی‌متر است؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "calcification", prompt: "آیا کلسیفیکاسیون شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "thrombus", prompt: "آیا ترومبوز داخل ضایعه وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "در انتهای دیستال این ضایعه، چند سگمنت معیار بیماری منتشر یا عروق کوچک را دارند؟ معیار، قطر کمتر از دو میلی‌متر در حداقل هفتاد و پنج درصد طول سگمنت است. تعداد را بگویید؛ اگر هیچ‌کدام نیست صفر.", type: "number" });
+      questions.push({ key: k + "segments", prompt: "بَرایِ ضایِعِهٔ شُمارهٔ " + i + "، سِگمِنت‌های دَرگیر را اَز رویِ شُماره‌هایِ رویِ صَفْحِه اِنْتِخاب کُنید؛ سِپَس گُزینهٔ «ثَبْتِ سِگمِنت‌ها» را بِزَنید.", type: "segments" });
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خَیر» را اِنْتِخاب کُنید.", type: "yesno" });
+      questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا مُدَّتِ آن بیش اَز سِه ماه اَست یا زَمانِ آن نامَشخَّص اَست؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bridging", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا کُلاتِرالِ بْریجینگ وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "distalVisibility", prompt: "اَگَر اِنْسِداد کامِل اَست، چَند سِگمِنت تا اَوَّلین سِگمِنتِ دیسْتالِ قابِلِ مُشاهِدِه پِنهان اَست؟ تِعداد را اَز رویِ گُزینه‌ها اِنْتِخاب کُنید.", type: "number", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "sideBranch", prompt: "دَر مَحَلِ اِنْسِداد، کُدام گُزینه دُرُست اَست؟ «هیچ شاخِه‌ای وُجود نَدارَد»، «فَقَط شاخِهٔ کُوچَک»، «هَر دو اَندازه»، یا «فَقَط شاخِهٔ بُزُرگ»؟", type: "text", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "trifurcation", prompt: "آیا ضایِعِه مَحَلِ سِه‌شاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "trifurcationSegments", prompt: "دَر مَحَلِ سِه‌شاخه، چَند سِگمِنت تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند؟ یِک، دو، سِه یا چَهار؟", type: "number", parent: k + "trifurcation" });
+      questions.push({ key: k + "bifurcation", prompt: "آیا ضایِعِه مَحَلِ دوشاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "medina", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، کُلاسِ مِدینا را با سِه رَقَمِ صِفْر و یِک اِنْتِخاب کُنید؛ مِثال: یِک، یِک، صِفْر.", type: "text", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خَیر»؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایِعِه آئورْتوستِئال اَست؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "tortuosity", prompt: "آیا قَبْل اَز ضایِعِه، پیچ‌خُوردِگیِ شَدیدِ رَگ وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "calcification", prompt: "آیا کَلْسیفیکاسیونِ شَدید وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "thrombus", prompt: "آیا دَر داخِلِ ضایِعِه، تُرومْبوز وُجود دارَد؟ «بَله» یا «خَیر»؟", type: "yesno" });
+      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "دَر اِنْتِهایِ دیسْتالِ این ضایِعِه، چَند سِگمِنت دارایِ بیماریِ مُنْتَشِر یا عُروقِ کُوچَک هَسْتَند؟ مِعیار، قُطْرِ کَمْتَر اَز دو میلی‌مِتْر دَر حَدّاقَل هَفْتاد و پَنج دَرْصَدِ طولِ سِگمِنت اَست. تِعداد را اِنْتِخاب کُنید؛ اَگَر هیچ‌کُدام نیست، صِفْر را بِزَنید.", type: "number" });
     }
   }
   function buildQuestions(lesionCount) {
     questions = [
-      { key: "dominance", prompt: "سیستم کرونر راست غالب است یا چپ غالب؟ در امتیاز SYNTAX گزینه کو غالب وجود ندارد.", type: "dominance" },
-      { key: "lesionCount", prompt: "تعداد ضایعاتی که تنگی حداقل پنجاه درصد در رگ با قطر حداقل یک و نیم میلی‌متر دارند چند تاست؟ حداکثر دوازده ضایعه.", type: "count" }
+      { key: "dominance", prompt: "خون‌رَسانیِ غالِبِ قَلْب اَز طَرفِ کُرونَرِ راست اَست یا چَپ؟ گُزینهٔ «راست» یا «چَپ» را اِنْتِخاب کُنید. «کُو غالب» دَر این اِمْتیاز گُزینه نَدارَد.", type: "dominance" },
+      { key: "lesionCount", prompt: "تِعدادِ ضایِعاتی که دَر رَگِ با قُطْرِ حَدّاقَل یِک و نیم میلی‌مِتْر، تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند چَند تا اَست؟ اَز رویِ شُماره‌ها، یِک تا دَوازْدَه را اِنْتِخاب کُنید.", type: "count" }
     ];
     addLesionQuestions(lesionCount);
     questionIndex = -1;
@@ -307,7 +314,7 @@
     if(!sessionActive){
       if(heard.includes("سینتکس")||heard.toLowerCase().includes("syntax")){
         sessionActive=true;answers={};
-        questions=[{key:"dominance",prompt:"خون‌رسانی غالب قلب از کدام سمت است؟ راست غالب یا چپ غالب؟",type:"dominance"}];
+        questions=[{key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرف اَست؟ «راست» یا «چَپ» را اِنْتِخاب کُنید.",type:"dominance"}];
         questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
       }
       return;
