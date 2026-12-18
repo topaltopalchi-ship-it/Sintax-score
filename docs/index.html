@@ -163,11 +163,11 @@
       const segs=(answers[sk]||"").split(",").map(x=>x.trim()).filter(Boolean);
       if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگمِنتِ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگمِنت‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
     }
-    if(q.key==="dominance"){
-      questions.push({key:"lesionNarrative",prompt:"اِبتِدا تَمامِ ضایِعات را یک‌جا توصیف کُنید: نامِ رَگ، سِگمِنت، دَرْصَدِ تَنگی و هَر ویژگیِ مُهِمّی را که می‌دانید بِگویید. بَعد اَز پایان، بگویید «پایانِ توضیحات».",type:"dictation"});
+    if(q.key==="lesionNarrative"){
+      questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ» را اِنْتِخاب کُنید.",type:"dominance"});
       askNext();return;
     }
-    if(q.key==="lesionNarrative"){
+    if(q.key==="dominance"){
       questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.",type:"count"});
       askNext();return;
     }
@@ -339,7 +339,7 @@
     if(!sessionActive){
       if(heard.includes("سینتکس")||heard.toLowerCase().includes("syntax")){
         sessionActive=true;answers={};
-        questions=[{key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ» را اِنْتِخاب کُنید.",type:"dominance"}];
+        questions=[{key:"lesionNarrative",prompt:"اِبتِدا تَمامِ ضایِعات را یک‌جا توصیف کُنید: نامِ رَگ، سِگمِنت، دَرْصَدِ تَنگی و هَر ویژگیِ مُهِمّی را که می‌دانید بِگویید. بَعد اَز پایان، بگویید «پایانِ توضیحات».",type:"dictation"}];
         questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
       }
       return;
