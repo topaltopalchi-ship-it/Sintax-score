@@ -145,7 +145,7 @@
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگمِنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگمِنت را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
-    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":"پاسخ را وارد کنید";}
+    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":q.type==="dictation"?"شرح همهٔ ضایعات را بگویید؛ برای پایان بگویید پایان توضیحات":"پاسخ را وارد کنید";$("submitAnswer").textContent=q.type==="dictation"?"پایان توضیحات و ادامه":"ثبت پاسخ";}
   }
   function submitAnswer(q,raw){
     if(!sessionActive||questions[questionIndex]!==q)return;
@@ -164,10 +164,14 @@
       if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگمِنتِ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگمِنت‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
     }
     if(q.key==="dominance"){
+      questions.push({key:"lesionNarrative",prompt:"اِبتِدا تَمامِ ضایِعات را یک‌جا توصیف کُنید: نامِ رَگ، سِگمِنت، دَرْصَدِ تَنگی و هَر ویژگیِ مُهِمّی را که می‌دانید بِگویید. بَعد اَز پایان، بگویید «پایانِ توضیحات».",type:"dictation"});
+      askNext();return;
+    }
+    if(q.key==="lesionNarrative"){
       questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.",type:"count"});
       askNext();return;
     }
-    if(q.key==="lesionCount"){const n=Number(answer);questions=questions.slice(0,2);addLesionQuestions(n);askNext();return;}
+    if(q.key==="lesionCount"){const n=Number(answer);questions=questions.slice(0,3);addLesionQuestions(n);askNext();return;}
     askNext();
   }
   function speakPrompt(message) {
@@ -254,6 +258,7 @@
   }
   function interpretAnswer(q, heard) {
     const low = heard.toLowerCase();
+    if (q.type === "dictation") return heard.trim();
     if (q.type === "yesno") {
       if (yesWords.some(w => low.includes(w))) return "بله";
       if (noWords.some(w => low.includes(w))) return "خیر";
@@ -341,6 +346,21 @@
     }
     if(speaking)return;
     const q=questions[questionIndex];if(!q)return;
+    if(q.type==="dictation"){
+      const input=$("answerInput");
+      const normalized=heard.toLowerCase();
+      const endPattern=/(پایان\s*(توضیحات|شرح)|تمام\s*شد|پایان)$/;
+      const isEnd=endPattern.test(normalized);
+      const chunk=heard.replace(endPattern,"").trim();
+      if(chunk) input.value+=(input.value?" ":"")+chunk;
+      if(isEnd){
+        if(!input.value.trim()){status("هنوز توضیحی ثبت نشده است؛ ابتدا ضایعات را شرح دهید.");return;}
+        submitAnswer(q,input.value.trim());
+      } else {
+        status("توضیحات ثبت شد؛ ادامه دهید. برای پایان بگویید «پایان توضیحات» یا دکمهٔ پایان را لمس کنید.");
+      }
+      return;
+    }
     submitAnswer(q,heard);
   }
 
