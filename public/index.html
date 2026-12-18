@@ -124,6 +124,7 @@
     }).catch(error => {
       speaking = false;
       status("خطای صدای فارسی: " + error.message);
+      startListening();
     });
   }
   function normalizeSpeech(value) {
