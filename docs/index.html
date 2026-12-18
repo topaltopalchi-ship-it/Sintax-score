@@ -326,7 +326,7 @@
     if(!canMapToLesions){
       answers.narrativeLesionDetails=parsed.lesions;
       const candidates=parsed.lesions.map(l=>"سگمنت "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-      $("report").value += ($("report").value?"\\n":"")+"سگمنت‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\\n"+(candidates||"سگمنت مشخصی استخراج نشد.");
+      $("report").value += ($("report").value?"\n":"")+"سگمنت‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"سگمنت مشخصی استخراج نشد.");
       return;
     }
     for(let i=0;i<count;i++){
