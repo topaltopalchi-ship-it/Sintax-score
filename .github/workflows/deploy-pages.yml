@@ -1,5 +1,6 @@
 name: Deploy SYNTAX voice prototype to GitHub Pages
 # Pages source is configured to GitHub Actions; deploy the docs directory.
+# Publish current branch head, including the split large-model download implementation.
 
 on:
   workflow_dispatch:
