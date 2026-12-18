@@ -314,9 +314,27 @@
         if(positive.test(local)) return "بله";
         return null;
       };
+      const numberIn = re => { const hit=local.match(re); return hit?parseNumber(hit[1]):null; };
+      const medinaMatch=local.match(/(?:مدینا|medina)\s*[:：]?\s*([01])\s*[,،.\- ]\s*([01])\s*[,،.\- ]\s*([01])/i);
+      const angleValue=numberIn(/(?:زاویه|angle)\s*(?:حدود|تقریباً)?\s*(\d{1,3})\s*(?:درجه|درجه‌ای|°)/i);
+      const distalCount=numberIn(/(\d{1,2}|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s*(?:سگمنت|segment)\s*(?:پنهان|نامشهود|قابل مشاهده نیست)/i);
+      const trifurcationCount=numberIn(/(?:سه.?شاخه|trifurcation)[^،؛.]{0,50}?(\d{1,2}|یک|دو|سه|چهار)\s*(?:سگمنت|segment)/i);
+      let sideBranch=null;
+      if(/(?:بدون شاخه|هیچ شاخه(?:ای)? وجود ندارد|no side branch)/i.test(local)) sideBranch="بدون شاخه";
+      else if(/(?:فقط شاخه کوچک|small side branch)/i.test(local)) sideBranch="فقط شاخه کوچک";
+      else if(/(?:فقط شاخه بزرگ|large side branch)/i.test(local)) sideBranch="فقط شاخه بزرگ";
+      else if(/(?:هر دو اندازه|شاخه کوچک و بزرگ|both small and large)/i.test(local)) sideBranch="هر دو اندازه";
       return {
         segment:m[1].toLowerCase(),vessel,stenosisPercent:pm!==null&&pm>=0&&pm<=100?pm:null,lengthMm:lm!==null&&lm>0?lm:null,
         totalOcclusion:yesNo(/انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون انسداد|انسداد کامل ندارد|کاملاً مسدود نیست|جریان برقرار/),
+        occlusionAge:yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?|زمان نامشخص|مدت نامشخص|unknown duration/,/کمتر از سه ماه|زیر سه ماه|حاد|acute/),
+        bluntStump:yesNo(/استامپ صاف|استامپ blunt|blunt stump|کنده صاف/,/استامپ نوک.?تیز|استامپ مخروطی|tapered stump/),
+        bridging:yesNo(/بریجینگ|کولاترال پل.?زن|bridging collateral|bridge collateral/,/بدون بریجینگ|بریجینگ ندارد|فاقد کولترال پل.?زن/),
+        distalVisibility:distalCount,
+        sideBranch,
+        trifurcationSegments:trifurcationCount,
+        medina:medinaMatch?medinaMatch.slice(1).join(","):null,
+        bifurcationAngle:angleValue!==null?(angleValue<70?"بله":"خیر"):yesNo(/زاویه(?: بین شاخه‌ها)? کم|زاویه حاد|acute angle/,/زاویه باز|زاویه بزرگ|obtuse angle/),
         calcification:yesNo(/کلسیفیکاسیون|کلسیفیه|کلسیم/,/بدون کلسیفیکاسیون|کلسیفیکاسیون ندارد|فاقد کلسیم|کلسیم ندارد/),
         thrombus:yesNo(/ترومبوز|لخته/,/بدون ترومبوز|ترومبوز ندارد|لخته ندارد|فاقد لخته/),
         bifurcation:yesNo(/دوشاخه|bifurcation/,/بدون درگیری دوشاخه|دوشاخه درگیر نیست|درگیری دوشاخه ندارد/),
@@ -340,6 +358,14 @@
       const p="lesion"+(i+1)+"_";
       answers[p+"segments"]=l.segment;
       if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
+      if(l.occlusionAge!==null) answers[p+"occlusionAge"]=l.occlusionAge;
+      if(l.bluntStump!==null) answers[p+"bluntStump"]=l.bluntStump;
+      if(l.bridging!==null) answers[p+"bridging"]=l.bridging;
+      if(l.distalVisibility!==null) answers[p+"distalVisibility"]=String(l.distalVisibility);
+      if(l.sideBranch!==null) answers[p+"sideBranch"]=l.sideBranch;
+      if(l.trifurcationSegments!==null) answers[p+"trifurcationSegments"]=String(l.trifurcationSegments);
+      if(l.medina!==null) answers[p+"medina"]=l.medina;
+      if(l.bifurcationAngle!==null) answers[p+"bifurcationAngle"]=l.bifurcationAngle;
       if(l.lengthMm!==null) answers[p+"length20"]=l.lengthMm>20?"بله":"خیر";
       if(l.calcification!==null) answers[p+"calcification"]=l.calcification;
       if(l.thrombus!==null) answers[p+"thrombus"]=l.thrombus;
