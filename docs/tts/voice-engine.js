@@ -1,8 +1,9 @@
 (() => {
   "use strict";
 
-  const SOURCE_BASE = new URL("./tts-source/", document.baseURI).href;
-  const CACHE_NAME = "cardio-voice-tts-mana-v2";
+  const SOURCE_BASE = "https://github.com/topaltopalchi-ship-it/Sintax-score/releases/download/persian-mana-tts-prototype/";
+  const CACHE_NAME = "cardio-voice-tts-mana-v3";
+  const LEGACY_CACHES = ["cardio-voice-tts-v1", "cardio-voice-tts-gyro-v1", "cardio-voice-tts-gyro-v2", "cardio-voice-tts-mana-v2"];
   const ASSETS = [
     { name: "sherpa-onnx-wasm-main-tts.data", size: 127075910 },
     { name: "sherpa-onnx-wasm-main-tts.wasm", size: 14370739 },
@@ -74,11 +75,11 @@
       if (typeof window.piperPhonemize !== "function") {
         await loadScript("./tts/piper-phonemize/piper-phonemize.js");
       }
-      const piperWasmUrl = new URL("./tts-source/piper-phonemize-wasm-main.wasm", document.baseURI);
-      setStatus("در حال بررسی فایل اجرایی موتور تلفظ فارسی...");
+      const piperWasmUrl = new URL("./tts-cache/piper-phonemize-wasm-main.wasm", document.baseURI);
+      setStatus("در حال بارگذاری فایل ذخیره‌شدهٔ موتور تلفظ...");
       const piperWasmResponse = await fetch(piperWasmUrl.href, { cache: "no-store" });
       if (!piperWasmResponse.ok) {
-        throw new Error("فایل اجرایی موتور تلفظ در سایت پیدا نشد. HTTP " + piperWasmResponse.status + " — " + piperWasmUrl.href);
+        throw new Error("فایل ذخیره‌شدهٔ موتور تلفظ پیدا نشد. HTTP " + piperWasmResponse.status);
       }
       const piperWasmBinary = await piperWasmResponse.arrayBuffer();
       await new Promise((resolve, reject) => {
@@ -86,7 +87,7 @@
           wasmBinary: piperWasmBinary,
           locateFile(path) {
             if (path.endsWith(".wasm") || path.endsWith(".data")) {
-              return new URL("./tts-source/" + path, document.baseURI).href;
+              return new URL("./tts-cache/" + path, document.baseURI).href;
             }
             return new URL("./tts/piper-phonemize/" + path, document.baseURI).href;
           },
@@ -187,6 +188,16 @@
       try { await audioContext.resume(); } catch (_) {}
     }
     const cache = await getCache();
+    // Recover compatible assets from earlier cached installations.
+    for (const asset of ASSETS) {
+      const key = cacheKey(asset.name);
+      if (await cache.match(key)) continue;
+      for (const oldName of LEGACY_CACHES) {
+        const oldCache = await caches.open(oldName);
+        const oldResponse = await oldCache.match(key);
+        if (oldResponse) { await cache.put(key, oldResponse.clone()); break; }
+      }
+    }
     const storage = navigator.storage && navigator.storage.estimate
       ? await navigator.storage.estimate() : null;
     if (storage && Number.isFinite(storage.quota) &&
