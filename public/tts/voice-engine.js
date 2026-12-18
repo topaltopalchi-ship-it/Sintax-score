@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const RELEASE_BASE = "https://github.com/topaltopalchi-ship-it/Sintax-score/releases/download/persian-gyro-tts-prototype/";
+  const SOURCE_BASE = new URL("./tts-source/", document.baseURI).href;
   const CACHE_NAME = "cardio-voice-tts-v1";
   const ASSETS = [
     { name: "sherpa-onnx-wasm-main-tts.data", size: 211087935 },
@@ -201,7 +201,7 @@
       }
 
       setStatus("دریافت فایل " + (index + 1) + " از " + ASSETS.length + ": " + asset.name);
-      const response = await fetch(RELEASE_BASE + asset.name, { mode: "cors", cache: "no-store" });
+      const response = await fetch(SOURCE_BASE + asset.name, { cache: "no-store" });
       if (!response.ok || response.type === "opaque") {
         throw new Error("دریافت فایل مدل از مخزن عمومی ممکن نشد. وضعیت: " + response.status);
       }
