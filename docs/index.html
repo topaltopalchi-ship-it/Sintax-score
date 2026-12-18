@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b33">
   <meta name="description" content="Cardio Voice - ثبت گفتاری اطلاعات آنژیوگرافی و برآورد مقدماتی">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="./manifest.webmanifest">
   <title>Cardio Voice | SYNTAX</title>
   <style>
     :root{color-scheme:dark;--bg:#08111f;--panel:#111e32;--panel2:#172740;--line:#263b57;--text:#edf5ff;--muted:#9db0c8;--teal:#42d6c3;--blue:#6ba8ff;--warn:#f5c66b}
@@ -42,20 +42,22 @@
   <section class="card">
     <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
     <div class="row">
-      <button class="btn" id="startVoice">🎙 فعال‌سازی میکروفون و انتظار برای «سینتکس»</button>
-      <button class="btn secondary" id="speakText">خواندن متن گزارش</button>
+      <button class="btn" id="startVoice" disabled>🎙 فعال‌سازی میکروفون و انتظار برای «سینتکس»</button>
+      <button class="btn secondary" id="speakText" disabled>خواندن متن گزارش</button>
     </div>
     <div class="field wide" style="margin-top:12px">
-      <label for="voiceChoice">صدای پاسخ‌دهنده</label>
-      <select id="voiceChoice"><option value="">صدای پیش‌فرض فارسی دستگاه</option></select>
-      <button class="btn secondary" id="testSpeaker" style="margin-top:8px">🔊 آزمایش صدای پاسخ‌دهنده</button>
+      <p class="hint">برای صدای فارسی مستقل از صداهای نصب‌شده گوشی، موتور فارسی روی همین دستگاه ذخیره می‌شود. دانلود اولیه حدود ۲۴۴ مگابایت است؛ با زدن دکمه با دریافت و ذخیره آن موافقت می‌کنید. پس از دانلود، تولید صدا در خود گوشی و بدون اینترنت انجام می‌شود.</p>
+      <button class="btn" id="downloadPersianVoice">دانلود و آماده‌سازی صدای فارسی (حدود ۲۴۴ مگابایت)</button>
+      <progress id="ttsProgress" value="0" max="100" style="width:100%;margin-top:10px"></progress>
+      <div class="status" id="ttsStatus" aria-live="polite">صدای فارسی هنوز دانلود نشده است.</div>
+      <button class="btn secondary" id="testSpeaker" style="margin-top:8px" disabled>🔊 آزمایش صدای فارسی</button>
     </div>
     <div class="field wide" style="margin-top:12px">
       <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
       <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
     </div>
     <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن کلمه «سینتکس» است؛ پس از آن سؤال‌ها را یکی‌یکی می‌پرسد.</div>
-    <p class="hint">ورودی صدا با دکمه میکروفون داخل برنامه و قابلیت تشخیص گفتار مرورگر انجام می‌شود؛ خروجی، صدای فارسی موجود روی دستگاه است. عملکرد هر دو باید روی گوشی واقعی آزمایش شود.</p>
+    <p class="hint">ورودی صدا از تشخیص گفتار اندروید/مرورگر استفاده می‌کند؛ خروجی با موتور فارسی ذخیره‌شده در همین سایت تولید می‌شود. پس از دانلود اولیه، تولید صدای فارسی به اینترنت نیاز ندارد.</p>
   </section>
 
   <section class="card">
@@ -88,7 +90,7 @@
   // Guided intake follows the official SYNTAX Score question structure.
   // This prototype records answers only; it does not calculate a clinical score.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, selectedVoice = null;
+  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false;
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
@@ -109,16 +111,19 @@
   }
   function speakPrompt(message) {
     status(message);
-    if (!("speechSynthesis" in window)) { status("خواندن صوتی پشتیبانی نمی‌شود؛ " + message); startListening(); return; }
+    if (!window.PersianTTS || !window.PersianTTS.isReady()) {
+      status("صدای فارسی آماده نیست؛ ابتدا موتور فارسی را دانلود و آماده کنید.");
+      return;
+    }
     speaking = true;
     stopListening();
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = "fa-IR";
-    utterance.rate = 0.92;
-    if (selectedVoice) utterance.voice = selectedVoice;
-    utterance.onend = utterance.onerror = () => { speaking = false; startListening(); };
-    speechSynthesis.speak(utterance);
+    window.PersianTTS.speak(message).then(() => {
+      speaking = false;
+      startListening();
+    }).catch(error => {
+      speaking = false;
+      status("خطای صدای فارسی: " + error.message);
+    });
   }
   function normalizeSpeech(value) {
     return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
@@ -325,42 +330,17 @@
     status("یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «سینتکس» تا دستیار سؤال اول را مطرح کند.");
   }
 
-  function loadVoices() {
-    if (!("speechSynthesis" in window)) return;
-    const select = $("voiceChoice");
-    const previous = select.value;
-    const voices = speechSynthesis.getVoices();
-    select.innerHTML = '<option value="">صدای پیش‌فرض فارسی دستگاه</option>';
-    voices.forEach((voice, index) => {
-      const option = document.createElement("option");
-      option.value = String(index);
-      option.textContent = voice.name + " (" + voice.lang + ")" + (voice.default ? " — پیش‌فرض" : "");
-      option.dataset.voiceName = voice.name;
-      select.appendChild(option);
-    });
-    if (previous && [...select.options].some(option => option.value === previous)) select.value = previous;
-    selectedVoice = select.value === "" ? null : voices[Number(select.value)] || null;
-  }
-  if ("speechSynthesis" in window) {
-    loadVoices();
-    speechSynthesis.onvoiceschanged = loadVoices;
-  }
-  $("voiceChoice").addEventListener("change", () => {
-    const voices = speechSynthesis.getVoices();
-    selectedVoice = $("voiceChoice").value === "" ? null : voices[Number($("voiceChoice").value)] || null;
-    status(selectedVoice ? "صدای انتخاب‌شده: " + selectedVoice.name + " (" + selectedVoice.lang + ")" : "صدای پیش‌فرض دستگاه انتخاب شد.");
-  });
   function speakTest(text) {
-    if (!("speechSynthesis" in window)) { status("خروجی گفتار در این مرورگر پشتیبانی نمی‌شود."); return; }
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "fa-IR";
-    utterance.rate = 0.9;
-    if (selectedVoice) utterance.voice = selectedVoice;
-    utterance.onstart = () => status("آزمایش خروجی: در حال پخش صدا.");
-    utterance.onend = () => status("آزمایش خروجی تمام شد. کیفیت و فارسی‌بودن صدا را بررسی کنید.");
-    utterance.onerror = event => status("خطای خروجی صدا: " + event.error);
-    speechSynthesis.speak(utterance);
+    if (!window.PersianTTS || !window.PersianTTS.isReady()) {
+      status("ابتدا صدای فارسی را دانلود و آماده کنید.");
+      return;
+    }
+    status("در حال تولید صدای فارسی...");
+    window.PersianTTS.speak(text).then(() => {
+      status("پخش صدای فارسی تمام شد.");
+    }).catch(error => {
+      status("خطای خروجی صدای فارسی: " + error.message);
+    });
   }
   $("testSpeaker").addEventListener("click", () => speakTest("سلام. این یک آزمایش صدای پاسخ‌دهنده نرم‌افزار سینتکس است. آیا صدای فارسی واضح و قابل فهم است؟"));
   $("speakText").addEventListener("click", () => {
@@ -401,7 +381,29 @@
     renderLesions(); status("ضایعه به فهرست اضافه شد.");
   });
   $("clearLesions").addEventListener("click", () => { lesions.length = 0; renderLesions(); status("فهرست ضایعات پاک شد."); });
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  function syncTtsControls(ready) {
+    $("startVoice").disabled = !ready || !SpeechRecognition;
+    $("speakText").disabled = !ready;
+    $("testSpeaker").disabled = !ready;
+    $("downloadPersianVoice").disabled = ready;
+    if (ready) $("downloadPersianVoice").textContent = "صدای فارسی روی این دستگاه آماده است";
+  }
+  $("downloadPersianVoice").addEventListener("click", async () => {
+    const button = $("downloadPersianVoice");
+    button.disabled = true;
+    status("دریافت فایل‌های صدای فارسی آغاز شد؛ صفحه را نبندید.");
+    try {
+      await window.PersianTTS.downloadAndInitialize();
+      syncTtsControls(true);
+      status("صدای فارسی آماده است. اکنون می‌توانید بگویید «سینتکس».");
+    } catch (error) {
+      status("دانلود یا راه‌اندازی ناموفق بود: " + error.message);
+      button.disabled = false;
+    }
+  });
+  window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
+  window.PersianTTS.restore().then(syncTtsControls).catch(() => syncTtsControls(false));
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 })();
 </script>
 </body>
