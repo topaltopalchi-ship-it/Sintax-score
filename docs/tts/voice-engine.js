@@ -4,7 +4,7 @@
   const SOURCE_BASE = "https://github.com/topaltopalchi-ship-it/Sintax-score/releases/download/persian-mana-tts-prototype/";
   const CACHE_NAME = "cardio-voice-tts-mana-v2";
   const ASSETS = [
-    { name: "sherpa-onnx-wasm-main-tts.data", size: 211087935 },
+    { name: "sherpa-onnx-wasm-main-tts.data", size: 127075910 },
     { name: "sherpa-onnx-wasm-main-tts.wasm", size: 14370739 },
     { name: "piper-phonemize-wasm-main.data", size: 17991651 },
     { name: "piper-phonemize-wasm-main.wasm", size: 383743 }
@@ -78,7 +78,7 @@
         window.Module = {
           locateFile(path) {
             if (path.endsWith(".wasm") || path.endsWith(".data")) {
-              return new URL("./tts-cache/" + path, document.baseURI).href;
+              return new URL("./tts-source/" + path, document.baseURI).href;
             }
             return new URL("./tts/piper-phonemize/" + path, document.baseURI).href;
           },
