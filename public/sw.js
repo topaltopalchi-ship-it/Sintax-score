@@ -25,7 +25,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith(APP_BASE + "tts-cache/")) {
+  if (url.pathname.startsWith(APP_BASE + "tts-source/")) {\n    event.respondWith(fetch(event.request, { cache: "no-store" }));\n    return;\n  }\n\n  if (url.pathname.startsWith(APP_BASE + "tts-cache/")) {
     event.respondWith(
       caches.open(TTS_CACHE).then(cache =>
         cache.match(event.request).then(response =>
