@@ -50,7 +50,12 @@
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise(resolve => {
-        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+        const finish = () => {
+          navigator.serviceWorker.removeEventListener("controllerchange", finish);
+          resolve();
+        };
+        navigator.serviceWorker.addEventListener("controllerchange", finish, { once: true });
+        if (navigator.serviceWorker.controller) finish();
       });
     }
   }
