@@ -4,7 +4,7 @@
   const SOURCE_BASE = new URL("./tts-source/", document.baseURI).href;
   const CACHE_NAME = "cardio-voice-tts-mana-v2";
   const ASSETS = [
-    { name: "sherpa-onnx-wasm-main-tts.data", size: 127075910 },
+    { name: "sherpa-onnx-wasm-main-tts.data", size: 127075910, parts: 4 },
     { name: "sherpa-onnx-wasm-main-tts.wasm", size: 14370739 },
     { name: "piper-phonemize-wasm-main.data", size: 17991651 },
     { name: "piper-phonemize-wasm-main.wasm", size: 383743 }
@@ -221,23 +221,62 @@
       }
 
       setStatus("دریافت فایل " + (index + 1) + " از " + ASSETS.length + ": " + asset.name);
-      const response = await fetch(SOURCE_BASE + asset.name, { cache: "no-store" });
-      if (!response.ok || response.type === "opaque") {
-        throw new Error("دریافت فایل مدل از مخزن عمومی ممکن نشد. وضعیت: " + response.status);
-      }
-
-      const cacheWrite = cache.put(key, response.clone());
-      if (response.body) {
-        const reader = response.body.getReader();
-        let current = 0;
-        while (true) {
-          const part = await reader.read();
-          if (part.done) break;
-          current += part.value.byteLength;
-          setProgress((completed + Math.min(current, asset.size)) / TOTAL_BYTES * 100);
+      if (asset.parts) {
+        // Download the large model as smaller same-origin files and stream
+        // them into one cached response without assembling the full model in RAM.
+        let partIndex = 0;
+        let partReader = null;
+        let downloaded = 0;
+        const stream = new ReadableStream({
+          async pull(controller) {
+            try {
+              if (!partReader) {
+                if (partIndex >= asset.parts) {
+                  controller.close();
+                  return;
+                }
+                const partName = asset.name + ".part" + String(partIndex).padStart(2, "0");
+                const partResponse = await fetch(SOURCE_BASE + partName, { cache: "no-store" });
+                if (!partResponse.ok || !partResponse.body) {
+                  throw new Error("دریافت بخش " + (partIndex + 1) + " از فایل بزرگ ناموفق بود؛ وضعیت: " + partResponse.status);
+                }
+                partReader = partResponse.body.getReader();
+                partIndex++;
+              }
+              const result = await partReader.read();
+              if (result.done) {
+                partReader = null;
+                return;
+              }
+              downloaded += result.value.byteLength;
+              setProgress((completed + Math.min(downloaded, asset.size)) / TOTAL_BYTES * 100);
+              controller.enqueue(result.value);
+            } catch (error) {
+              controller.error(error);
+            }
+          }
+        });
+        await cache.put(key, new Response(stream, {
+          headers: { "Content-Type": "application/octet-stream", "Content-Length": String(asset.size) }
+        }));
+      } else {
+        const response = await fetch(SOURCE_BASE + asset.name, { cache: "no-store" });
+        if (!response.ok || response.type === "opaque") {
+          throw new Error("دریافت فایل مدل ناموفق بود. وضعیت HTTP: " + response.status);
         }
+        const cacheWrite = cache.put(key, response.clone());
+        if (response.body) {
+          const reader = response.body.getReader();
+          let current = 0;
+          while (true) {
+            const part = await reader.read();
+            if (part.done) break;
+            current += part.value.byteLength;
+            setProgress((completed + Math.min(current, asset.size)) / TOTAL_BYTES * 100);
+          }
+        }
+        await cacheWrite;
       }
-      await cacheWrite;
       completed += asset.size;
       setProgress(completed / TOTAL_BYTES * 100);
     }
