@@ -252,7 +252,7 @@
       return null;
     }
     if (q.type === "text" && q.key.endsWith("_sideBranch")) {
-      if (low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
+      if (low.includes("بدون شاخه") || low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
       if (low.includes("هر دو")) return "هر دو اندازه";
       if ((low.includes("فقط") && low.includes("بزرگ")) || low.includes("یک و نیم یا بیشتر")) return "فقط شاخه بزرگ";
       if ((low.includes("فقط") && low.includes("کوچک")) || low.includes("کمتر از یک و نیم")) return "فقط شاخه کوچک";
