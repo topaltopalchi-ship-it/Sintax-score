@@ -35,30 +35,39 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Stage Sherpa and Piper model files on the same site origin
+      - name: Stage Persian Sherpa model and runtime files on the same site origin
         run: |
           set -euxo pipefail
-          mkdir -p docs/tts-source
+          rm -rf docs/tts-source docs/tts-model
+          mkdir -p docs/tts-source docs/tts-model
           BASE="https://github.com/topaltopalchi-ship-it/Sintax-score/releases/download/persian-mana-tts-prototype"
           for file in \
-            sherpa-onnx-wasm-main-tts.data \
             sherpa-onnx-wasm-main-tts.wasm \
             piper-phonemize-wasm-main.data \
             piper-phonemize-wasm-main.wasm; do
             curl -fL --retry 4 --retry-delay 3 "$BASE/$file" -o "docs/tts-source/$file"
             test -s "docs/tts-source/$file"
           done
-          test "$(stat -c%s docs/tts-source/sherpa-onnx-wasm-main-tts.data)" = "127075910"
           test "$(stat -c%s docs/tts-source/sherpa-onnx-wasm-main-tts.wasm)" = "14370739"
           test "$(stat -c%s docs/tts-source/piper-phonemize-wasm-main.data)" = "17991651"
           test "$(stat -c%s docs/tts-source/piper-phonemize-wasm-main.wasm)" = "383743"
-          # Keep each published static file below 100 MB; split the large model.
-          split -b 32m -d -a 2 docs/tts-source/sherpa-onnx-wasm-main-tts.data docs/tts-source/sherpa-onnx-wasm-main-tts.data.part
-          cat docs/tts-source/sherpa-onnx-wasm-main-tts.data.part* > /tmp/sherpa-reassembled.data
-          cmp docs/tts-source/sherpa-onnx-wasm-main-tts.data /tmp/sherpa-reassembled.data
-          rm /tmp/sherpa-reassembled.data docs/tts-source/sherpa-onnx-wasm-main-tts.data
-          test "$(find docs/tts-source -maxdepth 1 -name 'sherpa-onnx-wasm-main-tts.data.part*' | wc -l)" = "4"
-          du -sh docs/tts-source
+
+          MODEL_ARCHIVE="/tmp/vits-piper-fa_IR-amir-medium-int8.tar.bz2"
+          curl -fL --retry 4 --retry-delay 3 \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fa_IR-amir-medium-int8.tar.bz2" \
+            -o "$MODEL_ARCHIVE"
+          mkdir -p /tmp/fa-amir-model
+          tar -xjf "$MODEL_ARCHIVE" -C /tmp/fa-amir-model
+          MODEL_FILE="$(find /tmp/fa-amir-model -type f -name '*.onnx' | head -n 1)"
+          TOKENS_FILE="$(find /tmp/fa-amir-model -type f -name 'tokens.txt' | head -n 1)"
+          test -n "$MODEL_FILE" && test -s "$MODEL_FILE"
+          test -n "$TOKENS_FILE" && test -s "$TOKENS_FILE"
+          cp "$MODEL_FILE" docs/tts-model/model.onnx
+          cp "$TOKENS_FILE" docs/tts-model/tokens.txt
+          echo "Persian Amir INT8 model staged:"
+          stat -c '%n %s bytes' docs/tts-model/model.onnx docs/tts-model/tokens.txt
+          sha256sum docs/tts-model/model.onnx docs/tts-model/tokens.txt
+          du -sh docs/tts-source docs/tts-model
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
