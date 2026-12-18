@@ -116,24 +116,25 @@
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
-      const p = "ضایعه شماره " + i + "؛ شماره سگمنت‌های درگیر را طبق تقسیم‌بندی SYNTAX بگویید. اگر چند سگمنت است، شماره‌ها را پشت سر هم بیان کنید.";
-      questions.push({ key: "lesion" + i + "_segments", prompt: p, type: "segments" });
-      questions.push({ key: "lesion" + i + "_totalOcclusion", prompt: "آیا ضایعه شماره " + i + " انسداد کامل با جریان TIMI صفر است؟ بله یا خیر؟", type: "yesno", conditional: true });
-      questions.push({ key: "lesion" + i + "_occlusionAge", prompt: "سن انسداد بیش از سه ماه است یا نامشخص؟ بله یا خیر؟", type: "yesno", parent: "lesion" + i + "_totalOcclusion" });
-      questions.push({ key: "lesion" + i + "_bluntStump", prompt: "آیا در انسداد، کلاهک یا استامپ صاف وجود دارد؟ بله یا خیر؟", type: "yesno", parent: "lesion" + i + "_totalOcclusion" });
-      questions.push({ key: "lesion" + i + "_bridging", prompt: "آیا کلا‌ترال بریجینگ وجود دارد؟ بله یا خیر؟", type: "yesno", parent: "lesion" + i + "_totalOcclusion" });
-      questions.push({ key: "lesion" + i + "_distalVisibility", prompt: "چند سگمنت پس از محل انسداد تا اولین سگمنت قابل مشاهده، دیده نمی‌شود؟ تعداد را بگویید.", type: "number", parent: "lesion" + i + "_totalOcclusion" });
-      questions.push({ key: "lesion" + i + "_sideBranch", prompt: "در محل انسداد شاخه جانبی وجود دارد؟ قطر آن کمتر از یک و نیم میلی‌متر است، یا هر دو نوع شاخه وجود دارند، یا فقط شاخه یک و نیم میلی‌متر و بزرگ‌تر؟", type: "text", parent: "lesion" + i + "_totalOcclusion" });
-      questions.push({ key: "lesion" + i + "_trifurcation", prompt: "آیا ضایعه در محل سه‌شاخه‌شدن معتبر SYNTAX قرار دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: "lesion" + i + "_trifurcationSegments", prompt: "چند سگمنت از سه‌شاخه در تماس مستقیم با ضایعه، تنگی حداقل پنجاه درصد دارند؟ یک تا چهار؟", type: "number", parent: "lesion" + i + "_trifurcation" });
-      questions.push({ key: "lesion" + i + "_bifurcation", prompt: "آیا ضایعه، محل دوشاخه‌شدن معتبر SYNTAX را درگیر کرده است؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: "lesion" + i + "_medina", prompt: "کلاس مدینا را به صورت سه رقم صفر و یک بیان کنید؛ مثلاً یک، یک، صفر.", type: "text", parent: "lesion" + i + "_bifurcation" });
-      questions.push({ key: "lesion" + i + "_aortoOstial", prompt: "آیا ضایعه آئورتوستئال است؛ یعنی در فاصله حداکثر سه میلی‌متری مبدأ کرونر از آئورت؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: "lesion" + i + "_tortuosity", prompt: "آیا قبل از ضایعه پیچ‌خوردگی شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: "lesion" + i + "_length20", prompt: "آیا طول بخش دارای تنگی حداقل پنجاه درصد، بیش از بیست میلی‌متر است؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: "lesion" + i + "_calcification", prompt: "آیا کلسیفیکاسیون شدید در چند نما دیده می‌شود؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: "lesion" + i + "_thrombus", prompt: "آیا ترومبوز داخل ضایعه وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: "lesion" + i + "_diffuseDisease", prompt: "آیا بیماری منتشر یا عروق کوچک در سگمنت مربوط وجود دارد؟ بله یا خیر؟", type: "yesno" });
+      const k = "lesion" + i + "_";
+      questions.push({ key: k + "segments", prompt: "ضایعه شماره " + i + "؛ تمام شماره سگمنت‌های درگیر را طبق نمودار استاندارد شانزده‌سگمنتی SYNTAX بیان کنید. اگر چند سگمنت است همه شماره‌ها را بگویید.", type: "segments" });
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا ضایعه شماره " + i + " انسداد کامل با جریان TIMI صفر است؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "occlusionAge", prompt: "اگر انسداد کامل است، سن آن بیش از سه ماه یا نامشخص است؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bluntStump", prompt: "اگر انسداد کامل است، استامپ صاف دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bridging", prompt: "اگر انسداد کامل است، کلا‌ترال بریجینگ وجود دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "distalVisibility", prompt: "اگر انسداد کامل است، چند سگمنت تا اولین سگمنت دیستال قابل مشاهده پنهان است؟ تعداد را بگویید.", type: "number", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "sideBranch", prompt: "در محل انسداد شاخه جانبی وجود ندارد، فقط شاخه با قطر کمتر از یک و نیم میلی‌متر وجود دارد، هر دو اندازه وجود دارند، یا فقط شاخه یک و نیم میلی‌متر و بزرگ‌تر وجود دارد؟", type: "text", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "trifurcation", prompt: "آیا ضایعه محل سه‌شاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "trifurcationSegments", prompt: "در سه‌شاخه، چند سگمنت درگیر تنگی حداقل پنجاه درصد هستند؟ یک، دو، سه یا چهار؟", type: "number", parent: k + "trifurcation" });
+      questions.push({ key: k + "bifurcation", prompt: "آیا ضایعه محل دوشاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "medina", prompt: "اگر دوشاخه است، کلاس مدینا را با سه رقم صفر و یک بیان کنید؛ مانند یک، یک، صفر.", type: "text", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationAngle", prompt: "اگر دوشاخه است، زاویه بین شاخه‌ها کمتر از هفتاد درجه است؟ بله یا خیر؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایعه آئورتوستئال است؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "tortuosity", prompt: "آیا پیش از ضایعه پیچ‌خوردگی شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "length20", prompt: "آیا طول ضایعه بیش از بیست میلی‌متر است؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "calcification", prompt: "آیا کلسیفیکاسیون شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "thrombus", prompt: "آیا ترومبوز داخل ضایعه وجود دارد؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "در انتهای دیستال این ضایعه، چند سگمنت معیار بیماری منتشر یا عروق کوچک را دارند؟ معیار، قطر کمتر از دو میلی‌متر در حداقل هفتاد و پنج درصد طول سگمنت است. تعداد را بگویید؛ اگر هیچ‌کدام نیست صفر.", type: "number" });
     }
   }
   function buildQuestions(lesionCount) {
