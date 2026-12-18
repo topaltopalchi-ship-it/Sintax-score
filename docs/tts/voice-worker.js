@@ -1,8 +1,8 @@
 // Cardio Voice: standalone Parisa Persian TTS; pinned to the compatible v1 model/G2P release.
 // Total model download: ~29 MB, cached in CacheStorage after first visit.
 
-const ORT_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
-importScripts(ORT_CDN + "ort.wasm.min.js");
+const ORT_BASE = new URL("./onnxruntime/", self.location.href).href;
+importScripts(ORT_BASE + "ort.wasm.min.js");
 
 const CACHE_NAME = "cardio-voice-parisa-v1";
 const SAMPLE_RATE = 24000;
@@ -86,7 +86,7 @@ async function loadAll() {
     postMessage({ type: "ready" });
     return;
   }
-  ort.env.wasm.wasmPaths = ORT_CDN;
+  ort.env.wasm.wasmPaths = ORT_BASE;
   ort.env.wasm.numThreads = 1;
 
   const meta = await (await fetch("https://raw.githubusercontent.com/mallahyari/tiny-ava/9a66ac6b8f6fbb36ea751f7c7858079bdecf9d72/demo/assets/tiny-ava-parisa.json")).json();
