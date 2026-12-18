@@ -2,7 +2,7 @@
   "use strict";
 
   const SOURCE_BASE = new URL("./tts-source/", document.baseURI).href;
-  const CACHE_NAME = "cardio-voice-tts-mana-v2";
+  const CACHE_NAME = "cardio-voice-tts-mana-v3";
   const ASSETS = [
     { name: "sherpa-onnx-wasm-main-tts.data", size: 127075910, parts: 4 },
     { name: "sherpa-onnx-wasm-main-tts.wasm", size: 14370739 },
@@ -175,6 +175,7 @@
     const cacheNames = await caches.keys();
     let removed = 0;
     for (const cacheName of cacheNames) {
+      if (cacheName === CACHE_NAME) continue;
       const cache = await caches.open(cacheName);
       const requests = await cache.keys();
       for (const request of requests) {
@@ -196,9 +197,10 @@
     if (audioContext && audioContext.state === "suspended") {
       try { await audioContext.resume(); } catch (_) {}
     }
-    const removed = await purgeExactSherpaAssets();
     const cache = await getCache();
-    if (removed) setStatus("چهار فایل قدیمی Sherpa/Piper پاک شد؛ دریافت تازه آغاز می‌شود...");
+    const removed = await purgeExactSherpaAssets();
+    if (removed) setStatus("نسخه‌های قدیمی چهار فایل پاک شدند؛ دریافت یا ادامهٔ فایل‌ها آغاز می‌شود...");
+    setProgress(0);
     const storage = navigator.storage && navigator.storage.estimate
       ? await navigator.storage.estimate() : null;
     if (storage && Number.isFinite(storage.quota) &&
