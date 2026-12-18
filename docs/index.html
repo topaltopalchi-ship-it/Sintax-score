@@ -203,7 +203,7 @@
     }
     if(q.key==="lesionNarrative"){
       answers.narrativeParsed=parseNarrativeLesions(answer);
-      answers.narrativeLesionCount=answers.narrativeParsed.explicitCount || (answers.narrativeParsed.lesions.length || null);
+      answers.narrativeLesionCount=answers.narrativeParsed.explicitCount;
       questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ» را اِنْتِخاب کُنید.",type:"dominance"});
       askNext();return;
     }
@@ -322,11 +322,19 @@
     return {lesions,explicitCount:extractNarrativeLesionCount(normalized)};
   }
   function applyNarrativeExtraction(parsed,count) {
+    const canMapToLesions = parsed.lesions.length === count;
+    if(!canMapToLesions){
+      answers.narrativeLesionDetails=parsed.lesions;
+      const candidates=parsed.lesions.map(l=>"سگمنت "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
+      $("report").value += ($("report").value?"\\n":"")+"سگمنت‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\\n"+(candidates||"سگمنت مشخصی استخراج نشد.");
+      return;
+    }
     for(let i=0;i<count;i++){
       const l=parsed.lesions[i]; if(!l) continue;
       const p="lesion"+(i+1)+"_";
       answers[p+"segments"]=l.segment;
       if(l.totalOcclusion) answers[p+"totalOcclusion"]=l.totalOcclusion;
+      if(l.lengthMm!==null) answers[p+"length20"]=l.lengthMm>20?"بله":"خیر";
       if(l.calcification) answers[p+"calcification"]=l.calcification;
       if(l.thrombus) answers[p+"thrombus"]=l.thrombus;
       if(l.bifurcation) answers[p+"bifurcation"]=l.bifurcation;
