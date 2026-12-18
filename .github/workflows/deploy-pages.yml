@@ -64,10 +64,21 @@ jobs:
           test -n "$TOKENS_FILE" && test -s "$TOKENS_FILE"
           cp "$MODEL_FILE" docs/tts-model/model.onnx
           cp "$TOKENS_FILE" docs/tts-model/tokens.txt
+          test "$(stat -c%s docs/tts-model/model.onnx)" = "18583486"
+          test "$(stat -c%s docs/tts-model/tokens.txt)" = "940"
           echo "Persian Amir INT8 model staged:"
           stat -c '%n %s bytes' docs/tts-model/model.onnx docs/tts-model/tokens.txt
           sha256sum docs/tts-model/model.onnx docs/tts-model/tokens.txt
           du -sh docs/tts-source docs/tts-model
+
+      - name: Validate browser runtime JavaScript
+        run: |
+          set -euxo pipefail
+          node --check docs/tts/voice-engine.js
+          node --check docs/tts/voice-worker.js
+          node --check docs/tts/sherpa-onnx-wasm-main-tts.js
+          ! grep -q 'filename:"/mana.onnx"' docs/tts/sherpa-onnx-wasm-main-tts.js
+          grep -q 'loadPackage({files:[],remote_package_size:0})' docs/tts/sherpa-onnx-wasm-main-tts.js
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
