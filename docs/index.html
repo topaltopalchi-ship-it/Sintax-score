@@ -219,13 +219,19 @@
       if(answer==="بله"){
         const n=Number(answers.narrativeLesionCount);questions=questions.slice(0,4);addLesionQuestions(n);
         applyNarrativeExtraction(answers.narrativeParsed || {lesions:[]},n);
-        questions.push({key:"confirmNarrativeExtraction",prompt:"اطلاعاتی را که از شرح شما استخراج کردم، در گزارش نمایش داده‌ام. آیا همین مواردِ استخراج‌شده درست هستند؟",type:"yesno"});
+        questions.splice(3,0,{key:"confirmNarrativeExtraction",prompt:"خلاصهٔ استخراج‌شده در پنل گزارش نمایش داده شد. آیا اطلاعات استخراج‌شده درست است؟ اگر خیر است، همهٔ موارد را در پرسش‌های بعدی دوباره مشخص می‌کنیم.",type:"yesno"});
         askNext();return;
       }
       questions.push({key:"lesionCount",prompt:"لُطْفاً تِعدادِ دُرُستِ ضایِعاتِ واجِدِ شَرایط را بِگویید.",type:"count"});
       askNext();return;
     }
-    if(q.key==="confirmNarrativeExtraction"){answers.narrativeExtractionConfirmed=answer==="بله";askNext();return;}
+    if(q.key==="confirmNarrativeExtraction"){
+      answers.narrativeExtractionConfirmed=answer==="بله";
+      if(answer!=="بله"){
+        Object.keys(answers).filter(k=>/^lesion\\d+_/.test(k)).forEach(k=>delete answers[k]);
+      }
+      askNext();return;
+    }
     if(q.key==="lesionCount"){
       const n=Number(answer);questions=questions.slice(0,questions.findIndex(x=>x.key==="lesionCount"));addLesionQuestions(n);
       applyNarrativeExtraction(answers.narrativeParsed || {lesions:[]},n);askNext();return;
@@ -304,6 +310,10 @@
       if(l.trifurcation) answers[p+"trifurcation"]=l.trifurcation;
     }
     answers.narrativeLesionDetails=parsed.lesions;
+    const preview=parsed.lesions.map((l,i)=>"ضایعه "+(i+1)+": "+(l.vessel||"رگ نامشخص")+"، سگمنت "+l.segment+
+      (l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+
+      (l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\\n");
+    $("report").value += ($("report").value?"\\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\\n"+(preview||"سگمنت مشخصی با اطمینان استخراج نشد.");
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
