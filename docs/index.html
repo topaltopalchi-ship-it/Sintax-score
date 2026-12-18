@@ -411,7 +411,7 @@
     try {
       await window.PersianTTS.downloadAndInitialize();
       syncTtsControls(true);
-      status("صدای پریسا آماده است. اکنون می‌توانید بگویید «سینتکس».");
+      status("صدای Sherpa/Piper آماده است. اکنون می‌توانید بگویید «سینتکس».");
     } catch (error) {
       status("دانلود یا راه‌اندازی ناموفق بود: " + error.message);
       button.disabled = false;
@@ -422,6 +422,6 @@
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 })();
 </script>
-<footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">موتور گفتار پریسا: tiny-ava v1 · مدل با مجوز CC BY 4.0 · Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · <a href="https://github.com/mallahyari/tiny-ava" style="color:inherit">منبع مدل</a></footer>
+<footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">موتور گفتار فارسی Sherpa-ONNX و Piper · اجرای آفلاین روی دستگاه</footer>
 </body>
 </html>
