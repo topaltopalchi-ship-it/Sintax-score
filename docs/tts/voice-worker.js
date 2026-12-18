@@ -6,7 +6,7 @@ const TTS_BINARY_FILES = new Set([
 let tts = null;
 
 async function startTtsRuntime() {
-  const wasmUrl = new URL("../tts-source/sherpa-onnx-wasm-main-tts.wasm", self.location.href);
+  const wasmUrl = new URL("../tts-cache/sherpa-onnx-wasm-main-tts.wasm", self.location.href);
   self.postMessage({ type: "loading", status: "در حال بررسی فایل اجرایی موتور صدای فارسی..." });
   const response = await fetch(wasmUrl.href, { cache: "no-store" });
   if (!response.ok) {
@@ -18,7 +18,7 @@ async function startTtsRuntime() {
     wasmBinary,
     locateFile(path, scriptDirectory = "") {
       if (TTS_BINARY_FILES.has(path)) {
-        return new URL("../tts-source/" + path, self.location.href).href;
+        return new URL("../tts-cache/" + path, self.location.href).href;
       }
       return scriptDirectory + path;
     },
