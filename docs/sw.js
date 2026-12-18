@@ -1,6 +1,6 @@
 const APP_BASE = new URL(".", self.location.href).pathname;
-const APP_CACHE = "cardio-voice-app-v14";
-const TTS_CACHE = "cardio-voice-tts-mana-v3";
+const APP_CACHE = "cardio-voice-app-v15";
+const TTS_CACHE = "cardio-voice-tts-sherpa-v1";
 const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest"];
 
 self.addEventListener("install", event => {
