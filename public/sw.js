@@ -1,4 +1,4 @@
-const CACHE_NAME = "cardio-voice-v1";
+const CACHE_NAME = "cardio-voice-v2";
 const APP_FILES = ["/", "/index.html", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
