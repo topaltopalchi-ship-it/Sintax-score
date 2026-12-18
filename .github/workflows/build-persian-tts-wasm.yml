@@ -1,4 +1,4 @@
-name: Build Persian Gyro TTS for WebAssembly
+name: Build Persian Mana TTS for WebAssembly
 # Ensure the browser asset sync uses the latest prototype branch
 
 on:
@@ -42,19 +42,45 @@ jobs:
           ref: master
           path: sherpa-onnx
 
-      - name: Prepare Persian Gyro model and phonemizer
+      - name: Prepare Persian Mana model and phonemizer
         shell: bash
         run: |
           set -euxo pipefail
           cd sherpa-onnx/wasm/tts/assets
+          python3 -m pip install --disable-pip-version-check onnx==1.17.0
           curl -fL --retry 3 --retry-delay 2 \
-            -o gyro.tar.bz2 \
-            https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fa_IR-gyro-medium.tar.bz2
-          tar -xjf gyro.tar.bz2
-          model_dir="$(find . -maxdepth 2 -type f -name 'fa_IR-gyro-medium.onnx' -printf '%h\n' | head -n 1)"
-          test -n "$model_dir"
-          cp "$model_dir/fa_IR-gyro-medium.onnx" ./model.onnx
-          cp "$model_dir/tokens.txt" ./tokens.txt
+            -o mana.onnx \
+            https://huggingface.co/MahtaFetrat/Mana-Persian-Piper/resolve/main/fa_IR-mana-medium.onnx
+          curl -fL --retry 3 --retry-delay 2 \
+            -o mana.onnx.json \
+            https://huggingface.co/MahtaFetrat/Mana-Persian-Piper/resolve/main/fa_IR-mana-medium.onnx.json
+          python3 - <<'PY'
+          import json
+          import onnx
+
+          with open("mana.onnx.json", encoding="utf-8") as f:
+              config = json.load(f)
+          if config.get("phoneme_type") != "espeak" or config.get("espeak", {}).get("voice") != "fa":
+              raise SystemExit("Mana model phonemizer configuration is not the expected Persian eSpeak setup")
+          with open("tokens.txt", "w", encoding="utf-8") as f:
+              for symbol, ids in config["phoneme_id_map"].items():
+                  f.write(f"{symbol} {ids[0]}\\n")
+          model = onnx.load("mana.onnx")
+          metadata = {
+              "model_type": "vits",
+              "comment": "piper",
+              "language": "Persian",
+              "voice": config["espeak"]["voice"],
+              "has_espeak": 1,
+              "n_speakers": config["num_speakers"],
+              "sample_rate": config["audio"]["sample_rate"],
+          }
+          for key, value in metadata.items():
+              item = model.metadata_props.add()
+              item.key = key
+              item.value = str(value)
+          onnx.save(model, "model.onnx")
+          PY
           test -s ./model.onnx
           test -s ./tokens.txt
           cd ..
@@ -97,12 +123,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euxo pipefail
-          TAG="persian-gyro-tts-prototype"
+          TAG="persian-mana-tts-prototype"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
               --target "$GITHUB_SHA" \
-              --title "Persian Gyro TTS prototype assets" \
-              --notes "Experimental browser TTS binaries for the voice-dialogue-prototype branch. Not a clinical release." \
+              --title "Persian Mana TTS prototype assets" \
+              --notes "Experimental browser TTS binaries using the Persian Mana Piper voice for the voice-dialogue-prototype branch. Not a clinical release." \
               --prerelease
           fi
           gh release upload "$TAG" \
