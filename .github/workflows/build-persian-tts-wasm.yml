@@ -91,7 +91,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Publish model binaries as a private-to-project prerelease asset set
+      - name: Publish model binaries as a public experimental prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
