@@ -276,7 +276,7 @@
         .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
       const digitWords = { "صفر":"0", "یک":"1", "اول":"1", "one":"1", "zero":"0" };
       const bits = [];
-      for (const token of normalized.replace(/[،,؛؛.]/g, " ").split(/\\s+/).filter(Boolean)) {
+      for (const token of normalized.replace(/[،,؛؛.]/g, " ").split(/\s+/).filter(Boolean)) {
         if (/^[01]{3}$/.test(token)) bits.push(...token.split(""));
         else if (Object.prototype.hasOwnProperty.call(digitWords, token)) bits.push(digitWords[token]);
       }
