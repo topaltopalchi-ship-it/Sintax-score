@@ -64,7 +64,7 @@ jobs:
               raise SystemExit("Mana model phonemizer configuration is not the expected Persian eSpeak setup")
           with open("tokens.txt", "w", encoding="utf-8") as f:
               for symbol, ids in config["phoneme_id_map"].items():
-                  f.write(f"{symbol} {ids[0]}\\n")
+                  f.write(f"{symbol} {ids[0]}\n")
           model = onnx.load("mana.onnx")
           metadata = {
               "model_type": "vits",
