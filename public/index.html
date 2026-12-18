@@ -49,8 +49,8 @@
       <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
       <textarea id="report" lang="fa" inputmode="text" placeholder="مثلاً: LAD در قسمت پروگزیمال تنگی حدود ۷۰ درصد دارد..."></textarea>
     </div>
-    <div class="status" id="voiceStatus" aria-live="polite">دکمه دیکته را بزنید، سپس میکروفون صفحه‌کلید سامسونگ را انتخاب کنید.</div>
-    <p class="hint">تشخیص گفتار با میکروفون صفحه‌کلید خود گوشی انجام می‌شود؛ در سامسونگ از میکروفون Samsung Keyboard استفاده کنید. صدا به سرور Vosk ارسال نمی‌شود.</p>
+    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن کلمه «سینتکس» است؛ پس از آن سؤال‌ها را یکی‌یکی می‌پرسد.</div>
+    <p class="hint">این نسخه آزمایشی از تشخیص گفتار مرورگر استفاده می‌کند و تا وقتی صفحه باز است تلاش می‌کند کلمه فعال‌ساز را بشنود. این قابلیت هنوز جایگزین نسخه بومی اندروید و iOS نیست.</p>
   </section>
 
   <section class="card">
@@ -80,11 +80,101 @@
   const $ = id => document.getElementById(id);
   const status = (message) => { $("voiceStatus").textContent = message; };
 
-  // Use the phone's own keyboard dictation (e.g. Samsung Keyboard), not browser/server speech recognition.
-  $("startVoice").addEventListener("click", () => {
-    $("report").focus();
-    status("صفحه‌کلید گوشی باز شد. روی آیکون میکروفون صفحه‌کلید سامسونگ بزنید و فارسی صحبت کنید؛ متن مستقیم در همین کادر نوشته می‌شود.");
-  });
+  // Hands-free wake-word and guided voice intake while this page remains open.
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let sessionActive = false;
+  let questionIndex = -1;
+  let answers = {};
+  const questions = [
+    { key: "dominance", prompt: "رگ غالب کدام است؟ راست، چپ یا متعادل؟" },
+    { key: "lesionCount", prompt: "چند ضایعه با تنگی قابل توجه برای ارزیابی ثبت می‌کنید؟" },
+    { key: "vessel", prompt: "ضایعه اول در کدام رگ است؟ ال ام، ال ای دی، ال سی ایکس یا آر سی ای؟" },
+    { key: "segment", prompt: "محل ضایعه اول کجاست؟ دهانه، پروگزیمال، میانی یا دیستال؟" },
+    { key: "stenosis", prompt: "درصد تنگی ضایعه اول چند است؟" },
+    { key: "length", prompt: "آیا طول ضایعه بیست میلی‌متر یا بیشتر است؟ بله یا خیر؟" },
+    { key: "bifurcation", prompt: "آیا ضایعه در محل دوشاخه‌شدن عروق قرار دارد؟ بله یا خیر؟" },
+    { key: "trifurcation", prompt: "آیا ضایعه در محل سه‌شاخه‌شدن عروق قرار دارد؟ بله یا خیر؟" },
+    { key: "ostial", prompt: "آیا ضایعه آئورتوستئال است؟ بله یا خیر؟" },
+    { key: "tortuosity", prompt: "آیا پیچ‌خوردگی شدید در مسیر ضایعه وجود دارد؟ بله یا خیر؟" },
+    { key: "calcification", prompt: "آیا کلسیفیکاسیون شدید وجود دارد؟ بله یا خیر؟" },
+    { key: "thrombus", prompt: "آیا ترومبوز داخل ضایعه دیده می‌شود؟ بله یا خیر؟" },
+    { key: "cto", prompt: "آیا انسداد کامل مزمن وجود دارد؟ بله یا خیر؟" }
+  ];
+  function speakPrompt(message) {
+    if (!("speechSynthesis" in window)) { status(message); return; }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.lang = "fa-IR";
+    utterance.rate = 0.92;
+    speechSynthesis.speak(utterance);
+    status(message);
+  }
+  function askNext() {
+    questionIndex += 1;
+    if (questionIndex >= questions.length) {
+      sessionActive = false;
+      const summary = questions.map(q => q.prompt + " " + (answers[q.key] || "ثبت نشده")).join("\\n");
+      $("report").value += ($("report").value ? "\\n\\n" : "") + "اطلاعات گفتاری جمع‌آوری‌شده (نیازمند بازبینی پزشک):\\n" + summary;
+      speakPrompt("پرسش‌های اولیه تمام شد. اطلاعات در گزارش ثبت شد. امتیاز سینتکس در این نسخه هنوز محاسبه نمی‌شود.");
+      return;
+    }
+    speakPrompt(questions[questionIndex].prompt);
+  }
+  function normalizeSpeech(value) {
+    return value.replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[\\u064B-\\u065F]/g, "").trim();
+  }
+  function handleSpeech(value) {
+    const heard = normalizeSpeech(value);
+    if (!sessionActive) {
+      if (heard.includes("سینتکس") || heard.toLowerCase().includes("syntax")) {
+        sessionActive = true;
+        answers = {};
+        questionIndex = -1;
+        speakPrompt("رگ غالب کدام است؟ راست، چپ یا متعادل؟");
+        questionIndex = 0;
+      }
+      return;
+    }
+    const current = questions[questionIndex];
+    if (!current) return;
+    answers[current.key] = heard;
+    $("report").value += ( $("report").value ? "\\n" : "" ) + current.key + ": " + heard;
+    askNext();
+  }
+  if (!SpeechRecognition) {
+    status("تشخیص گفتار پیوسته در این مرورگر پشتیبانی نمی‌شود. برای این قابلیت باید از مرورگر سازگار یا نسخه بومی برنامه استفاده شود.");
+  } else {
+    recognition = new SpeechRecognition();
+    recognition.lang = "fa-IR";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.onresult = event => {
+      const result = event.results[event.results.length - 1];
+      if (result && result.isFinal) handleSpeech(result[0].transcript);
+    };
+    recognition.onerror = event => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        status("اجازه میکروفون داده نشده است. دسترسی میکروفون سایت را در تنظیمات مرورگر مجاز کنید.");
+      } else if (event.error !== "no-speech") {
+        status("خطای تشخیص صدا: " + event.error);
+      }
+    };
+    recognition.onend = () => {
+      if (!document.hidden) {
+        try { recognition.start(); } catch (_) {}
+      }
+    };
+    window.addEventListener("load", () => {
+      status("در حال آماده‌سازی شنیدن کلمه «سینتکس»؛ اجازه میکروفون را تأیید کنید.");
+      try { recognition.start(); } catch (_) { status("برای شروع شنیدن، صفحه را یک بار لمس کنید و اجازه میکروفون را بدهید."); }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && recognition) {
+        try { recognition.start(); } catch (_) {}
+      }
+    });
+  }
 
   $("speakText").addEventListener("click", () => {
     const text = $("report").value.trim();
