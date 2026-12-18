@@ -272,9 +272,9 @@
   }
   function parseNarrativeLesions(text) {
     const normalized = normalizeSpeech(text).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    const clauses = normalized.split(/[.؛;\\n]+/).map(x=>x.trim()).filter(Boolean);
+    const clauses = normalized.split(/[.؛;\n]+/).map(x=>x.trim()).filter(Boolean);
     const found=[];
-    const re=/(?:سگمنت|segment|seg)\\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|[1-9]|1[0-6])\\b/ig;
+    const re=/(?:سگمنت|segment|seg)\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|[1-9]|1[0-6])\b/ig;
     for(const clause of clauses){
       re.lastIndex=0; let m;
       while((m=re.exec(clause))!==null){
@@ -283,14 +283,14 @@
         else {const old=found.find(x=>x.segment===segment); if(old && !old.clause.includes(clause)) old.clause+=" "+clause;}
       }
     }
-    const vesselPatterns=[["LAD",/\\bLAD\\b|\\bleft anterior descending\\b/i],["LCX",/\\bLCX\\b|\\bCx\\b|\\bleft circumflex\\b/i],["RCA",/\\bRCA\\b|\\bright coronary\\b/i],["LM",/\\bLM\\b|\\bleft main\\b/i]];
+    const vesselPatterns=[["LAD",/\bLAD\b|\bleft anterior descending\b/i],["LCX",/\bLCX\b|\bCx\b|\bleft circumflex\b/i],["RCA",/\bRCA\b|\bright coronary\b/i],["LM",/\bLM\b|\bleft main\b/i]];
     const lesions=found.map((x,i)=>{
       const t=x.clause.toLowerCase();
       const vessel=(vesselPatterns.find(([,p])=>p.test(x.clause))||[null])[0];
-      const pm=t.match(/(\\d{1,3})\\s*(?:درصد|%)/);
-      const lm=t.match(/(?:طول|length)\\s*(?:حدود|تقریباً)?\\s*(\\d+(?:\\.\\d+)?)\\s*(?:میلی\\s*متر|mm)/i)||t.match(/(\\d+(?:\\.\\d+)?)\\s*(?:میلی\\s*متر|mm)/i);
+      const pm=t.match(/(\d{1,3})\s*(?:درصد|%)/);
+      const lm=t.match(/(?:طول|length)\s*(?:حدود|تقریباً)?\s*(\d+(?:\.\d+)?)\s*(?:میلی\s*متر|mm)/i)||t.match(/(\d+(?:\.\d+)?)\s*(?:میلی\s*متر|mm)/i);
       return {segment:x.segment,vessel,stenosisPercent:pm?Number(pm[1]):null,lengthMm:lm?Number(lm[1]):null,
-        totalOcclusion:/انسداد کامل|کاملاً مسدود|صد درصد|100\\s*%/.test(t)?"بله":null,
+        totalOcclusion:/انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/.test(t)?"بله":null,
         calcification:/کلسیفیکاسیون شدید|کلسیفیه شدید|کلسیم شدید/.test(t)?"بله":null,
         thrombus:/ترومبوز|لخته/.test(t)?"بله":null,
         bifurcation:/دوشاخه|bifurcation/.test(t)?"بله":null,
@@ -312,8 +312,8 @@
     answers.narrativeLesionDetails=parsed.lesions;
     const preview=parsed.lesions.map((l,i)=>"ضایعه "+(i+1)+": "+(l.vessel||"رگ نامشخص")+"، سگمنت "+l.segment+
       (l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+
-      (l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\\n");
-    $("report").value += ($("report").value?"\\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\\n"+(preview||"سگمنت مشخصی با اطمینان استخراج نشد.");
+      (l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
+    $("report").value += ($("report").value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"سگمنت مشخصی با اطمینان استخراج نشد.");
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
