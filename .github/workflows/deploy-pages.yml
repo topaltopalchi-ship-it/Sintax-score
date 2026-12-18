@@ -17,7 +17,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: syntax-voice-pages-deploy
   cancel-in-progress: true
 
 jobs:
