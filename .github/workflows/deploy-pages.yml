@@ -88,3 +88,17 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published Persian voice assets
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euxo pipefail
+          curl -fL --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL/tts-model/model.onnx" -o /tmp/published-model.onnx
+          curl -fL --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL/tts-model/tokens.txt" -o /tmp/published-tokens.txt
+          curl -fL --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL/tts-source/sherpa-onnx-wasm-main-tts.wasm" -o /tmp/published-sherpa.wasm
+          curl -fL --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL/tts-source/piper-phonemize-wasm-main.data" -o /tmp/published-piper.data
+          test "$(stat -c%s /tmp/published-model.onnx)" = "18583486"
+          test "$(stat -c%s /tmp/published-tokens.txt)" = "940"
+          test "$(stat -c%s /tmp/published-sherpa.wasm)" = "14370739"
+          test "$(stat -c%s /tmp/published-piper.data)" = "17991651"
