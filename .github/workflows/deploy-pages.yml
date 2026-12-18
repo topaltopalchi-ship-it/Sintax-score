@@ -35,17 +35,6 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Prepare local ONNX Runtime for offline Persian TTS
-        run: |
-          set -euxo pipefail
-          mkdir -p docs/tts/onnxruntime
-          BASE="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist"
-          for file in ort.wasm.min.js ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do
-            curl -fL --retry 3 --retry-delay 2 "$BASE/$file" -o "docs/tts/onnxruntime/$file"
-            test -s "docs/tts/onnxruntime/$file"
-          done
-          du -sh docs/tts/onnxruntime
-
       - name: Stage Sherpa and Piper model files on the same site origin
         run: |
           set -euxo pipefail
@@ -59,10 +48,16 @@ jobs:
             curl -fL --retry 4 --retry-delay 3 "$BASE/$file" -o "docs/tts-source/$file"
             test -s "docs/tts-source/$file"
           done
-          # Keep each published static file below 100 MB. GitHub's file-size
-          # handling can be problematic for a single 127 MB Pages asset.
+          test "$(stat -c%s docs/tts-source/sherpa-onnx-wasm-main-tts.data)" = "127075910"
+          test "$(stat -c%s docs/tts-source/sherpa-onnx-wasm-main-tts.wasm)" = "14370739"
+          test "$(stat -c%s docs/tts-source/piper-phonemize-wasm-main.data)" = "17991651"
+          test "$(stat -c%s docs/tts-source/piper-phonemize-wasm-main.wasm)" = "383743"
+          # Keep each published static file below 100 MB; split the large model.
           split -b 32m -d -a 2 docs/tts-source/sherpa-onnx-wasm-main-tts.data docs/tts-source/sherpa-onnx-wasm-main-tts.data.part
-          rm docs/tts-source/sherpa-onnx-wasm-main-tts.data
+          cat docs/tts-source/sherpa-onnx-wasm-main-tts.data.part* > /tmp/sherpa-reassembled.data
+          cmp docs/tts-source/sherpa-onnx-wasm-main-tts.data /tmp/sherpa-reassembled.data
+          rm /tmp/sherpa-reassembled.data docs/tts-source/sherpa-onnx-wasm-main-tts.data
+          test "$(find docs/tts-source -maxdepth 1 -name 'sherpa-onnx-wasm-main-tts.data.part*' | wc -l)" = "4"
           du -sh docs/tts-source
 
       - name: Upload static site
