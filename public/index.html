@@ -51,7 +51,7 @@
       <textarea id="report" placeholder="مثلاً: LAD در قسمت پروگزیمال تنگی حدود ۷۰ درصد دارد..."></textarea>
     </div>
     <div class="status" id="voiceStatus" aria-live="polite">برای شروع، دکمه شروع گفتار را بزنید.</div>
-    <p class="hint">صدا با موتور Vosk روی سرور پردازش می‌شود. برای حفظ حریم خصوصی فقط صدای آزمایشی و بدون اطلاعات شناسایی بیمار ارسال کنید.</p>
+    <p class="hint">در صورت پشتیبانی، تشخیص گفتار با قابلیت بومی مرورگر و دستگاه انجام می‌شود. در غیر این صورت از میکروفون صفحه‌کلید گوشی برای دیکته فارسی استفاده کنید. کیفیت تشخیص به دستگاه و مرورگر وابسته است.</p>
   </section>
 
   <section class="card">
@@ -79,113 +79,86 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let mediaRecorder = null;
-  let recordedChunks = [];
-  let recordingStream = null;
+  let recognition = null;
+  let isListening = false;
   const status = (message) => { $("voiceStatus").textContent = message; };
 
-  function encodeWav(samples, sampleRate) {
-    const bytesPerSample = 2;
-    const buffer = new ArrayBuffer(44 + samples.length * bytesPerSample);
-    const view = new DataView(buffer);
-    const write = (offset, value) => {
-      for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
-    };
-    write(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true);
-    write(8, "WAVE"); write(12, "fmt "); view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-    write(36, "data"); view.setUint32(40, samples.length * 2, true);
-    let offset = 44;
-    for (let i = 0; i < samples.length; i++, offset += 2) {
-      const sample = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
-    }
-    return new Blob([buffer], { type: "audio/wav" });
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function appendRecognizedText(text) {
+    const clean = (text || "").trim();
+    if (!clean) return;
+    $("report").value = [$("report").value.trim(), clean].filter(Boolean).join(" ");
+    $("report").dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  async function toMono16kWav(blob) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) throw new Error("مرورگر امکان تبدیل صوت را ندارد.");
-    const context = new AudioCtx();
-    try {
-      const decoded = await context.decodeAudioData(await blob.arrayBuffer());
-      const mono = new Float32Array(decoded.length);
-      for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
-        const data = decoded.getChannelData(channel);
-        for (let i = 0; i < data.length; i++) mono[i] += data[i] / decoded.numberOfChannels;
-      }
-      const targetRate = 16000;
-      const outputLength = Math.floor(mono.length * targetRate / decoded.sampleRate);
-      const resampled = new Float32Array(outputLength);
-      const ratio = decoded.sampleRate / targetRate;
-      for (let i = 0; i < outputLength; i++) {
-        const position = i * ratio;
-        const left = Math.floor(position);
-        const right = Math.min(left + 1, mono.length - 1);
-        const fraction = position - left;
-        resampled[i] = mono[left] * (1 - fraction) + mono[right] * fraction;
-      }
-      return encodeWav(resampled, targetRate);
-    } finally {
-      await context.close();
+  function startNativeSpeech() {
+    if (!SpeechRecognition) {
+      $("report").focus();
+      status("تشخیص گفتار مستقیم در این مرورگر پشتیبانی نمی‌شود. صفحه‌کلید گوشی را باز کنید و دکمه میکروفون آن را برای دیکته فارسی بزنید.");
+      return;
     }
-  }
-
-  $("startVoice").addEventListener("click", async () => {
     try {
-      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        status("ضبط صدا در این مرورگر پشتیبانی نمی‌شود. از Chrome به‌روز استفاده کنید.");
-        return;
-      }
-      recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      recordedChunks = [];
-      const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? { mimeType: "audio/webm;codecs=opus" } : {};
-      mediaRecorder = new MediaRecorder(recordingStream, options);
-      mediaRecorder.ondataavailable = event => { if (event.data.size) recordedChunks.push(event.data); };
-      mediaRecorder.onstop = async () => {
-        recordingStream?.getTracks().forEach(track => track.stop());
+      recognition = new SpeechRecognition();
+      recognition.lang = "fa-IR";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        $("startVoice").disabled = true;
+        $("stopVoice").disabled = false;
+        status("در حال شنیدن صدای شما… پس از پایان صحبت، توقف را بزنید.");
+      };
+
+      recognition.onresult = (event) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const part = event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) finalText += part + " ";
+          else interimText += part;
+        }
+        if (finalText.trim()) appendRecognizedText(finalText);
+        if (interimText.trim()) status("در حال تشخیص: " + interimText);
+        else if (finalText.trim()) status("متن گفتار در کادر ثبت شد. اصطلاحات پزشکی را بازبینی کنید.");
+      };
+
+      recognition.onerror = (event) => {
+        const messages = {
+          "not-allowed": "اجازه میکروفون یا تشخیص گفتار داده نشده است.",
+          "service-not-allowed": "سرویس تشخیص گفتار در این دستگاه یا مرورگر مجاز نیست.",
+          "network": "سرویس تشخیص گفتار به شبکه دسترسی ندارد.",
+          "no-speech": "صدایی تشخیص داده نشد؛ نزدیک‌تر و واضح‌تر صحبت کنید.",
+          "audio-capture": "میکروفون در دسترس نیست."
+        };
+        status(messages[event.error] || ("خطای تشخیص گفتار: " + event.error));
+      };
+
+      recognition.onend = () => {
+        isListening = false;
         $("startVoice").disabled = false;
         $("stopVoice").disabled = true;
-        try {
-          status("در حال آماده‌سازی و تبدیل خودکار فایل صوتی…");
-          const sourceBlob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-          const wavBlob = await toMono16kWav(sourceBlob);
-          if (wavBlob.size > 15 * 1024 * 1024) throw new Error("فایل صوتی بیش از ۱۵ مگابایت است؛ کوتاه‌تر ضبط کنید.");
-          status("در حال ارسال امن صدا به موتور Vosk…");
-          const form = new FormData();
-          form.append("audio", wavBlob, "recording.wav");
-          const response = await fetch("/api/transcribe", { method: "POST", body: form });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(result.detail || "خطا در ارتباط با سرور گفتار.");
-          const recognized = (result.text || "").trim();
-          if (!recognized) {
-            status("صدا دریافت شد، اما متنی تشخیص داده نشد. یک بار نزدیک‌تر و واضح‌تر صحبت کنید.");
-            return;
-          }
-          $("report").value = [$("report").value.trim(), recognized].filter(Boolean).join(" ");
-          status("تبدیل گفتار به متن انجام شد. لطفاً اصطلاحات پزشکی را بازبینی کنید.");
-        } catch (error) {
-          status(error.message || "خطا در پردازش صدا.");
+        if ($("voiceStatus").textContent.includes("در حال شنیدن")) {
+          status("شنیدن پایان یافت. متن ثبت‌شده را بررسی کنید.");
         }
       };
-      mediaRecorder.start();
-      $("startVoice").disabled = true;
-      $("stopVoice").disabled = false;
-      status("در حال ضبط… پس از پایان صحبت، دکمه توقف ضبط را بزنید.");
+
+      recognition.start();
     } catch (error) {
-      recordingStream?.getTracks().forEach(track => track.stop());
+      isListening = false;
       $("startVoice").disabled = false;
       $("stopVoice").disabled = true;
-      status("دسترسی به میکروفون داده نشد یا ضبط شروع نشد: " + error.message);
+      status("شروع تشخیص گفتار ممکن نشد: " + error.message);
     }
+  }
+
+  $("startVoice").addEventListener("click", startNativeSpeech);
+  $("stopVoice").addEventListener("click", () => {
+    if (recognition && isListening) recognition.stop();
   });
 
-  $("stopVoice").addEventListener("click", () => {
-    if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-  });
   $("speakText").addEventListener("click", () => {
     const text = $("report").value.trim();
     if (!text) { status("ابتدا متنی برای خواندن وارد کنید."); return; }
