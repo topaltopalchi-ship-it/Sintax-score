@@ -164,14 +164,24 @@
       if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگمِنتِ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگمِنت‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
     }
     if(q.key==="lesionNarrative"){
+      answers.narrativeLesionCount = extractNarrativeLesionCount(answer);
       questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ» را اِنْتِخاب کُنید.",type:"dominance"});
       askNext();return;
     }
     if(q.key==="dominance"){
-      questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.",type:"count"});
+      if(answers.narrativeLesionCount){
+        questions.push({key:"confirmNarrativeLesionCount",prompt:"اَز شَرحِ شُما تِعدادِ ضایِعات را " + answers.narrativeLesionCount + " مورد تَشْخیص دادَم. آیا این تِعداد دُرُست اَست؟ «بَله» یا «خِیرْ»؟",type:"yesno"});
+      } else {
+        questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.",type:"count"});
+      }
       askNext();return;
     }
-    if(q.key==="lesionCount"){const n=Number(answer);questions=questions.slice(0,3);addLesionQuestions(n);askNext();return;}
+    if(q.key==="confirmNarrativeLesionCount"){
+      if(answer==="بله"){const n=Number(answers.narrativeLesionCount);questions=questions.slice(0,4);addLesionQuestions(n);askNext();return;}
+      questions.push({key:"lesionCount",prompt:"لُطْفاً تِعدادِ دُرُستِ ضایِعاتِ واجِدِ شَرایط را بِگویید.",type:"count"});
+      askNext();return;
+    }
+    if(q.key==="lesionCount"){const n=Number(answer);questions=questions.slice(0,questions.findIndex(x=>x.key==="lesionCount"));addLesionQuestions(n);askNext();return;}
     askNext();
   }
   function speakPrompt(message) {
@@ -194,6 +204,16 @@
   function normalizeSpeech(value) {
     return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
       .replace(/[\u064B-\u065F]/g, "").trim();
+  }
+  function extractNarrativeLesionCount(text) {
+    const value = normalizeSpeech(text).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+      .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    const words = {"یک":1,"یکی":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12};
+    const m = value.match(/(?:تعداد|ضایعات|ضایعه)\s*(?:برابر|:|،|،)?\s*(\d{1,2}|یک|یکی|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)\s*(?:ضایعه|ضایعات)?/);
+    const alt = value.match(/(\d{1,2}|یک|یکی|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)\s*(?:تا\s*)?ضایعات?/);
+    const token = (m && m[1]) || (alt && alt[1]);
+    const n = token ? (words[token] || Number(token)) : 0;
+    return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
