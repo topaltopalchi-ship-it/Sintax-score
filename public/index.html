@@ -80,6 +80,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   let recognition = null;
+  let voiceSessionBase = "";
+  let voiceFinalSegments = [];
   const status = (message) => { $("voiceStatus").textContent = message; };
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRecognition) {
@@ -87,20 +89,35 @@
     recognition.lang = "fa-IR";
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.onstart = () => { $("startVoice").disabled = true; $("stopVoice").disabled = false; status("در حال شنیدن صدای پزشک…"); };
+    recognition.onstart = () => {
+      voiceSessionBase = $("report").value.trim();
+      voiceFinalSegments = [];
+      $("startVoice").disabled = true;
+      $("stopVoice").disabled = false;
+      status("در حال شنیدن صدای پزشک…");
+    };
     recognition.onresult = event => {
-      let finalText = "";
       let interimText = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
-        const part = event.results[i][0].transcript;
-        if (event.results[i].isFinal) finalText += part + " ";
-        else interimText += part;
+        const result = event.results[i];
+        const part = result[0].transcript.trim();
+        if (result.isFinal) {
+          voiceFinalSegments[i] = part;
+        } else if (part) {
+          interimText += part + " ";
+        }
       }
-      if (finalText) $("report").value += ($("report").value ? " " : "") + finalText;
-      if (interimText) status("در حال تشخیص: " + interimText);
+      const finalText = voiceFinalSegments.filter(Boolean).join(" ").trim();
+      $("report").value = [voiceSessionBase, finalText].filter(Boolean).join(" ");
+      if (interimText) status("در حال تشخیص: " + interimText.trim());
+      else if (finalText) status("متن گفتار ثبت شد.");
     };
     recognition.onerror = event => status("خطای تشخیص گفتار: " + event.error + "؛ می‌توانید متن را دستی وارد کنید.");
-    recognition.onend = () => { $("startVoice").disabled = false; $("stopVoice").disabled = true; if (!/خطای/.test($("voiceStatus").textContent)) status("شنیدن متوقف شد."); };
+    recognition.onend = () => {
+      $("startVoice").disabled = false;
+      $("stopVoice").disabled = true;
+      if (!/خطای/.test($("voiceStatus").textContent)) status("شنیدن متوقف شد.");
+    };
   } else {
     $("startVoice").disabled = true;
     status("این مرورگر تشخیص گفتار را پشتیبانی نمی‌کند؛ متن را دستی وارد کنید.");
