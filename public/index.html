@@ -227,6 +227,19 @@
     }
     answers[q.key] = answer;
     $("report").value += ($("report").value ? "\\n" : "") + q.key + ": " + answer;
+    if (q.key.endsWith("_totalOcclusion") && answer === "بله") {
+      const segmentKey = q.key.replace("_totalOcclusion", "_segments");
+      const recordedSegments = (answers[segmentKey] || "").split(",").map(value => value.trim()).filter(Boolean);
+      if (recordedSegments.length > 1) {
+        delete answers[segmentKey];
+        const segmentQuestionIndex = questions.findIndex(item => item.key === segmentKey);
+        if (segmentQuestionIndex >= 0) {
+          questionIndex = segmentQuestionIndex - 1;
+          speakPrompt("برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ سگمنت‌های پایین‌دست جداگانه ثبت نمی‌شوند. لطفاً فقط شماره سگمنت شروع انسداد را بگویید.");
+          return;
+        }
+      }
+    }
     if (q.key === "dominance") {
       questions.push({ key: "lesionCount", prompt: "تعداد ضایعاتی که تنگی حداقل پنجاه درصد در رگ با قطر حداقل یک و نیم میلی‌متر دارند چند تاست؟ حداکثر دوازده ضایعه.", type: "count" });
       askNext();
