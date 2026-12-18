@@ -234,7 +234,7 @@
         delete answers[segmentKey];
         const segmentQuestionIndex = questions.findIndex(item => item.key === segmentKey);
         if (segmentQuestionIndex >= 0) {
-          questionIndex = segmentQuestionIndex - 1;
+          questionIndex = segmentQuestionIndex;
           speakPrompt("برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ سگمنت‌های پایین‌دست جداگانه ثبت نمی‌شوند. لطفاً فقط شماره سگمنت شروع انسداد را بگویید.");
           return;
         }
