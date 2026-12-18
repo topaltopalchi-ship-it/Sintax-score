@@ -42,16 +42,15 @@
   <section class="card">
     <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
     <div class="row">
-      <button class="btn" id="startVoice">🎙 شروع گفتار</button>
-      <button class="btn secondary" id="stopVoice" disabled>توقف ضبط</button>
+      <button class="btn" id="startVoice">🎙 دیکته با میکروفون گوشی</button>
       <button class="btn secondary" id="speakText">🔊 خواندن متن</button>
     </div>
     <div class="field wide" style="margin-top:12px">
       <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
-      <textarea id="report" placeholder="مثلاً: LAD در قسمت پروگزیمال تنگی حدود ۷۰ درصد دارد..."></textarea>
+      <textarea id="report" lang="fa" inputmode="text" placeholder="مثلاً: LAD در قسمت پروگزیمال تنگی حدود ۷۰ درصد دارد..."></textarea>
     </div>
-    <div class="status" id="voiceStatus" aria-live="polite">برای شروع، دکمه شروع گفتار را بزنید.</div>
-    <p class="hint">در صورت پشتیبانی، تشخیص گفتار با قابلیت بومی مرورگر و دستگاه انجام می‌شود. در غیر این صورت از میکروفون صفحه‌کلید گوشی برای دیکته فارسی استفاده کنید. کیفیت تشخیص به دستگاه و مرورگر وابسته است.</p>
+    <div class="status" id="voiceStatus" aria-live="polite">دکمه دیکته را بزنید، سپس میکروفون صفحه‌کلید سامسونگ را انتخاب کنید.</div>
+    <p class="hint">تشخیص گفتار با میکروفون صفحه‌کلید خود گوشی انجام می‌شود؛ در سامسونگ از میکروفون Samsung Keyboard استفاده کنید. صدا به سرور Vosk ارسال نمی‌شود.</p>
   </section>
 
   <section class="card">
@@ -79,84 +78,12 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let recognition = null;
-  let isListening = false;
   const status = (message) => { $("voiceStatus").textContent = message; };
 
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  function appendRecognizedText(text) {
-    const clean = (text || "").trim();
-    if (!clean) return;
-    $("report").value = [$("report").value.trim(), clean].filter(Boolean).join(" ");
-    $("report").dispatchEvent(new Event("input", { bubbles: true }));
-  }
-
-  function startNativeSpeech() {
-    if (!SpeechRecognition) {
-      $("report").focus();
-      status("تشخیص گفتار مستقیم در این مرورگر پشتیبانی نمی‌شود. صفحه‌کلید گوشی را باز کنید و دکمه میکروفون آن را برای دیکته فارسی بزنید.");
-      return;
-    }
-    try {
-      recognition = new SpeechRecognition();
-      recognition.lang = "fa-IR";
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        isListening = true;
-        $("startVoice").disabled = true;
-        $("stopVoice").disabled = false;
-        status("در حال شنیدن صدای شما… پس از پایان صحبت، توقف را بزنید.");
-      };
-
-      recognition.onresult = (event) => {
-        let finalText = "";
-        let interimText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const part = event.results[i][0]?.transcript || "";
-          if (event.results[i].isFinal) finalText += part + " ";
-          else interimText += part;
-        }
-        if (finalText.trim()) appendRecognizedText(finalText);
-        if (interimText.trim()) status("در حال تشخیص: " + interimText);
-        else if (finalText.trim()) status("متن گفتار در کادر ثبت شد. اصطلاحات پزشکی را بازبینی کنید.");
-      };
-
-      recognition.onerror = (event) => {
-        const messages = {
-          "not-allowed": "اجازه میکروفون یا تشخیص گفتار داده نشده است.",
-          "service-not-allowed": "سرویس تشخیص گفتار در این دستگاه یا مرورگر مجاز نیست.",
-          "network": "سرویس تشخیص گفتار به شبکه دسترسی ندارد.",
-          "no-speech": "صدایی تشخیص داده نشد؛ نزدیک‌تر و واضح‌تر صحبت کنید.",
-          "audio-capture": "میکروفون در دسترس نیست."
-        };
-        status(messages[event.error] || ("خطای تشخیص گفتار: " + event.error));
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        $("startVoice").disabled = false;
-        $("stopVoice").disabled = true;
-        if ($("voiceStatus").textContent.includes("در حال شنیدن")) {
-          status("شنیدن پایان یافت. متن ثبت‌شده را بررسی کنید.");
-        }
-      };
-
-      recognition.start();
-    } catch (error) {
-      isListening = false;
-      $("startVoice").disabled = false;
-      $("stopVoice").disabled = true;
-      status("شروع تشخیص گفتار ممکن نشد: " + error.message);
-    }
-  }
-
-  $("startVoice").addEventListener("click", startNativeSpeech);
-  $("stopVoice").addEventListener("click", () => {
-    if (recognition && isListening) recognition.stop();
+  // Use the phone's own keyboard dictation (e.g. Samsung Keyboard), not browser/server speech recognition.
+  $("startVoice").addEventListener("click", () => {
+    $("report").focus();
+    status("صفحه‌کلید گوشی باز شد. روی آیکون میکروفون صفحه‌کلید سامسونگ بزنید و فارسی صحبت کنید؛ متن مستقیم در همین کادر نوشته می‌شود.");
   });
 
   $("speakText").addEventListener("click", () => {
