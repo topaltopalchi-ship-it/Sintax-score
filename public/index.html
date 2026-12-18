@@ -112,7 +112,7 @@
   }
   function normalizeSpeech(value) {
     return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
-      .replace(/[\\u064B-\\u065F]/g, "").trim();
+      .replace(/[\u064B-\u065F]/g, "").trim();
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
@@ -176,7 +176,7 @@
       return null;
     }
     if (q.type === "count" || q.type === "number") {
-      const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/\\d+/);
+      const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/\d+/);
       if (!digits) return null;
       const n = Number(digits[0]);
       if (q.type === "count" && (n < 1 || n > 12)) return null;
