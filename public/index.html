@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b33">
+  <meta name="description" content="Cardio Voice - ثبت گفتاری اطلاعات آنژیوگرافی و برآورد مقدماتی">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Cardio Voice | SYNTAX</title>
+  <style>
+    :root{color-scheme:dark;--bg:#08111f;--panel:#111e32;--panel2:#172740;--line:#263b57;--text:#edf5ff;--muted:#9db0c8;--teal:#42d6c3;--blue:#6ba8ff;--warn:#f5c66b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#18385a 0,transparent 48%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+    .wrap{max-width:900px;margin:auto;padding:20px 14px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#42d6c3,#3984d8);display:grid;place-items:center;color:#061421;font-size:23px;font-weight:bold}
+    h1{font-size:21px;margin:0}.sub{color:var(--muted);font-size:12px}.tag{border:1px solid #31516a;border-radius:999px;padding:5px 10px;color:var(--teal);font-size:11px;white-space:nowrap}
+    .hero,.card{background:linear-gradient(150deg,rgba(23,39,64,.96),rgba(14,27,45,.96));border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:0 12px 32px #0002}
+    .hero h2{margin:0 0 5px;font-size:17px}.hero p{margin:0;color:var(--muted);font-size:13px}
+    .section-title{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.section-title:before{content:"";width:4px;height:18px;background:var(--teal);border-radius:5px}
+    .row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.btn{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:bold;cursor:pointer;background:var(--teal);color:#06201f}.btn.secondary{background:#203b59;color:var(--text);border:1px solid #365573}.btn:disabled{opacity:.5;cursor:not-allowed}
+    textarea,input,select{width:100%;background:#0b1728;border:1px solid #304762;border-radius:11px;color:var(--text);padding:11px;font:inherit;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--teal)}textarea{min-height:110px;resize:vertical}
+    label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field{min-width:130px;margin-bottom:10px}.field.wide{flex-basis:100%}
+    .hint{font-size:12px;color:var(--muted);margin:8px 0 0}.status{font-size:12px;color:var(--teal);min-height:22px;margin-top:8px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesion{background:#0b1728;border:1px solid #29415e;border-radius:13px;padding:11px;margin-top:9px;font-size:13px}.lesion strong{color:var(--teal)}
+    .empty{color:var(--muted);font-size:13px;padding:10px 0}.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scorebox{background:#0b1728;border:1px dashed #3c5874;border-radius:13px;padding:13px}.scorebox b{display:block;font-size:14px}.scorebox span{font-size:12px;color:var(--muted)}
+    .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}
+    footer{text-align:center;color:#7187a2;font-size:11px;margin-top:18px}
+    @media(max-width:520px){.wrap{padding:14px 11px 35px}.grid,.score{grid-template-columns:1fr}.tag{font-size:10px}.hero,.card{padding:14px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">+</div><div><h1>Cardio Voice</h1><div class="sub">دستیار ثبت اطلاعات آنژیوگرافی</div></div></div>
+    <div class="tag">نسخه آزمایشی</div>
+  </header>
+
+  <section class="hero">
+    <h2>ثبت هوشمند گزارش آنژیوگرافی</h2>
+    <p>اطلاعات را با صدای پزشک ثبت کنید یا به‌صورت دستی وارد نمایید. داده‌ها فعلاً فقط در همین صفحه نگهداری می‌شوند.</p>
+  </section>
+
+  <section class="card">
+    <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
+    <div class="row">
+      <button class="btn" id="startVoice">🎙 شروع گفتار</button>
+      <button class="btn secondary" id="stopVoice" disabled>توقف ضبط</button>
+      <button class="btn secondary" id="speakText">🔊 خواندن متن</button>
+    </div>
+    <div class="field wide" style="margin-top:12px">
+      <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
+      <textarea id="report" placeholder="مثلاً: LAD در قسمت پروگزیمال تنگی حدود ۷۰ درصد دارد..."></textarea>
+    </div>
+    <div class="status" id="voiceStatus" aria-live="polite">برای شروع، دکمه شروع گفتار را بزنید.</div>
+    <p class="hint">تشخیص گفتار به پشتیبانی مرورگر و زبان فارسی دستگاه وابسته است. در صورت کار نکردن، متن را دستی وارد کنید.</p>
+  </section>
+
+  <section class="card">
+    <h3 class="section-title">۲. ثبت ضایعه عروق کرونر</h3>
+    <div class="grid">
+      <div class="field"><label for="vessel">رگ</label><select id="vessel"><option value="LM">LM - تنه اصلی چپ</option><option value="LAD">LAD - نزولی قدامی</option><option value="LCX">LCX - سیرکومفلکس</option><option value="RCA">RCA - کرونر راست</option><option value="Ramus">Ramus - راموس</option></select></div>
+      <div class="field"><label for="segment">محل ضایعه</label><select id="segment"><option>Proximal</option><option>Mid</option><option>Distal</option><option>Ostial</option><option>شاخۀ فرعی</option><option>نامشخص</option></select></div>
+      <div class="field"><label for="stenosis">درصد تنگی</label><input id="stenosis" type="number" min="0" max="100" placeholder="مثلاً 70"></div>
+      <div class="field"><label for="length">طول ضایعه (میلی‌متر)</label><input id="length" type="number" min="0" step="0.5" placeholder="در صورت اطلاع"></div>
+    </div>
+    <div class="row"><button class="btn" id="addLesion">افزودن ضایعه</button><button class="btn secondary" id="clearLesions">پاک کردن فهرست</button></div>
+    <div id="lesionList"><div class="empty">هنوز ضایعه‌ای ثبت نشده است.</div></div>
+  </section>
+
+  <section class="card">
+    <h3 class="section-title">۳. برآورد امتیاز و جمع‌بندی</h3>
+    <div class="score">
+      <div class="scorebox"><b>SYNTAX Score I</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
+      <div class="scorebox"><b>SYNTAX Score II</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
+    </div>
+    <div class="notice">این ابزار فعلاً فقط برای ثبت و سازمان‌دهی اطلاعات و آزمایش رابط کاربری است. هیچ امتیاز، توصیه درمانی یا تصمیم PCI/CABG تولید نمی‌کند. استفاده بالینی نیازمند پیاده‌سازی کامل و اعتبارسنجی تخصصی است.</div>
+  </section>
+  <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let recognition = null;
+  const status = (message) => { $("voiceStatus").textContent = message; };
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = "fa-IR";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onstart = () => { $("startVoice").disabled = true; $("stopVoice").disabled = false; status("در حال شنیدن صدای پزشک…"); };
+    recognition.onresult = event => {
+      let finalText = "";
+      let interimText = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const part = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += part + " ";
+        else interimText += part;
+      }
+      if (finalText) $("report").value += ($("report").value ? " " : "") + finalText;
+      if (interimText) status("در حال تشخیص: " + interimText);
+    };
+    recognition.onerror = event => status("خطای تشخیص گفتار: " + event.error + "؛ می‌توانید متن را دستی وارد کنید.");
+    recognition.onend = () => { $("startVoice").disabled = false; $("stopVoice").disabled = true; if (!/خطای/.test($("voiceStatus").textContent)) status("شنیدن متوقف شد."); };
+  } else {
+    $("startVoice").disabled = true;
+    status("این مرورگر تشخیص گفتار را پشتیبانی نمی‌کند؛ متن را دستی وارد کنید.");
+  }
+  $("startVoice").addEventListener("click", () => { try { recognition && recognition.start(); } catch(e) { status("برای شروع دوباره چند لحظه صبر کنید."); } });
+  $("stopVoice").addEventListener("click", () => { if (recognition) recognition.stop(); });
+  $("speakText").addEventListener("click", () => {
+    const text = $("report").value.trim();
+    if (!text) { status("ابتدا متنی برای خواندن وارد کنید."); return; }
+    if (!("speechSynthesis" in window)) { status("خواندن صوتی در این مرورگر پشتیبانی نمی‌شود."); return; }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "fa-IR";
+    speechSynthesis.speak(utterance);
+  });
+  const lesions = [];
+  function renderLesions() {
+    const list = $("lesionList");
+    if (!lesions.length) { list.innerHTML = '<div class="empty">هنوز ضایعه‌ای ثبت نشده است.</div>'; return; }
+    list.innerHTML = "";
+    lesions.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "lesion";
+      const title = document.createElement("strong");
+      title.textContent = item.vessel + " · " + item.segment;
+      const details = document.createElement("div");
+      details.textContent = "تنگی: " + item.stenosis + "%" + (item.length ? " · طول: " + item.length + " mm" : "");
+      const remove = document.createElement("button");
+      remove.className = "btn secondary";
+      remove.style.marginTop = "8px";
+      remove.style.padding = "5px 10px";
+      remove.textContent = "حذف";
+      remove.addEventListener("click", () => { lesions.splice(index, 1); renderLesions(); });
+      div.append(title, details, remove);
+      list.appendChild(div);
+    });
+  }
+  $("addLesion").addEventListener("click", () => {
+    const stenosis = Number($("stenosis").value);
+    if (!$("stenosis").value || !Number.isFinite(stenosis) || stenosis < 0 || stenosis > 100) {
+      status("درصد تنگی را بین صفر تا ۱۰۰ وارد کنید."); $("stenosis").focus(); return;
+    }
+    const length = $("length").value;
+    lesions.push({ vessel: $("vessel").value, segment: $("segment").value, stenosis, length });
+    $("stenosis").value = ""; $("length").value = "";
+    renderLesions(); status("ضایعه به فهرست اضافه شد.");
+  });
+  $("clearLesions").addEventListener("click", () => { lesions.length = 0; renderLesions(); status("فهرست ضایعات پاک شد."); });
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+})();
+</script>
+</body>
+</html>
