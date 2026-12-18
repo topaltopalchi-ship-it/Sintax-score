@@ -309,14 +309,20 @@
       const lengthMatch=local.match(/(?:طول|به طول|length)\s*(?:حدود|تقریباً)?\s*(\d+(?:\.\d+)?|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه)\s*(?:میلی\s*متر|mm)/i);
       const pm=percentMatch?parseNumber(percentMatch[1]):null;
       const lm=lengthMatch?parseNumber(lengthMatch[1]):null;
-      const yes=(patterns)=>patterns.test(local)?"بله":null;
+      const yesNo=(positive,negative)=>{
+        if(negative.test(local)) return "خیر";
+        if(positive.test(local)) return "بله";
+        return null;
+      };
       return {
         segment:m[1].toLowerCase(),vessel,stenosisPercent:pm!==null&&pm>=0&&pm<=100?pm:null,lengthMm:lm!==null&&lm>0?lm:null,
-        totalOcclusion:yes(/انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/),
-        calcification:yes(/کلسیفیکاسیون|کلسیفیه|کلسیم/),
-        thrombus:yes(/ترومبوز|لخته/),
-        bifurcation:yes(/دوشاخه|bifurcation/),
-        trifurcation:yes(/سه شاخه|سه‌شاخه|trifurcation/)
+        totalOcclusion:yesNo(/انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون انسداد|انسداد کامل ندارد|کاملاً مسدود نیست|جریان برقرار/),
+        calcification:yesNo(/کلسیفیکاسیون|کلسیفیه|کلسیم/,/بدون کلسیفیکاسیون|کلسیفیکاسیون ندارد|فاقد کلسیم|کلسیم ندارد/),
+        thrombus:yesNo(/ترومبوز|لخته/,/بدون ترومبوز|ترومبوز ندارد|لخته ندارد|فاقد لخته/),
+        bifurcation:yesNo(/دوشاخه|bifurcation/,/بدون درگیری دوشاخه|دوشاخه درگیر نیست|درگیری دوشاخه ندارد/),
+        trifurcation:yesNo(/سه شاخه|سه‌شاخه|trifurcation/,/بدون درگیری سه شاخه|سه‌شاخه درگیر نیست|درگیری سه شاخه ندارد/),
+        aortoOstial:yesNo(/آئورتوستئال|آئورتواوستیال|aorto.?ostial/,/غیرآئورتوستئال|آئورتوستئال نیست/),
+        tortuosity:yesNo(/پیچ.?خوردگی شدید|تورتوزیتی شدید|severe tortuosity/,/بدون پیچ.?خوردگی شدید|تورتوزیتی شدید ندارد|پیچ.?خوردگی شدید ندارد/)
       };
     });
     return {lesions,explicitCount:extractNarrativeLesionCount(normalized)};
@@ -333,12 +339,14 @@
       const l=parsed.lesions[i]; if(!l) continue;
       const p="lesion"+(i+1)+"_";
       answers[p+"segments"]=l.segment;
-      if(l.totalOcclusion) answers[p+"totalOcclusion"]=l.totalOcclusion;
+      if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
       if(l.lengthMm!==null) answers[p+"length20"]=l.lengthMm>20?"بله":"خیر";
-      if(l.calcification) answers[p+"calcification"]=l.calcification;
-      if(l.thrombus) answers[p+"thrombus"]=l.thrombus;
-      if(l.bifurcation) answers[p+"bifurcation"]=l.bifurcation;
-      if(l.trifurcation) answers[p+"trifurcation"]=l.trifurcation;
+      if(l.calcification!==null) answers[p+"calcification"]=l.calcification;
+      if(l.thrombus!==null) answers[p+"thrombus"]=l.thrombus;
+      if(l.bifurcation!==null) answers[p+"bifurcation"]=l.bifurcation;
+      if(l.trifurcation!==null) answers[p+"trifurcation"]=l.trifurcation;
+      if(l.aortoOstial!==null) answers[p+"aortoOstial"]=l.aortoOstial;
+      if(l.tortuosity!==null) answers[p+"tortuosity"]=l.tortuosity;
     }
     answers.narrativeLesionDetails=parsed.lesions;
     const preview=parsed.lesions.map((l,i)=>"ضایعه "+(i+1)+": "+(l.vessel||"رگ نامشخص")+"، سگمنت "+l.segment+
