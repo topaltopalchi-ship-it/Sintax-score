@@ -80,7 +80,9 @@ async def transcribe(
     audio: UploadFile = File(...),
     authorization: str | None = Header(default=None),
 ):
-    if API_TOKEN and authorization != f"Bearer {API_TOKEN}":
+    if not API_TOKEN:
+        raise HTTPException(status_code=503, detail="Server API_TOKEN is not configured")
+    if authorization != f"Bearer {API_TOKEN}":
         raise HTTPException(status_code=401, detail="Unauthorized")
     raw = await audio.read(MAX_AUDIO_BYTES + 1)
     if len(raw) > MAX_AUDIO_BYTES:
