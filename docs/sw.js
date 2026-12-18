@@ -1,5 +1,5 @@
 const APP_BASE = new URL(".", self.location.href).pathname;
-const APP_CACHE = "cardio-voice-app-v8";
+const APP_CACHE = "cardio-voice-app-v9";
 const TTS_CACHE = "cardio-voice-tts-mana-v2";
 const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest"];
 
@@ -13,7 +13,10 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys => Promise.all(
       keys.filter(key =>
         (key.startsWith("cardio-voice-app-") && key !== APP_CACHE) ||
-        key === "cardio-voice-v5"
+        key === "cardio-voice-v5" ||
+        key === "cardio-voice-tts-v1" ||
+        key === "cardio-voice-tts-gyro-v1" ||
+        key === "cardio-voice-tts-gyro-v2"
       ).map(key => caches.delete(key))
     ))
   );
