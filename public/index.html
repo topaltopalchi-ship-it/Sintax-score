@@ -176,6 +176,19 @@
       if (low.includes("چپ") || low.includes("left")) return "چپ غالب";
       return null;
     }
+    if (q.type === "segments") {
+      const wordNumbers = { "شانزده": 16, "پانزده": 15, "چهارده": 14, "سیزده": 13, "دوازده": 12, "یازده": 11, "ده": 10, "نه": 9, "هشت": 8, "هفت": 7, "شش": 6, "شیش": 6, "پنج": 5, "چهار": 4, "سه": 3, "دو": 2, "یک": 1 };
+      let segmentText = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+      for (const [word, number] of Object.entries(wordNumbers)) {
+        segmentText = segmentText.replace(new RegExp(word, "g"), String(number));
+      }
+      const found = [...segmentText.matchAll(/(?:^|[^\\d])((?:1[0-6])|[1-9])\\s*([abc])?(?=$|[^a-z])/g)]
+        .map(match => match[1] + (match[2] || ""));
+      const allowed = new Set(["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"]);
+      const unique = [...new Set(found)];
+      if (!unique.length || unique.some(segment => !allowed.has(segment))) return null;
+      return unique.join(", ");
+    }
     if (q.type === "count" || q.type === "number") {
       const wordNumbers = { "صفر": 0, "یک": 1, "اول": 1, "دو": 2, "دوم": 2, "سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "شیش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14, "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18, "نوزده": 19, "بیست": 20, "بیست و یک": 21, "بیست و دو": 22, "بیست و سه": 23, "بیست و چهار": 24, "بیست و پنج": 25, "بیست و شش": 26, "بیست و هفت": 27, "بیست و هشت": 28, "بیست و نه": 29, "سی": 30 };
       const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/\\d+/);
