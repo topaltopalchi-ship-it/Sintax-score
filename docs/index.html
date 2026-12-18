@@ -129,6 +129,7 @@
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, lastHeard = "";
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
+  let pendingAnswerTimer = null, pendingAnswerQuestion = null, pendingAnswerText = "";
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
 
@@ -170,8 +171,25 @@
   function submitAnswer(q,raw){
     if(!sessionActive||questions[questionIndex]!==q)return;
     const answer=interpretAnswer(q,String(raw));
-    if(answer===null){status("پاسخ معتبر تشخیص داده نشد. از گزینه‌های روی صفحه استفاده کنید یا پاسخ را دوباره بگویید.");return;}
+    if(answer===null){status("پاسخ هنوز کامل یا واضح نیست؛ کمی مکث کنید و دوباره بگویید، یا از گزینه‌های روی صفحه استفاده کنید.");return;}
+    if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
+    pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
     acceptAnswer(q,answer);
+  }
+  function queueSpeechAnswer(q, heard){
+    if(!sessionActive||questions[questionIndex]!==q)return;
+    if(pendingAnswerQuestion!==q){pendingAnswerText="";pendingAnswerQuestion=q;}
+    const part=String(heard||"").trim();
+    if(part && part!==pendingAnswerText && !pendingAnswerText.endsWith(" "+part)){
+      pendingAnswerText+=(pendingAnswerText?" ":"")+part;
+    }
+    if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
+    status("گفتار دریافت شد؛ در حال تکمیل و بررسی پاسخ…");
+    pendingAnswerTimer=window.setTimeout(()=>{
+      const text=pendingAnswerText, target=pendingAnswerQuestion;
+      pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
+      if(target && questions[questionIndex]===target) submitAnswer(target,text);
+    },1100);
   }
   $("submitAnswer").addEventListener("click",()=>{const q=questions[questionIndex];if(q)submitAnswer(q,$("answerInput").value.trim());});
   $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
@@ -402,7 +420,7 @@
       }
       return;
     }
-    submitAnswer(q,heard);
+    queueSpeechAnswer(q,heard);
   }
 
   if (!SpeechRecognition) {
@@ -411,12 +429,25 @@
     recognition = new SpeechRecognition();
     recognition.lang = "fa-IR";
     recognition.continuous = true;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.onstart = () => { starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «سینتکس».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
     recognition.onresult = event => {
-      const result = event.results[event.results.length - 1];
-      if (!result || !result.isFinal) return;
-      lastHeard = result[0].transcript.trim();
+      const finalParts = [];
+      const startIndex = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
+      for(let i=startIndex;i<event.results.length;i++){
+        const result=event.results[i];
+        if(result && result.isFinal && result[0] && result[0].transcript){
+          const part=result[0].transcript.trim();
+          if(part) finalParts.push(part);
+        }
+      }
+      const interim=event.results.length ? event.results[event.results.length-1] : null;
+      if(interim && !interim.isFinal && interim[0] && interim[0].transcript){
+        const preview=interim[0].transcript.trim();
+        if(preview) status("در حال تشخیص گفتار: «"+preview+"»");
+      }
+      if(!finalParts.length)return;
+      lastHeard=finalParts.join(" ").trim();
       handleSpeech(lastHeard);
     };
     recognition.onerror = event => {
