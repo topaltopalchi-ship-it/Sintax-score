@@ -33,6 +33,17 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare local ONNX Runtime for offline Persian TTS
+        run: |
+          set -euxo pipefail
+          mkdir -p docs/tts/onnxruntime
+          BASE="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist"
+          for file in ort.wasm.min.js ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do
+            curl -fL --retry 3 --retry-delay 2 "$BASE/$file" -o "docs/tts/onnxruntime/$file"
+            test -s "docs/tts/onnxruntime/$file"
+          done
+          du -sh docs/tts/onnxruntime
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
