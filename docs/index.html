@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b33">
+  <meta name="description" content="Cardio Voice - ثبت گفتاری اطلاعات آنژیوگرافی و برآورد مقدماتی">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Cardio Voice | SYNTAX</title>
+  <style>
+    :root{color-scheme:dark;--bg:#08111f;--panel:#111e32;--panel2:#172740;--line:#263b57;--text:#edf5ff;--muted:#9db0c8;--teal:#42d6c3;--blue:#6ba8ff;--warn:#f5c66b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#18385a 0,transparent 48%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+    .wrap{max-width:900px;margin:auto;padding:20px 14px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#42d6c3,#3984d8);display:grid;place-items:center;color:#061421;font-size:23px;font-weight:bold}
+    h1{font-size:21px;margin:0}.sub{color:var(--muted);font-size:12px}.tag{border:1px solid #31516a;border-radius:999px;padding:5px 10px;color:var(--teal);font-size:11px;white-space:nowrap}
+    .hero,.card{background:linear-gradient(150deg,rgba(23,39,64,.96),rgba(14,27,45,.96));border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:0 12px 32px #0002}
+    .hero h2{margin:0 0 5px;font-size:17px}.hero p{margin:0;color:var(--muted);font-size:13px}
+    .section-title{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.section-title:before{content:"";width:4px;height:18px;background:var(--teal);border-radius:5px}
+    .row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.btn{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:bold;cursor:pointer;background:var(--teal);color:#06201f}.btn.secondary{background:#203b59;color:var(--text);border:1px solid #365573}.btn:disabled{opacity:.5;cursor:not-allowed}
+    textarea,input,select{width:100%;background:#0b1728;border:1px solid #304762;border-radius:11px;color:var(--text);padding:11px;font:inherit;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--teal)}textarea{min-height:110px;resize:vertical}
+    label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field{min-width:130px;margin-bottom:10px}.field.wide{flex-basis:100%}
+    .hint{font-size:12px;color:var(--muted);margin:8px 0 0}.status{font-size:12px;color:var(--teal);min-height:22px;margin-top:8px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesion{background:#0b1728;border:1px solid #29415e;border-radius:13px;padding:11px;margin-top:9px;font-size:13px}.lesion strong{color:var(--teal)}
+    .empty{color:var(--muted);font-size:13px;padding:10px 0}.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scorebox{background:#0b1728;border:1px dashed #3c5874;border-radius:13px;padding:13px}.scorebox b{display:block;font-size:14px}.scorebox span{font-size:12px;color:var(--muted)}
+    .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}
+    footer{text-align:center;color:#7187a2;font-size:11px;margin-top:18px}
+    @media(max-width:520px){.wrap{padding:14px 11px 35px}.grid,.score{grid-template-columns:1fr}.tag{font-size:10px}.hero,.card{padding:14px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">+</div><div><h1>Cardio Voice</h1><div class="sub">دستیار ثبت اطلاعات آنژیوگرافی</div></div></div>
+    <div class="tag">نسخه آزمایشی</div>
+  </header>
+
+  <section class="hero">
+    <h2>ثبت هوشمند گزارش آنژیوگرافی</h2>
+    <p>اطلاعات را با صدای پزشک ثبت کنید یا به‌صورت دستی وارد نمایید. داده‌ها فعلاً فقط در همین صفحه نگهداری می‌شوند.</p>
+  </section>
+
+  <section class="card">
+    <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
+    <div class="row">
+      <button class="btn" id="startVoice">🎙 فعال‌سازی میکروفون و انتظار برای «سینتکس»</button>
+      <button class="btn secondary" id="speakText">خواندن متن گزارش</button>
+    </div>
+    <div class="field wide" style="margin-top:12px">
+      <label for="voiceChoice">صدای پاسخ‌دهنده</label>
+      <select id="voiceChoice"><option value="">صدای پیش‌فرض فارسی دستگاه</option></select>
+      <button class="btn secondary" id="testSpeaker" style="margin-top:8px">🔊 آزمایش صدای پاسخ‌دهنده</button>
+    </div>
+    <div class="field wide" style="margin-top:12px">
+      <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
+      <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
+    </div>
+    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن کلمه «سینتکس» است؛ پس از آن سؤال‌ها را یکی‌یکی می‌پرسد.</div>
+    <p class="hint">ورودی صدا با دکمه میکروفون داخل برنامه و قابلیت تشخیص گفتار مرورگر انجام می‌شود؛ خروجی، صدای فارسی موجود روی دستگاه است. عملکرد هر دو باید روی گوشی واقعی آزمایش شود.</p>
+  </section>
+
+  <section class="card">
+    <h3 class="section-title">۲. ثبت ضایعه عروق کرونر</h3>
+    <div class="grid">
+      <div class="field"><label for="vessel">رگ</label><select id="vessel"><option value="LM">LM - تنه اصلی چپ</option><option value="LAD">LAD - نزولی قدامی</option><option value="LCX">LCX - سیرکومفلکس</option><option value="RCA">RCA - کرونر راست</option><option value="Ramus">Ramus - راموس</option></select></div>
+      <div class="field"><label for="segment">محل ضایعه</label><select id="segment"><option>Proximal</option><option>Mid</option><option>Distal</option><option>Ostial</option><option>شاخۀ فرعی</option><option>نامشخص</option></select></div>
+      <div class="field"><label for="stenosis">درصد تنگی</label><input id="stenosis" type="number" min="0" max="100" placeholder="مثلاً 70"></div>
+      <div class="field"><label for="length">طول ضایعه (میلی‌متر)</label><input id="length" type="number" min="0" step="0.5" placeholder="در صورت اطلاع"></div>
+    </div>
+    <div class="row"><button class="btn" id="addLesion">افزودن ضایعه</button><button class="btn secondary" id="clearLesions">پاک کردن فهرست</button></div>
+    <div id="lesionList"><div class="empty">هنوز ضایعه‌ای ثبت نشده است.</div></div>
+  </section>
+
+  <section class="card">
+    <h3 class="section-title">۳. برآورد امتیاز و جمع‌بندی</h3>
+    <div class="score">
+      <div class="scorebox"><b>SYNTAX Score I</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
+      <div class="scorebox"><b>SYNTAX Score II</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
+    </div>
+    <div class="notice">این ابزار فعلاً فقط برای ثبت و سازمان‌دهی اطلاعات و آزمایش رابط کاربری است. هیچ امتیاز، توصیه درمانی یا تصمیم PCI/CABG تولید نمی‌کند. استفاده بالینی نیازمند پیاده‌سازی کامل و اعتبارسنجی تخصصی است.</div>
+  </section>
+  <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const status = (message) => { $("voiceStatus").textContent = message; };
+
+  // Guided intake follows the official SYNTAX Score question structure.
+  // This prototype records answers only; it does not calculate a clinical score.
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, selectedVoice = null;
+  let sessionActive = false, questionIndex = -1, questions = [], answers = {};
+  const yesWords = ["بله", "آره", "بلی", "yes"];
+  const noWords = ["خیر", "نه", "نخیر", "no"];
+
+  function startListening() {
+    if (!recognition || !listeningRequested || speaking || document.hidden || listening || starting) return;
+    try { starting = true; recognition.start(); }
+    catch (error) {
+      starting = false;
+      status("شروع شنود ناموفق بود: " + (error && error.name ? error.name : "خطای نامشخص") + ". دکمه شروع شنود را دوباره بزنید.");
+    }
+  }
+  function stopListening() {
+    if (!recognition || (!listening && !starting)) return;
+    listening = false;
+    starting = false;
+    try { recognition.stop(); } catch (_) {}
+  }
+  function speakPrompt(message) {
+    status(message);
+    if (!("speechSynthesis" in window)) { status("خواندن صوتی پشتیبانی نمی‌شود؛ " + message); startListening(); return; }
+    speaking = true;
+    stopListening();
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(message);
+    utterance.lang = "fa-IR";
+    utterance.rate = 0.92;
+    if (selectedVoice) utterance.voice = selectedVoice;
+    utterance.onend = utterance.onerror = () => { speaking = false; startListening(); };
+    speechSynthesis.speak(utterance);
+  }
+  function normalizeSpeech(value) {
+    return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+      .replace(/[\u064B-\u065F]/g, "").trim();
+  }
+  function addLesionQuestions(n) {
+    for (let i = 1; i <= n; i++) {
+      const k = "lesion" + i + "_";
+      questions.push({ key: k + "segments", prompt: "ضایعه شماره " + i + "؛ تمام شماره سگمنت‌های درگیر را طبق نمودار استاندارد شانزده‌سگمنتی SYNTAX بیان کنید. اگر چند سگمنت است همه شماره‌ها را بگویید.", type: "segments" });
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا ضایعه شماره " + i + " انسداد کامل با جریان TIMI صفر است؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "occlusionAge", prompt: "اگر انسداد کامل است، سن آن بیش از سه ماه یا نامشخص است؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bluntStump", prompt: "اگر انسداد کامل است، استامپ صاف دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bridging", prompt: "اگر انسداد کامل است، کلا‌ترال بریجینگ وجود دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "distalVisibility", prompt: "اگر انسداد کامل است، چند سگمنت تا اولین سگمنت دیستال قابل مشاهده پنهان است؟ تعداد را بگویید.", type: "number", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "sideBranch", prompt: "در محل انسداد شاخه جانبی وجود ندارد، فقط شاخه با قطر کمتر از یک و نیم میلی‌متر وجود دارد، هر دو اندازه وجود دارند، یا فقط شاخه یک و نیم میلی‌متر و بزرگ‌تر وجود دارد؟", type: "text", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "trifurcation", prompt: "آیا ضایعه محل سه‌شاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "trifurcationSegments", prompt: "در سه‌شاخه، چند سگمنت درگیر تنگی حداقل پنجاه درصد هستند؟ یک، دو، سه یا چهار؟", type: "number", parent: k + "trifurcation" });
+      questions.push({ key: k + "bifurcation", prompt: "آیا ضایعه محل دوشاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "medina", prompt: "اگر دوشاخه است، کلاس مدینا را با سه رقم صفر و یک بیان کنید؛ مانند یک، یک، صفر.", type: "text", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationAngle", prompt: "اگر دوشاخه است، زاویه بین شاخه‌ها کمتر از هفتاد درجه است؟ بله یا خیر؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایعه آئورتوستئال است؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "tortuosity", prompt: "آیا پیش از ضایعه پیچ‌خوردگی شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "length20", prompt: "آیا طول ضایعه بیش از بیست میلی‌متر است؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "calcification", prompt: "آیا کلسیفیکاسیون شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "thrombus", prompt: "آیا ترومبوز داخل ضایعه وجود دارد؟ بله یا خیر؟", type: "yesno" });
+      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "در انتهای دیستال این ضایعه، چند سگمنت معیار بیماری منتشر یا عروق کوچک را دارند؟ معیار، قطر کمتر از دو میلی‌متر در حداقل هفتاد و پنج درصد طول سگمنت است. تعداد را بگویید؛ اگر هیچ‌کدام نیست صفر.", type: "number" });
+    }
+  }
+  function buildQuestions(lesionCount) {
+    questions = [
+      { key: "dominance", prompt: "سیستم کرونر راست غالب است یا چپ غالب؟ در امتیاز SYNTAX گزینه کو غالب وجود ندارد.", type: "dominance" },
+      { key: "lesionCount", prompt: "تعداد ضایعاتی که تنگی حداقل پنجاه درصد در رگ با قطر حداقل یک و نیم میلی‌متر دارند چند تاست؟ حداکثر دوازده ضایعه.", type: "count" }
+    ];
+    addLesionQuestions(lesionCount);
+    questionIndex = -1;
+  }
+  function askNext() {
+    while (true) {
+      questionIndex++;
+      if (questionIndex >= questions.length) {
+        sessionActive = false;
+        const summary = questions.filter(q => answers[q.key] !== undefined)
+          .map(q => q.key + ": " + answers[q.key]).join("\\n");
+        $("report").value += ($("report").value ? "\\n\\n" : "") +
+          "داده‌های ورودی SYNTAX (صرفاً ثبت اولیه و نیازمند بازبینی پزشک):\\n" + summary;
+        speakPrompt("پرسش‌ها تمام شد. اطلاعات ثبت شد. این نسخه امتیاز معتبر سینتکس محاسبه نمی‌کند.");
+        return;
+      }
+      const q = questions[questionIndex];
+      if (q.parent && answers[q.parent] !== "بله") continue;
+      if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
+        const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
+        if (answers[prefix + "totalOcclusion"] === "بله" &&
+            !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
+      }
+      if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
+      speakPrompt(q.prompt);
+      return;
+    }
+  }
+  function interpretAnswer(q, heard) {
+    const low = heard.toLowerCase();
+    if (q.type === "yesno") {
+      if (yesWords.some(w => low.includes(w))) return "بله";
+      if (noWords.some(w => low.includes(w))) return "خیر";
+      return null;
+    }
+    if (q.type === "dominance") {
+      if (low.includes("راست") || low.includes("right")) return "راست غالب";
+      if (low.includes("چپ") || low.includes("left")) return "چپ غالب";
+      return null;
+    }
+    if (q.type === "text" && q.key.endsWith("_sideBranch")) {
+      if (low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
+      if (low.includes("هر دو")) return "هر دو اندازه";
+      if ((low.includes("فقط") && low.includes("بزرگ")) || low.includes("یک و نیم یا بیشتر")) return "فقط شاخه بزرگ";
+      if ((low.includes("فقط") && low.includes("کوچک")) || low.includes("کمتر از یک و نیم")) return "فقط شاخه کوچک";
+      return null;
+    }
+    if (q.type === "segments") {
+      const wordNumbers = { "شانزده": 16, "پانزده": 15, "چهارده": 14, "سیزده": 13, "دوازده": 12, "یازده": 11, "ده": 10, "نه": 9, "هشت": 8, "هفت": 7, "شش": 6, "شیش": 6, "پنج": 5, "چهار": 4, "سه": 3, "دو": 2, "یک": 1 };
+      let segmentText = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+      for (const [word, number] of Object.entries(wordNumbers)) {
+        segmentText = segmentText.replace(new RegExp(word, "g"), String(number));
+      }
+      const found = [...segmentText.matchAll(/(?:^|[^\\d])((?:1[0-6])|[1-9])\\s*([abc])?(?=$|[^a-z])/g)]
+        .map(match => match[1] + (match[2] || ""));
+      const allowed = new Set(["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"]);
+      if (answers.dominance === "چپ غالب") ["4","16","16a","16b","16c"].forEach(segment => allowed.delete(segment));
+      if (answers.dominance === "راست غالب") allowed.delete("15");
+      const unique = [...new Set(found)];
+      if (!unique.length || unique.some(segment => !allowed.has(segment))) return null;
+      return unique.join(", ");
+    }
+    if (q.type === "count" || q.type === "number") {
+      const wordNumbers = { "صفر": 0, "یک": 1, "اول": 1, "دو": 2, "دوم": 2, "سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "شیش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14, "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18, "نوزده": 19, "بیست": 20, "بیست و یک": 21, "بیست و دو": 22, "بیست و سه": 23, "بیست و چهار": 24, "بیست و پنج": 25, "بیست و شش": 26, "بیست و هفت": 27, "بیست و هشت": 28, "بیست و نه": 29, "سی": 30 };
+      const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/\\d+/);
+      let n = digits ? Number(digits[0]) : null;
+      if (n === null) {
+        const phrase = Object.keys(wordNumbers).sort((x, y) => y.length - x.length).find(word => low.includes(word));
+        if (phrase) n = wordNumbers[phrase];
+      }
+      if (n === null) return null;
+      if (q.type === "count" && (n < 1 || n > 12)) return null;
+      if (q.type === "number" && (n < 0 || n > 30)) return null;
+      return String(n);
+    }
+    return heard;
+  }
+  function handleSpeech(value) {
+    const heard = normalizeSpeech(value);
+    if (!heard) return;
+    if (!sessionActive) {
+      if (heard.includes("سینتکس") || heard.toLowerCase().includes("syntax")) {
+        sessionActive = true; answers = {};
+        questions = [{ key: "dominance", prompt: "سیستم کرونر راست غالب است یا چپ غالب؟ در امتیاز SYNTAX گزینه کو غالب وجود ندارد.", type: "dominance" }];
+        questionIndex = 0;
+        speakPrompt(questions[0].prompt);
+      }
+      return;
+    }
+    const q = questions[questionIndex];
+    if (!q) return;
+    const answer = interpretAnswer(q, heard);
+    if (answer === null) {
+      speakPrompt("پاسخ قابل تشخیص نبود. لطفاً دوباره پاسخ دهید. " + q.prompt);
+      return;
+    }
+    answers[q.key] = answer;
+    $("report").value += ($("report").value ? "\\n" : "") + q.key + ": " + answer;
+    if (q.key.endsWith("_totalOcclusion") && answer === "بله") {
+      const segmentKey = q.key.replace("_totalOcclusion", "_segments");
+      const recordedSegments = (answers[segmentKey] || "").split(",").map(value => value.trim()).filter(Boolean);
+      if (recordedSegments.length > 1) {
+        delete answers[segmentKey];
+        const segmentQuestionIndex = questions.findIndex(item => item.key === segmentKey);
+        if (segmentQuestionIndex >= 0) {
+          questionIndex = segmentQuestionIndex;
+          speakPrompt("برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ سگمنت‌های پایین‌دست جداگانه ثبت نمی‌شوند. لطفاً فقط شماره سگمنت شروع انسداد را بگویید.");
+          return;
+        }
+      }
+    }
+    if (q.key === "dominance") {
+      questions.push({ key: "lesionCount", prompt: "تعداد ضایعاتی که تنگی حداقل پنجاه درصد در رگ با قطر حداقل یک و نیم میلی‌متر دارند چند تاست؟ حداکثر دوازده ضایعه.", type: "count" });
+      askNext();
+      return;
+    }
+    if (q.key === "lesionCount") {
+      const count = Number(answer);
+      const firstTwo = questions.slice(0, 2);
+      questions = firstTwo;
+      addLesionQuestions(count);
+      askNext();
+      return;
+    }
+    askNext();
+  }
+
+  if (!SpeechRecognition) {
+    status("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از مرورگر سازگار یا نسخه بومی برنامه استفاده کنید.");
+  } else {
+    recognition = new SpeechRecognition();
+    recognition.lang = "fa-IR";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.onstart = () => { starting = false; listening = true; status(sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «سینتکس»."); };
+    recognition.onresult = event => {
+      const result = event.results[event.results.length - 1];
+      if (!result || !result.isFinal) return;
+      handleSpeech(result[0].transcript.trim());
+    };
+    recognition.onerror = event => {
+      listening = false;
+      starting = false;
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        listeningRequested = false;
+        status("مرورگر اجازه میکروفون یا سرویس تشخیص گفتار را نداد (" + event.error + ").");
+      } else if (event.error === "audio-capture") {
+        status("میکروفون پیدا نشد یا در دسترس نیست (audio-capture).");
+      } else if (event.error === "network") {
+        status("سرویس تشخیص گفتار خطای شبکه داد (network).");
+      } else if (event.error === "no-speech") {
+        status("صدایی دریافت نشد؛ نزدیک میکروفون صحبت کنید و دوباره آزمایش کنید.");
+      } else if (event.error !== "aborted") {
+        status("خطای تشخیص صدا: " + event.error);
+      }
+    };
+    recognition.onend = () => {
+      listening = false;
+      starting = false;
+      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 500);
+    };
+    const activate = () => {
+      if (listeningRequested) return;
+      listeningRequested = true;
+      status("درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «سینتکس».");
+      startListening();
+    };
+    $("startVoice").addEventListener("click", activate);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopListening(); else startListening();
+    });
+    status("یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «سینتکس» تا دستیار سؤال اول را مطرح کند.");
+  }
+
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) return;
+    const select = $("voiceChoice");
+    const previous = select.value;
+    const voices = speechSynthesis.getVoices();
+    select.innerHTML = '<option value="">صدای پیش‌فرض فارسی دستگاه</option>';
+    voices.forEach((voice, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = voice.name + " (" + voice.lang + ")" + (voice.default ? " — پیش‌فرض" : "");
+      option.dataset.voiceName = voice.name;
+      select.appendChild(option);
+    });
+    if (previous && [...select.options].some(option => option.value === previous)) select.value = previous;
+    selectedVoice = select.value === "" ? null : voices[Number(select.value)] || null;
+  }
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+  $("voiceChoice").addEventListener("change", () => {
+    const voices = speechSynthesis.getVoices();
+    selectedVoice = $("voiceChoice").value === "" ? null : voices[Number($("voiceChoice").value)] || null;
+    status(selectedVoice ? "صدای انتخاب‌شده: " + selectedVoice.name + " (" + selectedVoice.lang + ")" : "صدای پیش‌فرض دستگاه انتخاب شد.");
+  });
+  function speakTest(text) {
+    if (!("speechSynthesis" in window)) { status("خروجی گفتار در این مرورگر پشتیبانی نمی‌شود."); return; }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "fa-IR";
+    utterance.rate = 0.9;
+    if (selectedVoice) utterance.voice = selectedVoice;
+    utterance.onstart = () => status("آزمایش خروجی: در حال پخش صدا.");
+    utterance.onend = () => status("آزمایش خروجی تمام شد. کیفیت و فارسی‌بودن صدا را بررسی کنید.");
+    utterance.onerror = event => status("خطای خروجی صدا: " + event.error);
+    speechSynthesis.speak(utterance);
+  }
+  $("testSpeaker").addEventListener("click", () => speakTest("سلام. این یک آزمایش صدای پاسخ‌دهنده نرم‌افزار سینتکس است. آیا صدای فارسی واضح و قابل فهم است؟"));
+  $("speakText").addEventListener("click", () => {
+    const text = $("report").value.trim();
+    if (!text) { status("ابتدا متنی برای خواندن وارد کنید."); return; }
+    speakTest(text);
+  });
+  const lesions = [];
+  function renderLesions() {
+    const list = $("lesionList");
+    if (!lesions.length) { list.innerHTML = '<div class="empty">هنوز ضایعه‌ای ثبت نشده است.</div>'; return; }
+    list.innerHTML = "";
+    lesions.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "lesion";
+      const title = document.createElement("strong");
+      title.textContent = item.vessel + " · " + item.segment;
+      const details = document.createElement("div");
+      details.textContent = "تنگی: " + item.stenosis + "%" + (item.length ? " · طول: " + item.length + " mm" : "");
+      const remove = document.createElement("button");
+      remove.className = "btn secondary";
+      remove.style.marginTop = "8px";
+      remove.style.padding = "5px 10px";
+      remove.textContent = "حذف";
+      remove.addEventListener("click", () => { lesions.splice(index, 1); renderLesions(); });
+      div.append(title, details, remove);
+      list.appendChild(div);
+    });
+  }
+  $("addLesion").addEventListener("click", () => {
+    const stenosis = Number($("stenosis").value);
+    if (!$("stenosis").value || !Number.isFinite(stenosis) || stenosis < 0 || stenosis > 100) {
+      status("درصد تنگی را بین صفر تا ۱۰۰ وارد کنید."); $("stenosis").focus(); return;
+    }
+    const length = $("length").value;
+    lesions.push({ vessel: $("vessel").value, segment: $("segment").value, stenosis, length });
+    $("stenosis").value = ""; $("length").value = "";
+    renderLesions(); status("ضایعه به فهرست اضافه شد.");
+  });
+  $("clearLesions").addEventListener("click", () => { lesions.length = 0; renderLesions(); status("فهرست ضایعات پاک شد."); });
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+})();
+</script>
+</body>
+</html>
