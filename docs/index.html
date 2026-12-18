@@ -91,7 +91,7 @@
   // Guided intake follows the official SYNTAX Score question structure.
   // This prototype records answers only; it does not calculate a clinical score.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false;
+  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, lastHeard = "";
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
@@ -206,13 +206,26 @@
       return null;
     }
     if (q.type === "segments") {
-      const wordNumbers = { "شانزده": 16, "پانزده": 15, "چهارده": 14, "سیزده": 13, "دوازده": 12, "یازده": 11, "ده": 10, "نه": 9, "هشت": 8, "هفت": 7, "شش": 6, "شیش": 6, "پنج": 5, "چهار": 4, "سه": 3, "دو": 2, "یک": 1 };
-      let segmentText = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-      for (const [word, number] of Object.entries(wordNumbers)) {
-        segmentText = segmentText.replace(new RegExp(word, "g"), String(number));
+      const wordNumbers = {
+        "شانزده":16,"پانزده":15,"چهارده":14,"سیزده":13,"دوازده":12,"یازده":11,
+        "ده":10,"نه":9,"هشت":8,"هفت":7,"شش":6,"شیش":6,"پنج":5,"چهار":4,
+        "سه":3,"دو":2,"یک":1,"اول":1,"دوم":2
+      };
+      let segmentText = low
+        .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[،,؛ و]+/g, " ")
+        .replace(/سگمنت(?:های)?|شماره|شماره‌های|شمارهها|سگمنت/g, " ")
+        .replace(/[.؛:()]/g, " ")
+        .trim();
+      const tokens = segmentText.split(/\s+/).filter(Boolean);
+      const found = [];
+      for (const token of tokens) {
+        const numeric = token.match(/^(1[0-6]|[1-9])([abc])?$/i);
+        if (numeric) { found.push(numeric[1] + (numeric[2] || "").toLowerCase()); continue; }
+        const word = token.replace(/[آأإ]/g, "ا");
+        if (Object.prototype.hasOwnProperty.call(wordNumbers, word)) found.push(String(wordNumbers[word]));
       }
-      const found = [...segmentText.matchAll(/(?:^|[^\d])((?:1[0-6])|[1-9])\s*([abc])?(?=$|[^a-z])/g)]
-        .map(match => match[1] + (match[2] || ""));
       const allowed = new Set(["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"]);
       if (answers.dominance === "چپ غالب") ["4","16","16a","16b","16c"].forEach(segment => allowed.delete(segment));
       if (answers.dominance === "راست غالب") allowed.delete("15");
@@ -292,11 +305,12 @@
     recognition.lang = "fa-IR";
     recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.onstart = () => { starting = false; listening = true; status(sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «سینتکس»."); };
+    recognition.onstart = () => { starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «سینتکس».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
     recognition.onresult = event => {
       const result = event.results[event.results.length - 1];
       if (!result || !result.isFinal) return;
-      handleSpeech(result[0].transcript.trim());
+      lastHeard = result[0].transcript.trim();
+      handleSpeech(lastHeard);
     };
     recognition.onerror = event => {
       listening = false;
