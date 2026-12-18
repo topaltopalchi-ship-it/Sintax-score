@@ -7,8 +7,12 @@ let tts = null;
 
 self.Module = {
   locateFile(path, scriptDirectory = "") {
-    if (TTS_BINARY_FILES.has(path)) {
-      return new URL("../tts-cache/" + path, self.location.href).href;
+    // Sherpa's generated data loader may pass "../../bin/<filename>"
+    // rather than the bare filename. Match by basename so both the .data
+    // package and the .wasm binary resolve to the cached same-origin assets.
+    const fileName = String(path).split("/").pop();
+    if (TTS_BINARY_FILES.has(fileName)) {
+      return new URL("../tts-cache/" + fileName, self.location.href).href;
     }
     return scriptDirectory + path;
   },
