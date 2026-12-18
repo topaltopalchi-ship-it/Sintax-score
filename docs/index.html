@@ -218,9 +218,10 @@
       questionIndex++;
       if (questionIndex >= questions.length) {
         sessionActive = false;
+        renderQuestion(null);
         const summary = questions.filter(q => answers[q.key] !== undefined)
-          .map(q => q.key + ": " + answers[q.key]).join("\\n");
-        $("report").value += ($("report").value ? "\\n\\n" : "") +
+          .map(q => q.key + ": " + answers[q.key]).join("\n");
+        $("report").value += ($("report").value ? "\n\n" : "") +
           "داده‌های ورودی SYNTAX (صرفاً ثبت اولیه و نیازمند بازبینی پزشک):\\n" + summary;
         speakPrompt("پرسش‌ها تمام شد. اطلاعات ثبت شد. این نسخه امتیاز معتبر سینتکس محاسبه نمی‌کند.");
         return;
@@ -233,6 +234,7 @@
             !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
       }
       if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
+      renderQuestion(q);
       speakPrompt(q.prompt);
       return;
     }
