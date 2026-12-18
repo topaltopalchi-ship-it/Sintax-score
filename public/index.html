@@ -56,7 +56,7 @@
       <textarea id="report" lang="fa" inputmode="text" placeholder="برای آزمایش ورودی، روی دکمه میکروفون صفحه‌کلید بزنید و صحبت کنید..."></textarea>
     </div>
     <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن کلمه «سینتکس» است؛ پس از آن سؤال‌ها را یکی‌یکی می‌پرسد.</div>
-    <p class="hint">این نسخه آزمایشی از تشخیص گفتار مرورگر استفاده می‌کند و تا وقتی صفحه باز است تلاش می‌کند کلمه فعال‌ساز را بشنود. این قابلیت هنوز جایگزین نسخه بومی اندروید و iOS نیست.</p>
+    <p class="hint">ورودی بومی گوشی از میکروفون صفحه‌کلید استفاده می‌کند؛ برای شنود خودکار «سینتکس» از قابلیت تشخیص گفتار مرورگر استفاده می‌شود. خروجی، صدای فارسی موجود روی دستگاه است. این دو مسیر هنوز باید روی گوشی واقعی آزمایش شوند.</p>
   </section>
 
   <section class="card">
@@ -89,21 +89,23 @@
   // Guided intake follows the official SYNTAX Score question structure.
   // This prototype records answers only; it does not calculate a clinical score.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null, listeningRequested = false, listening = false, speaking = false, selectedVoice = null;
+  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, selectedVoice = null;
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
 
   function startListening() {
-    if (!recognition || !listeningRequested || speaking || document.hidden || listening) return;
-    try { recognition.start(); }
+    if (!recognition || !listeningRequested || speaking || document.hidden || listening || starting) return;
+    try { starting = true; recognition.start(); }
     catch (error) {
-      status("شروع شنود ناموفق بود: " + (error && error.name ? error.name : "خطای نامشخص"));
+      starting = false;
+      status("شروع شنود ناموفق بود: " + (error && error.name ? error.name : "خطای نامشخص") + ". دکمه شروع شنود را دوباره بزنید.");
     }
   }
   function stopListening() {
     if (!recognition || !listening) return;
     listening = false;
+    starting = false;
     try { recognition.stop(); } catch (_) {}
   }
   function speakPrompt(message) {
@@ -284,23 +286,31 @@
     recognition.lang = "fa-IR";
     recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.onstart = () => { listening = true; status("میکروفون فعال است؛ منتظر گفتار فارسی."); };
+    recognition.onstart = () => { starting = false; listening = true; status("میکروفون فعال است؛ منتظر گفتار فارسی."); };
     recognition.onresult = event => {
       const result = event.results[event.results.length - 1];
       if (result && result.isFinal) handleSpeech(result[0].transcript);
     };
     recognition.onerror = event => {
       listening = false;
+      starting = false;
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         listeningRequested = false;
-        status("اجازه میکروفون داده نشد. مجوز میکروفون سایت را در مرورگر فعال کنید.");
-      } else if (event.error !== "no-speech" && event.error !== "aborted") {
+        status("مرورگر اجازه میکروفون یا سرویس تشخیص گفتار را نداد (" + event.error + ").");
+      } else if (event.error === "audio-capture") {
+        status("میکروفون پیدا نشد یا در دسترس نیست (audio-capture).");
+      } else if (event.error === "network") {
+        status("سرویس تشخیص گفتار خطای شبکه داد (network).");
+      } else if (event.error === "no-speech") {
+        status("صدایی دریافت نشد؛ نزدیک میکروفون صحبت کنید و دوباره آزمایش کنید.");
+      } else if (event.error !== "aborted") {
         status("خطای تشخیص صدا: " + event.error);
       }
     };
     recognition.onend = () => {
       listening = false;
-      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 350);
+      starting = false;
+      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 500);
     };
     const activate = () => {
       if (listeningRequested) return;
