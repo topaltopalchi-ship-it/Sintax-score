@@ -2,7 +2,7 @@
   "use strict";
 
   const SOURCE_BASE = new URL("./tts-source/", document.baseURI).href;
-  const CACHE_NAME = "cardio-voice-tts-mana-v3";
+  const CACHE_NAME = "cardio-voice-tts-sherpa-v1";
   const ASSETS = [
     { name: "sherpa-onnx-wasm-main-tts.data", size: 127075910, parts: 4 },
     { name: "sherpa-onnx-wasm-main-tts.wasm", size: 14370739 },
@@ -175,7 +175,6 @@
     const cacheNames = await caches.keys();
     let removed = 0;
     for (const cacheName of cacheNames) {
-      if (cacheName === CACHE_NAME) continue;
       const cache = await caches.open(cacheName);
       const requests = await cache.keys();
       for (const request of requests) {
