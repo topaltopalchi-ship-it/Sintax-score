@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p public/tts-source docs/tts-source
-          gh release download persian-gyro-tts-prototype \
+          gh release download persian-mana-tts-prototype \
             --repo "$GITHUB_REPOSITORY" \
             --dir public/tts-source \
             --pattern "sherpa-onnx-wasm-main-tts.data" \
