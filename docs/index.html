@@ -184,7 +184,7 @@
       pendingAnswerText+=(pendingAnswerText?" ":"")+part;
     }
     if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
-    status("گفتار دریافت شد؛ در حال تکمیل و بررسی پاسخ…");
+    status("پاسخ شنیده شد: «" + part + "»؛ در حال بررسی…");
     pendingAnswerTimer=window.setTimeout(()=>{
       const text=pendingAnswerText, target=pendingAnswerQuestion;
       pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
@@ -446,8 +446,14 @@
     const low = heard.toLowerCase();
     if (q.type === "dictation") return heard.trim();
     if (q.type === "yesno") {
-      if (yesWords.some(w => low.includes(w))) return "بله";
-      if (noWords.some(w => low.includes(w))) return "خیر";
+      const normalized = normalizeSpeech(low).replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
+      const tokens = normalized.split(" ");
+      const noPhrases = ["خیر","نه","نخیر","خیرم","درست نیست","صحیح نیست","اشتباه است","غلط است"];
+      const yesPhrases = ["بله","بلی","آره","اره","درسته","درست است","صحیح است","yes"];
+      if (noPhrases.some(w => normalized === w || normalized.includes(w))) return "خیر";
+      if (yesPhrases.some(w => normalized === w || normalized.includes(w))) return "بله";
+      if (tokens.some(w => ["نه","خیر","نخیر"].includes(w))) return "خیر";
+      if (tokens.some(w => ["بله","بلی","آره","اره"].includes(w))) return "بله";
       return null;
     }
     if (q.type === "dominance") {
@@ -505,12 +511,20 @@
       return unique.join(", ");
     }
     if (q.type === "count" || q.type === "number") {
-      const wordNumbers = { "صفر": 0, "یک": 1, "اول": 1, "دو": 2, "دوم": 2, "سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "شیش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14, "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18, "نوزده": 19, "بیست": 20, "بیست و یک": 21, "بیست و دو": 22, "بیست و سه": 23, "بیست و چهار": 24, "بیست و پنج": 25, "بیست و شش": 26, "بیست و هفت": 27, "بیست و هشت": 28, "بیست و نه": 29, "سی": 30 };
-      const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d+/);
-      let n = digits ? Number(digits[0]) : null;
+      const normalized = normalizeSpeech(low).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
+      const wordNumbers = { "صفر":0,"یک":1,"یکی":1,"اول":1,"دو":2,"دوتا":2,"دوم":2,"سه":3,"سه‌تا":3,"چهار":4,"پنج":5,"شش":6,"شیش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12,"سیزده":13,"چهارده":14,"پانزده":15,"شانزده":16,"هفده":17,"هجده":18,"نوزده":19,"بیست":20,"سی":30 };
+      const digits = normalized.match(/(?:^|\s)(\d{1,2})(?=\s|$)/);
+      let n = digits ? Number(digits[1]) : null;
       if (n === null) {
-        const phrase = Object.keys(wordNumbers).sort((x, y) => y.length - x.length).find(word => low.includes(word));
+        const phrase = Object.keys(wordNumbers).sort((x,y)=>y.length-x.length).find(word =>
+          normalized === word || normalized.split(" ").includes(word) || normalized.includes(word + " تا") || normalized.includes(word + " ضایعه"));
         if (phrase) n = wordNumbers[phrase];
+        if (n === null && /بیست و (یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه)/.test(normalized)) {
+          const unit = {"یک":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"هفت":7,"هشت":8,"نه":9}[normalized.match(/بیست و (یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه)/)[1]];
+          n = 20 + unit;
+        }
       }
       if (n === null) return null;
       if (q.type === "count" && (n < 1 || n > 12)) return null;
