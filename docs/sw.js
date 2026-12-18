@@ -1,6 +1,6 @@
 const APP_BASE = new URL(".", self.location.href).pathname;
-const APP_CACHE = "cardio-voice-app-v15";
-const TTS_CACHE = "cardio-voice-tts-sherpa-v1";
+const APP_CACHE = "cardio-voice-app-v16";
+const TTS_CACHE = "cardio-voice-tts-sherpa-v2";
 const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest"];
 
 self.addEventListener("install", event => {
@@ -13,8 +13,7 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys => Promise.all(
       keys.filter(key =>
         (key.startsWith("cardio-voice-app-") && key !== APP_CACHE) ||
-        key === "cardio-voice-v5" ||
-        false
+        key === "cardio-voice-v5"
       ).map(key => caches.delete(key))
     ))
   );
@@ -26,9 +25,8 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Let model downloads use the browser network stack directly. Do not proxy
-  // large same-origin model files through the service worker.
-  if (url.pathname.startsWith(APP_BASE + "tts-source/")) return;
+  if (url.pathname.startsWith(APP_BASE + "tts-source/") ||
+      url.pathname.startsWith(APP_BASE + "tts-model/")) return;
 
   if (url.pathname.startsWith(APP_BASE + "tts-cache/")) {
     event.respondWith(
