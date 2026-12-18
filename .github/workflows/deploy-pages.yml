@@ -57,6 +57,10 @@ jobs:
             curl -fL --retry 4 --retry-delay 3 "$BASE/$file" -o "docs/tts-source/$file"
             test -s "docs/tts-source/$file"
           done
+          # Keep each published static file below 100 MB. GitHub's file-size
+          # handling can be problematic for a single 127 MB Pages asset.
+          split -b 32m -d -a 2 docs/tts-source/sherpa-onnx-wasm-main-tts.data docs/tts-source/sherpa-onnx-wasm-main-tts.data.part
+          rm docs/tts-source/sherpa-onnx-wasm-main-tts.data
           du -sh docs/tts-source
 
       - name: Upload static site
