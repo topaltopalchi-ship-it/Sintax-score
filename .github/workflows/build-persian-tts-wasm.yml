@@ -9,7 +9,7 @@ on:
       - .github/workflows/build-persian-tts-wasm.yml
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: persian-tts-wasm
@@ -90,3 +90,39 @@ jobs:
           path: public/tts/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish model binaries as a private-to-project prerelease asset set
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          TAG="persian-gyro-tts-prototype"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target "$GITHUB_SHA" \
+              --title "Persian Gyro TTS prototype assets" \
+              --notes "Experimental browser TTS binaries for the voice-dialogue-prototype branch. Not a clinical release." \
+              --prerelease
+          fi
+          gh release upload "$TAG" \
+            public/tts/sherpa-onnx-wasm-main-tts.data \
+            public/tts/sherpa-onnx-wasm-main-tts.wasm \
+            public/tts/piper-phonemize/piper-phonemize-wasm-main.data \
+            public/tts/piper-phonemize/piper-phonemize-wasm-main.wasm \
+            --clobber
+
+      - name: Publish small browser loader scripts to the prototype branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          mkdir -p docs/tts/piper-phonemize
+          cp public/tts/sherpa-onnx-wasm-main-tts.js public/tts/sherpa-onnx-tts.js public/tts/sherpa-onnx-tts.worker.js docs/tts/
+          cp public/tts/piper-phonemize/piper-phonemize.js public/tts/piper-phonemize/piper-phonemize-wasm-main.js docs/tts/piper-phonemize/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/tts public/tts/sherpa-onnx-wasm-main-tts.js public/tts/sherpa-onnx-tts.js public/tts/sherpa-onnx-tts.worker.js public/tts/piper-phonemize/piper-phonemize.js public/tts/piper-phonemize/piper-phonemize-wasm-main.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Add browser-side Persian TTS loader assets"
+            git push origin HEAD:voice-dialogue-prototype
+          fi
