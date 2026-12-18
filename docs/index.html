@@ -141,6 +141,7 @@
       if(answers.dominance==="چپ غالب") ["4","16","16a","16b","16c"].forEach(x=>allowed.splice(allowed.indexOf(x),1));
       if(answers.dominance==="راست غالب") allowed.splice(allowed.indexOf("15"),1);
       allowed.forEach(seg=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=seg;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{if(selected.has(seg)){selected.delete(seg);b.setAttribute("aria-pressed","false");b.classList.remove("selected");}else{selected.add(seg);b.setAttribute("aria-pressed","true");b.classList.add("selected");}});choices.appendChild(b);});
+      if(q.key==="diffuseDiseaseSegments") add("هیچ‌کُدام","هیچ‌کُدام");
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگمِنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگمِنت را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
@@ -210,8 +211,12 @@
       questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "calcification", prompt: "آیا کَلْسیفیکاسیونِ شَدید وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "thrombus", prompt: "آیا دَر داخِلِ ضایِعِه، تُرومْبوز وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "دَر اِنْتِهایِ دیسْتالِ این ضایِعِه، چَند سِگمِنت دارایِ بیماریِ مُنْتَشِر یا عُروقِ کُوچَک هَسْتَند؟ مِعیار، قُطْرِ کَمْتَر اَز دو میلی‌مِتْر دَر حَدّاقَل هَفْتاد و پَنج دَرْصَدِ طولِ سِگمِنت اَست. تِعداد را با صَدا بِگویید؛ یا گُزینهٔ مُناسِب را لَمْس کُنید. اَگَر هیچ‌کُدام نیست، صِفْر را بِگویید یا لَمْس کُنید.", type: "number" });
     }
+    questions.push({
+      key: "diffuseDiseaseSegments",
+      prompt: "پَس اَز بَررَسیِ هَمِهٔ ضایِعات، شُمارهٔ سِگمِنت‌هایِ دیسْتالِ واجِدِ شَرایط را اَز هَمِهٔ قَلَمْروهایِ کُرونَری اِنْتِخاب کُنید. مِعیار این اَست: قُطْرِ رَگ دَر حَدّاقَل هَفْتاد و پَنج دَرْصَدِ طولِ سِگمِنت، کَمْتَر اَز دو میلی‌مِتْر باشَد. شُماره‌ها را با صَدا بِگویید یا رویِ صَفْحِه اِنْتِخاب کُنید. اَگَر هیچ سِگمِنتی واجِدِ این مِعیار نیست، «هیچ‌کُدام» را بِگویید یا لَمْس کُنید.",
+      type: "segments"
+    });
   }
   function buildQuestions(lesionCount) {
     questions = [
@@ -267,6 +272,8 @@
       return null;
     }
     if (q.type === "segments") {
+      if (q.key === "diffuseDiseaseSegments" &&
+          (low.includes("هیچ") || low.includes("صفر") || low.includes("ندارد"))) return "هیچ‌کدام";
       const wordNumbers = {
         "شانزده":16,"پانزده":15,"چهارده":14,"سیزده":13,"دوازده":12,"یازده":11,
         "ده":10,"نه":9,"هشت":8,"هفت":7,"شش":6,"شیش":6,"پنج":5,"چهار":4,
