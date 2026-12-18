@@ -166,7 +166,7 @@
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگمِنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگمِنت را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
-    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":q.type==="dictation"?"شرح همهٔ ضایعات را بگویید؛ برای پایان بگویید پایان توضیحات":"پاسخ را وارد کنید";$("submitAnswer").textContent=q.type==="dictation"?"پایان توضیحات و ادامه":"ثبت پاسخ";}
+    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":q.type==="dictation"?"تمامِ ضایعات و تنگی‌ها را یک‌جا شرح دهید؛ نام رگ، سگمنت، درصد و ویژگی‌ها را بگویید. در پایان بگویید: پایان توضیحات.":"پاسخ را وارد کنید";$("submitAnswer").textContent=q.type==="dictation"?"پایان توضیحات و ادامه":"ثبت پاسخ";}
   }
   function submitAnswer(q,raw){
     if(!sessionActive||questions[questionIndex]!==q)return;
@@ -483,7 +483,7 @@
     if(!sessionActive){
       if(heard.includes("سینتکس")||heard.toLowerCase().includes("syntax")){
         sessionActive=true;answers={};
-        questions=[{key:"lesionNarrative",prompt:"اِبتِدا تَمامِ ضایِعات را یک‌جا توصیف کُنید: نامِ رَگ، سِگمِنت، دَرْصَدِ تَنگی و هَر ویژگیِ مُهِمّی را که می‌دانید بِگویید. بَعد اَز پایان، بگویید «پایانِ توضیحات».",type:"dictation"}];
+        questions=[{key:"lesionNarrative",prompt:"بِفَرمایید.",type:"dictation"}];
         questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
       }
       return;
