@@ -1,4 +1,5 @@
 name: Build Persian Gyro TTS for WebAssembly
+# Ensure the browser asset sync uses the latest prototype branch
 
 on:
   workflow_dispatch:
