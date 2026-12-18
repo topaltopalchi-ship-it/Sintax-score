@@ -102,7 +102,7 @@
     }
   }
   function stopListening() {
-    if (!recognition || !listening) return;
+    if (!recognition || (!listening && !starting)) return;
     listening = false;
     starting = false;
     try { recognition.stop(); } catch (_) {}
@@ -285,7 +285,7 @@
     recognition.lang = "fa-IR";
     recognition.continuous = true;
     recognition.interimResults = false;
-    recognition.onstart = () => { starting = false; listening = true; status("میکروفون فعال است؛ منتظر گفتار فارسی."); };
+    recognition.onstart = () => { starting = false; listening = true; status(sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «سینتکس»."); };
     recognition.onresult = event => {
       const result = event.results[event.results.length - 1];
       if (!result || !result.isFinal) return;
@@ -315,7 +315,7 @@
     const activate = () => {
       if (listeningRequested) return;
       listeningRequested = true;
-      status("درخواست دسترسی میکروفون؛ اگر مرورگر پرسید، اجازه دهید.");
+      status("درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «سینتکس».");
       startListening();
     };
     $("startVoice").addEventListener("click", activate);
