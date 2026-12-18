@@ -74,8 +74,16 @@
       if (typeof window.piperPhonemize !== "function") {
         await loadScript("./tts/piper-phonemize/piper-phonemize.js");
       }
+      const piperWasmUrl = new URL("./tts-source/piper-phonemize-wasm-main.wasm", document.baseURI);
+      setStatus("در حال بررسی فایل اجرایی موتور تلفظ فارسی...");
+      const piperWasmResponse = await fetch(piperWasmUrl.href, { cache: "no-store" });
+      if (!piperWasmResponse.ok) {
+        throw new Error("فایل اجرایی موتور تلفظ در سایت پیدا نشد. HTTP " + piperWasmResponse.status + " — " + piperWasmUrl.href);
+      }
+      const piperWasmBinary = await piperWasmResponse.arrayBuffer();
       await new Promise((resolve, reject) => {
         window.Module = {
+          wasmBinary: piperWasmBinary,
           locateFile(path) {
             if (path.endsWith(".wasm") || path.endsWith(".data")) {
               return new URL("./tts-source/" + path, document.baseURI).href;
