@@ -352,7 +352,8 @@
     };
     // Multiple adjacent segment mentions in one vessel may describe one bifurcation lesion.
     // Do not automatically equate segment mentions with lesion count in that situation.
-    const serialLesionAmbiguous=/(?:ضایعات?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|تنگی(?:‌ها)?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|serial\s+lesions?|tandem\s+lesions?|فاصله\s*(?:کمتر|بیشتر|حدود|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:برابر\s*)?(?:قطر|قطرهای)\s*(?:مرجع\s*)?(?:رگ|عروق)|(?:کمتر|بیشتر|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:قطر\s*)?(?:مرجع\s*)?(?:رگ|عروق)\s*فاصله)/i.test(normalized);\n    const mappingAmbiguous=serialLesionAmbiguous || segmentMatches.some((m,i)=>{
+    const serialLesionAmbiguous=/(?:ضایعات?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|تنگی(?:‌ها)?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|serial\s+lesions?|tandem\s+lesions?|فاصله\s*(?:کمتر|بیشتر|حدود|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:برابر\s*)?(?:قطر|قطرهای)\s*(?:مرجع\s*)?(?:رگ|عروق)|(?:کمتر|بیشتر|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:قطر\s*)?(?:مرجع\s*)?(?:رگ|عروق)\s*فاصله)/i.test(normalized);
+    const mappingAmbiguous=serialLesionAmbiguous || segmentMatches.some((m,i)=>{
       if(i===0) return false;
       const previous=segmentMatches[i-1];
       const between=normalized.slice(previous.index+previous[0].length,m.index);
