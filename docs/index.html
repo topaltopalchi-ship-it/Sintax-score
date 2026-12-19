@@ -383,7 +383,7 @@
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "ضایِعِهٔ " + i + ": سِگمِنت‌هایِ دَرگیر را اِنْتِخاب کُنید.", type: "segments" });
+      questions.push({ key: k + "segments", prompt: "ضایِعِهٔ " + i + "، کُدام سِگمِنت؟", type: "segments" });
       questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا مُدَّتِ آن بیش اَز سِه ماه اَست یا زَمانِ آن نامَشخَّص اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
