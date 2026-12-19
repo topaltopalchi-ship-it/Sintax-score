@@ -288,17 +288,27 @@
   // Keep the original dictation separately; this normalized text is only for extraction.
   function canonicalizeClinicalSpeech(value) {
     return normalizeSpeech(value)
-      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|\blesions?\b)/gi, "ضایعه")
-      .replace(/(?:استنوز|استنوسیس|\bstenosis\b|\bstenoses\b)/gi, "تنگی")
-      .replace(/\bchronic\s+total\s+occlusion\b/gi, "انسداد مزمن کامل")
-      .replace(/\btotal\s+occlusion\b/gi, "انسداد کامل")
-      .replace(/(?:اوکلوژن|\bocclusions?\b)/gi, "انسداد")
-      .replace(/\bCTO\b/gi, "انسداد مزمن کامل")
-      .replace(/(?:بایفورکیشن|\bbifurcation\b)/gi, "دوشاخه")
-      .replace(/(?:تری.?فورکیشن|\btrifurcation\b)/gi, "سه شاخه")
-      .replace(/\bcalcification\b/gi, "کلسیفیکاسیون")
-      .replace(/\bthrombus\b/gi, "ترومبوز")
-      .replace(/\btortuosity\b/gi, "تورتوزیتی");
+      // Lesion and stenosis terminology
+      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|لیشن(?:ها)?|ضایعه(?:ها)?|\\blesions?\\b)/gi, "ضایعه")
+      .replace(/(?:استنوز|استنوسیس|استنوزیس|تنگی|\\bstenosis\\b|\\bstenoses\\b)/gi, "تنگی")
+      .replace(/(?:اوکلوژن|اکلوژن|انسداد|\\bocclusions?\\b)/gi, "انسداد")
+      .replace(/\\bchronic\\s+total\\s+occlusion\\b/gi, "انسداد مزمن کامل")
+      .replace(/\\btotal\\s+occlusion\\b/gi, "انسداد کامل")
+      .replace(/\\bCTO\\b/gi, "انسداد مزمن کامل")
+      // Coronary vessel names and common Persian pronunciations
+      .replace(/(?:ال[\\s‌-]*ا[\\s‌-]*ی[\\s‌-]*دی|اِل[\\s‌-]*اِی[\\s‌-]*دی|\\bLAD\\b|\\bleft\\s+anterior\\s+descending\\b)/gi, "LAD")
+      .replace(/(?:ال[\\s‌-]*سی[\\s‌-]*ایکس|اِل[\\s‌-]*سی[\\s‌-]*اِکس|\\bLCX\\b|\\bCx\\b|\\bleft\\s+circumflex\\b)/gi, "LCX")
+      .replace(/(?:آر[\\s‌-]*سی[\\s‌-]*ای|\\bRCA\\b|\\bright\\s+coronary(?:\\s+artery)?\\b)/gi, "RCA")
+      .replace(/(?:ال[\\s‌-]*ام|لفت[\\s‌-]*مین|\\bLM\\b|\\bleft\\s+main\\b)/gi, "LM")
+      // Lesion morphology
+      .replace(/(?:بایفورکیشن|بای فورکیشن|\\bbifurcation\\b)/gi, "دوشاخه")
+      .replace(/(?:تری.?فورکیشن|تری فورکیشن|\\btrifurcation\\b)/gi, "سه شاخه")
+      .replace(/(?:کلسیفیکیشن|کلسفیکیشن|\\bcalcification\\b)/gi, "کلسیفیکاسیون")
+      .replace(/(?:ترومبوس|\\bthrombus\\b)/gi, "ترومبوز")
+      .replace(/(?:تورتوزیتی|\\btortuosity\\b)/gi, "تورتوزیتی")
+      .replace(/(?:دیفیوز|\\bdiffuse\\b)/gi, "منتشر")
+      // Segment terminology
+      .replace(/(?:سگمان|سگمنت|\\bsegments?\\b)/gi, "بخش");
   }
   function extractNarrativeLesionCount(text) {
     const value = canonicalizeClinicalSpeech(text).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
