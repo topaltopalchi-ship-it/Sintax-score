@@ -400,7 +400,7 @@
       const nextStart=Math.min(nextSegmentStart,nextVesselStart);
       const precedingVessels=vesselHits.filter(v=>v.index<=segIndex);
       const currentVesselStart=precedingVessels.length?precedingVessels[precedingVessels.length-1].index:0;
-      const localStart=Math.max(prevEnd,currentVesselStart);
+      const localStart=i===0?Math.max(prevEnd,currentVesselStart):segIndex;
       // Include words immediately before the segment (e.g. "LAD 70% stenosis, segment 6")
       // while never crossing the previous segment or current vessel declaration.
       const local=normalized.slice(localStart,nextStart);
