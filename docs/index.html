@@ -465,9 +465,16 @@
     $("report").value += ($("report").value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"بخش مشخصی با اطمینان استخراج نشد.");
   }
   function addLeftMainQuestions() {
-    questions.push({key:"leftMainStenosis",prompt:"آیا دَر لِفْت‌مین تَنگی وُجود دارَد؟ «بَله» یا «خِیرْ»؟",type:"yesno"});
-    questions.push({key:"leftMainPercent",prompt:"دَرْصَدِ تَنگیِ لِفْت‌مین چَند اَست؟",type:"stenosis",parent:"leftMainStenosis"});
-    questions.push({key:"leftMainDiameter",prompt:"آیا قُطْرِ مَرْجَعِ لِفْت‌مین حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟",type:"yesno",parent:"leftMainStenosis"});
+    // Ask only for left-main fields not already extracted from the physician's dictation.
+    if(answers.leftMainStenosis===undefined || answers.leftMainStenosis===null) {
+      questions.push({key:"leftMainStenosis",prompt:"آیا دَر لِفْت‌مین تَنگی وُجود دارَد؟ «بَله» یا «خِیرْ»؟",type:"yesno"});
+    }
+    if(answers.leftMainStenosis==="بله" && (answers.leftMainPercent===undefined || answers.leftMainPercent===null || answers.leftMainPercent==="")) {
+      questions.push({key:"leftMainPercent",prompt:"دَرْصَدِ تَنگیِ لِفْت‌مین چَند اَست؟",type:"stenosis",parent:"leftMainStenosis"});
+    }
+    if(answers.leftMainStenosis==="بله" && (answers.leftMainDiameter===undefined || answers.leftMainDiameter===null || answers.leftMainDiameter==="")) {
+      questions.push({key:"leftMainDiameter",prompt:"آیا قُطْرِ مَرْجَعِ لِفْت‌مین حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟",type:"yesno",parent:"leftMainStenosis"});
+    }
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
