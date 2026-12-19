@@ -341,10 +341,10 @@
     if (/^lesion\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
     if (/^lesion\d+_aortoOstial$/.test(key)) return "ضایِعه آئورْتو اُستیال اَست؟";
     if (/^lesion\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
-    if (/^lesion\d+_tortuosity$/.test(key)) return "پیچ‌خوردِگیِ شَدید وجود دارد؟";
-    if (/^lesion\d+_length20$/.test(key)) return "طولِ ضایِعه بیش اَز بیسْت میلی‌مِتر اَست؟";
-    if (/^lesion\d+_calcification$/.test(key)) return "کَلْسیفیکاسیونِ شَدید وجود دارد؟";
-    if (/^lesion\d+_thrombus$/.test(key)) return "تُرومْبوزِ داخِلِ ضایِعه وجود دارد؟";
+    if (/^lesion\d+_tortuosity$/.test(key)) return "یِک خَمِ نود دَرَجِه یا سِه خَمِ چِهل‌وپَنج دَرَجِه؟";
+    if (/^lesion\d+_length20$/.test(key)) return "طولِ تَنگی بیش اَز بیسْت میلی‌مِتر؟";
+    if (/^lesion\d+_calcification$/.test(key)) return "کَلْسیفیکاسیونِ شَدید، دَر بیش اَز یِک نَما؟";
+    if (/^lesion\d+_thrombus$/.test(key)) return "تُرومْبوزِ داخِلِ لُومِن؟";
     return q.prompt || "";
   }
   async function speakPrompt(message) {
@@ -667,7 +667,7 @@
     }
     questions.push({
       key: "diffuseDiseasePresent",
-      prompt: "بیماری منتشر با قطر کمتر از ۲ میلی‌متر در حداقل ۷۵٪ طول سگمنت وجود دارد؟",
+      prompt: "قطر رگ کمتر از ۲ میلی‌متر، در حداقل ۷۵٪ طول سگمنت است؟",
       type: "yesno"
     });
     questions.push({
@@ -846,8 +846,8 @@
       return null;
     }
     if (q.type === "dominance") {
-      if (/\\bRCA\\b|آر سی ای|آر‌سی‌ای|کرونر راست/i.test(heard)) return "راست غالب";
-      if (/\\bLCX\\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ/i.test(heard)) return "چپ غالب";
+      if (/\bRCA\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(heard)) return "راست غالب";
+      if (/\bLCX\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ|چپ غالب/i.test(heard)) return "چپ غالب";
       return null;
     }
     if (q.type === "vessel") {
