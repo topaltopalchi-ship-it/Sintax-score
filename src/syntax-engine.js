@@ -1,151 +1,152 @@
 /**
- * Cardio Voice — SYNTAX Score I calculation core (development scaffold).
- *
- * IMPORTANT:
- * This module does NOT ship an official segment-weight table. A numeric score is
- * returned only when a separately verified segmentWeights map is supplied.
- * Do not use this prototype for clinical decisions.
- *
- * Method basis: original SYNTAX Score algorithm and published definitions.
+ * Cardio Voice — SYNTAX Score I calculation core.
+ * Method: published SYNTAX Score I segment weights and lesion modifiers.
+ * This is a research prototype, not a clinically validated medical device.
  */
 
 const MAX_LESIONS = 12;
-const MIN_STENOSIS = 50;
-const MIN_VESSEL_DIAMETER_MM = 1.5;
-
-const ADDITIVE_POINTS = Object.freeze({
-  chronicTotalOcclusion: 1,
-  bluntStump: 1,
-  bridgingCollaterals: 1,
-  sideBranchAtOcclusion: 1,
-  aortoOstial: 1,
-  severeTortuosity: 2,
-  lesionLengthOver20mm: 1,
-  heavyCalcification: 2,
-  thrombus: 1
+const SEGMENT_WEIGHTS = Object.freeze({
+  right: Object.freeze({
+    "1":1,"2":1,"3":1,"4":1,"5":5,"6":3.5,"7":2.5,"8":1,
+    "9":1,"9a":1,"10":0.5,"10a":0.5,"11":1.5,"12":1,"12a":1,
+    "12b":1,"13":0.5,"14":0.5,"14a":0.5,"14b":0.5,
+    "16":0.5,"16a":0.5,"16b":0.5,"16c":0.5
+  }),
+  left: Object.freeze({
+    "5":6,"6":3.5,"7":2.5,"8":1,"9":1,"9a":1,"10":0.5,"10a":0.5,
+    "11":2.5,"12":1,"12a":1,"12b":1,"13":1.5,"14":1,"14a":1,
+    "14b":1,"15":1
+  })
 });
 
-function finiteNumber(value) {
-  return typeof value === "number" && Number.isFinite(value);
+const BIFURCATION_JUNCTIONS = Object.freeze([
+  ["5","6","11"],["6","7","9"],["7","8","10"],
+  ["11","13","12a"],["13","14","14a"],["3","4","16"],["13","14","15"]
+]);
+const TRIFURCATION_JUNCTIONS = Object.freeze([
+  ["3","4","16","16a"],["5","6","11","12"],
+  ["11","12a","12b","13"],["6","7","9","9a"],["7","8","10","10a"]
+]);
+const VALID_MEDINA = Object.freeze({
+  "100":1,"010":1,"110":1,"111":2,"001":2,"101":2,"011":2
+});
+
+function isBool(v) { return typeof v === "boolean"; }
+function isAllowedJunction(value, junctions) {
+  const key = String(value || "").split(/[\/,\s]+/).filter(Boolean).join("/");
+  return junctions.some(j => j.join("/") === key);
 }
 
-function validateCase(caseData) {
+function validateCase(data) {
   const errors = [];
-  if (!caseData || !["right", "left"].includes(caseData.dominance)) {
+  if (!data || !["right","left"].includes(data.dominance)) {
     errors.push("غلبه عروق باید راست یا چپ مشخص شود.");
   }
-  if (!Array.isArray(caseData.lesions) || caseData.lesions.length === 0) {
+  if (!Array.isArray(data?.lesions) || data.lesions.length < 1) {
     errors.push("حداقل یک ضایعه باید ثبت شود.");
     return errors;
   }
-  if (caseData.lesions.length > MAX_LESIONS) {
-    errors.push("نسخه اصلی الگوریتم حداکثر ۱۲ ضایعه را می‌پذیرد.");
-  }
+  if (data.lesions.length > MAX_LESIONS) errors.push("حداکثر ۱۲ ضایعه مجاز است.");
 
-  caseData.lesions.forEach((lesion, index) => {
-    const n = index + 1;
-    if (!finiteNumber(lesion.stenosisPercent) ||
-        lesion.stenosisPercent < MIN_STENOSIS ||
-        lesion.stenosisPercent > 100) {
-      errors.push("ضایعه " + n + ": درصد تنگی باید بین ۵۰ تا ۱۰۰ باشد.");
-    }
-    if (!finiteNumber(lesion.vesselDiameterMm) ||
-        lesion.vesselDiameterMm < MIN_VESSEL_DIAMETER_MM) {
-      errors.push("ضایعه " + n + ": قطر رگ باید حداقل ۱٫۵ میلی‌متر و مشخص باشد.");
-    }
-    if (!Array.isArray(lesion.segments) || lesion.segments.length === 0) {
-      errors.push("ضایعه " + n + ": سگمنت(های) درگیر باید مشخص شود.");
-    }
-    if (lesion.isTotalOcclusion === true) {
-      if (!["over3months", "unknown", "under3months"].includes(lesion.occlusionAge)) {
-        errors.push("ضایعه " + n + ": سن انسداد کامل باید مشخص شود.");
+  data.lesions.forEach((l, i) => {
+    const n = i + 1;
+    if (!Number.isFinite(l.stenosisPercent) || l.stenosisPercent < 50 || l.stenosisPercent > 100)
+      errors.push("ضایعه " + n + ": درصد تنگی باید ۵۰ تا ۱۰۰ باشد.");
+    if (!Number.isFinite(l.vesselDiameterMm) || l.vesselDiameterMm < 1.5)
+      errors.push("ضایعه " + n + ": قطر مرجع رگ باید حداقل ۱٫۵ میلی‌متر و مشخص باشد.");
+    if (!Array.isArray(l.segments) || !l.segments.length)
+      errors.push("ضایعه " + n + ": سگمنت درگیر مشخص نشده است.");
+    else {
+      if (new Set(l.segments).size !== l.segments.length) errors.push("ضایعه " + n + ": سگمنت تکراری دارد.");
+      for (const s of l.segments) {
+        if (!SEGMENT_WEIGHTS[data.dominance]?.[s]) errors.push("ضایعه " + n + ": سگمنت " + s + " با غلبه انتخاب‌شده سازگار نیست.");
       }
-      if (typeof lesion.bluntStump !== "boolean" ||
-          typeof lesion.bridgingCollaterals !== "boolean" ||
-          typeof lesion.sideBranchAtOcclusion !== "boolean") {
-        errors.push("ضایعه " + n + ": مشخصات انسداد کامل ناقص است.");
-      }
+    }
+    if (l.isTotalOcclusion !== (l.stenosisPercent === 100))
+      errors.push("ضایعه " + n + ": وضعیت انسداد کامل با درصد تنگی ۱۰۰٪ باید هماهنگ باشد.");
+    if (l.isTotalOcclusion) {
+      if (l.segments?.length !== 1) errors.push("ضایعه " + n + ": برای انسداد کامل فقط سگمنت شروع انسداد ثبت می‌شود.");
+      if (!["over3months","unknown","under3months"].includes(l.occlusionAge)) errors.push("ضایعه " + n + ": سن انسداد کامل مشخص نیست.");
+      if (!isBool(l.bluntStump) || !isBool(l.bridgingCollaterals)) errors.push("ضایعه " + n + ": مشخصات کنده و کولترال انسداد کامل ناقص است.");
+      if (!["none","small","both","large"].includes(l.sideBranchAtOcclusion)) errors.push("ضایعه " + n + ": اندازه شاخه جانبی در محل انسداد مشخص نیست.");
+      if (!Number.isInteger(l.nonVisibleSegments) || l.nonVisibleSegments < 0) errors.push("ضایعه " + n + ": تعداد سگمنت‌های نامشهود بعد از انسداد نامعتبر است.");
+    }
+    const f = l.features || {};
+    for (const key of ["aortoOstial","severeTortuosity","lesionLengthOver20mm","heavyCalcification","thrombus","bifurcation","trifurcation"]) {
+      if (!isBool(f[key])) errors.push("ضایعه " + n + ": وضعیت ویژگی " + key + " مشخص نشده است.");
+    }
+    if (f.bifurcation) {
+      const medina = String(f.medina || "").replace(/[^01]/g, "");
+      if (!VALID_MEDINA[medina]) errors.push("ضایعه " + n + ": طبقه‌بندی مدینا معتبر نیست.");
+      if (!isBool(f.bifurcationAngleLess70)) errors.push("ضایعه " + n + ": زاویه دوشاخه مشخص نشده است.");
+      if (!isAllowedJunction(f.bifurcationJunction, BIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل دوشاخه باید از محل‌های رسمی الگوریتم انتخاب شود.");
+    }
+    if (f.trifurcation) {
+      if (!Number.isInteger(f.trifurcationDiseasedSegments) || f.trifurcationDiseasedSegments < 1 || f.trifurcationDiseasedSegments > 4)
+        errors.push("ضایعه " + n + ": تعداد سگمنت‌های درگیر سه‌شاخه باید ۱ تا ۴ باشد.");
+      if (!isAllowedJunction(f.trifurcationJunction, TRIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل سه‌شاخه باید از محل‌های رسمی الگوریتم انتخاب شود.");
     }
   });
-  return errors;
+
+  if (!Array.isArray(data.diffuseDiseaseSegments)) errors.push("سگمنت‌های بیماری منتشر باید مشخص شوند؛ در صورت نبود، آرایه خالی ارسال شود.");
+  else {
+    if (new Set(data.diffuseDiseaseSegments).size !== data.diffuseDiseaseSegments.length) errors.push("سگمنت بیماری منتشر تکراری است.");
+    for (const s of data.diffuseDiseaseSegments) {
+      if (!SEGMENT_WEIGHTS[data.dominance]?.[s]) errors.push("سگمنت منتشر " + s + " با غلبه انتخاب‌شده سازگار نیست.");
+    }
+  }
+  return [...new Set(errors)];
 }
 
-function calculateSyntaxScoreI(caseData, segmentWeights) {
-  const errors = validateCase(caseData);
-  if (errors.length) {
-    return { status: "incomplete", score: null, errors };
-  }
-
-  if (!segmentWeights || typeof segmentWeights !== "object") {
-    return {
-      status: "not_calculable",
-      score: null,
-      errors: ["جدول وزن‌دهی سگمنت‌ها هنوز به نسخه تأییدشده و مستند اضافه نشده است."]
-    };
-  }
-
+function calculateSyntaxScoreI(data) {
+  const errors = validateCase(data);
+  if (errors.length) return { status:"incomplete", score:null, errors };
   let total = 0;
   const breakdown = [];
 
-  for (const [index, lesion] of caseData.lesions.entries()) {
-    const severityMultiplier = lesion.isTotalOcclusion ? 5 : 2;
-    let lesionScore = 0;
+  data.lesions.forEach((l, i) => {
+    const multiplier = l.isTotalOcclusion ? 5 : 2;
+    let score = l.segments.reduce((sum, segment) => sum + SEGMENT_WEIGHTS[data.dominance][segment] * multiplier, 0);
+    const f = l.features;
+    const points = {};
+    const add = (name, value) => { if (value) { score += value; points[name] = value; } };
 
-    for (const segment of lesion.segments) {
-      const weight = segmentWeights[caseData.dominance]?.[segment];
-      if (!finiteNumber(weight) || weight <= 0) {
-        return {
-          status: "not_calculable",
-          score: null,
-          errors: ["وزن معتبر برای سگمنت " + segment + " در گردش " +
-            caseData.dominance + " ثبت نشده است."]
-        };
-      }
-      lesionScore += weight * severityMultiplier;
+    if (l.isTotalOcclusion) {
+      add("انسداد مزمن یا با زمان نامشخص", ["over3months","unknown"].includes(l.occlusionAge) ? 1 : 0);
+      add("کنده صاف", l.bluntStump ? 1 : 0);
+      add("کولترال بریجینگ", l.bridgingCollaterals ? 1 : 0);
+      add("شاخه جانبی کوچک در محل انسداد", ["small","both"].includes(l.sideBranchAtOcclusion) ? 1 : 0);
+      add("سگمنت‌های نامشهود پس از انسداد", l.nonVisibleSegments);
     }
-
-    const features = lesion.features || {};
-    const add = (key, enabled) => {
-      if (enabled === true) lesionScore += ADDITIVE_POINTS[key];
-    };
-
-    if (lesion.isTotalOcclusion) {
-      add("chronicTotalOcclusion",
-        lesion.occlusionAge === "over3months" || lesion.occlusionAge === "unknown");
-      add("bluntStump", lesion.bluntStump);
-      add("bridgingCollaterals", lesion.bridgingCollaterals);
-      add("sideBranchAtOcclusion", lesion.sideBranchAtOcclusion);
+    if (f.trifurcation) add("سه‌شاخه", ({1:3,2:4,3:5,4:6})[f.trifurcationDiseasedSegments]);
+    if (f.bifurcation) {
+      const medina = String(f.medina).replace(/[^01]/g, "");
+      add("دوشاخه مدینا", VALID_MEDINA[medina]);
+      add("زاویه دوشاخه کمتر از ۷۰ درجه", f.bifurcationAngleLess70 ? 1 : 0);
     }
+    add("آئورتواوستیال", f.aortoOstial ? 1 : 0);
+    add("پیچ‌خوردگی شدید", f.severeTortuosity ? 2 : 0);
+    add("طول ضایعه بیش از ۲۰ میلی‌متر", f.lesionLengthOver20mm ? 1 : 0);
+    add("کلسیفیکاسیون شدید", f.heavyCalcification ? 2 : 0);
+    add("ترومبوز", f.thrombus ? 1 : 0);
+    total += score;
+    breakdown.push({
+      lesion:i+1,
+      base:score - Object.values(points).reduce((a,b)=>a+b,0),
+      additional:points,
+      total:score
+    });
+  });
 
-    add("aortoOstial", features.aortoOstial);
-    add("severeTortuosity", features.severeTortuosity);
-    add("lesionLengthOver20mm",
-      finiteNumber(lesion.lengthMm) && lesion.lengthMm > 20);
-    add("heavyCalcification", features.heavyCalcification);
-    add("thrombus", features.thrombus);
-
-    if (features.diffuseDiseaseSegments !== undefined) {
-      if (!Number.isInteger(features.diffuseDiseaseSegments) ||
-          features.diffuseDiseaseSegments < 0) {
-        return {
-          status: "incomplete",
-          score: null,
-          errors: ["تعداد سگمنت‌های دارای بیماری منتشر نامعتبر است."]
-        };
-      }
-      lesionScore += features.diffuseDiseaseSegments;
-    }
-
-    total += lesionScore;
-    breakdown.push({ lesion: index + 1, score: lesionScore });
-  }
-
+  const diffusePoints = data.diffuseDiseaseSegments.length;
+  total += diffusePoints;
   return {
-    status: "prototype_calculation",
-    score: Math.round(total * 100) / 100,
+    status:"prototype_calculation",
+    score:Math.round(total*100)/100,
     breakdown,
-    disclaimer: "خروجی آزمایشی است و پیش از هرگونه استفاده بالینی باید با محاسبه‌گر مرجع و مجموعه موارد مرجع اعتبارسنجی شود."
+    diffuseDisease:{segments:[...data.diffuseDiseaseSegments],points:diffusePoints},
+    disclaimer:"محاسبه آزمایشی است؛ تا زمان آزمون تطبیقی با محاسبه‌گر رسمی و پرونده‌های مرجع، برای تصمیم بالینی استفاده نشود."
   };
 }
 
-export { validateCase, calculateSyntaxScoreI, ADDITIVE_POINTS };
+export { SEGMENT_WEIGHTS, BIFURCATION_JUNCTIONS, TRIFURCATION_JUNCTIONS, validateCase, calculateSyntaxScoreI };
