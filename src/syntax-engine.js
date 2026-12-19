@@ -36,6 +36,11 @@ function isAllowedJunction(value, junctions) {
   const key = String(value || "").split(/[\/,\s]+/).filter(Boolean).join("/");
   return junctions.some(j => j.join("/") === key);
 }
+function junctionIntersectsSegments(value, segments, junctions) {
+  const key = String(value || "").split(/[\/,\s]+/).filter(Boolean).join("/");
+  const junction = junctions.find(j => j.join("/") === key);
+  return !!junction && junction.some(segment => (segments || []).includes(segment));
+}
 
 function validateCase(data) {
   const errors = [];
@@ -75,16 +80,22 @@ function validateCase(data) {
     for (const key of ["aortoOstial","severeTortuosity","lesionLengthOver20mm","heavyCalcification","thrombus","bifurcation","trifurcation"]) {
       if (!isBool(f[key])) errors.push("ضایعه " + n + ": وضعیت ویژگی " + key + " مشخص نشده است.");
     }
+    if (f.aortoOstial) {
+      const hasOriginSegment = (l.segments || []).some(s => ["1","5"].includes(s));
+      const hasDoubleOstiumSegment = (l.segments || []).some(s => ["6","11"].includes(s));
+      if (!hasOriginSegment && !(hasDoubleOstiumSegment && f.aortoOstialDoubleOstium === true))
+        errors.push("ضایعه " + n + ": آئورتواوستیال فقط برای سگمنت‌های ۱ و ۵، یا ۶ و ۱۱ با دهانه دوگانه معتبر است.");
+    }
     if (f.bifurcation) {
       const medina = String(f.medina || "").replace(/[^01]/g, "");
       if (!VALID_MEDINA[medina]) errors.push("ضایعه " + n + ": طبقه‌بندی مدینا معتبر نیست.");
       if (!isBool(f.bifurcationAngleLess70)) errors.push("ضایعه " + n + ": زاویه دوشاخه مشخص نشده است.");
-      if (!isAllowedJunction(f.bifurcationJunction, BIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل دوشاخه باید از محل‌های رسمی الگوریتم انتخاب شود.");
+      if (!isAllowedJunction(f.bifurcationJunction, BIFURCATION_JUNCTIONS) || !junctionIntersectsSegments(f.bifurcationJunction, l.segments, BIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل دوشاخه با سگمنت درگیر تطبیق ندارد.");
     }
     if (f.trifurcation) {
       if (!Number.isInteger(f.trifurcationDiseasedSegments) || f.trifurcationDiseasedSegments < 1 || f.trifurcationDiseasedSegments > 4)
         errors.push("ضایعه " + n + ": تعداد سگمنت‌های درگیر سه‌شاخه باید ۱ تا ۴ باشد.");
-      if (!isAllowedJunction(f.trifurcationJunction, TRIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل سه‌شاخه باید از محل‌های رسمی الگوریتم انتخاب شود.");
+      if (!isAllowedJunction(f.trifurcationJunction, TRIFURCATION_JUNCTIONS) || !junctionIntersectsSegments(f.trifurcationJunction, l.segments, TRIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل سه‌شاخه با سگمنت درگیر تطبیق ندارد.");
     }
   });
 
