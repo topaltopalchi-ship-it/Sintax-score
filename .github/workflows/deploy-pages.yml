@@ -36,11 +36,11 @@ jobs:
           set -euxo pipefail
           rm -rf docs/tts-source docs/tts-model docs/tts/onnxruntime
           mkdir -p docs/tts-model docs/tts/onnxruntime
-          BASE="https://raw.githubusercontent.com/mallahyari/tiny-ava/main/demo/assets"
+          BASE="https://raw.githubusercontent.com/mallahyari/tiny-ava/eb4dd87438aef3235c6efaed1faba714f0d75ae5/demo/assets"
           curl -fL --retry 4 --retry-delay 3 "$BASE/g2p/g2p_encoder.onnx" -o docs/tts-model/g2p_encoder.onnx
           curl -fL --retry 4 --retry-delay 3 "$BASE/g2p/g2p_decoder.onnx" -o docs/tts-model/g2p_decoder.onnx
           curl -fL --retry 4 --retry-delay 3 "$BASE/tiny-ava-parisa.onnx" -o docs/tts-model/tiny-ava-parisa.onnx
-          curl -fL --retry 4 --retry-delay 3 "https://raw.githubusercontent.com/mallahyari/tiny-ava/main/models/parisa/tiny-ava-parisa.json" -o docs/tts-model/tiny-ava-parisa.json
+          curl -fL --retry 4 --retry-delay 3 "https://raw.githubusercontent.com/mallahyari/tiny-ava/eb4dd87438aef3235c6efaed1faba714f0d75ae5/models/parisa/tiny-ava-parisa.json" -o docs/tts-model/tiny-ava-parisa.json
           test "$(stat -c%s docs/tts-model/g2p_encoder.onnx)" = "3459754"
           test "$(stat -c%s docs/tts-model/g2p_decoder.onnx)" = "5305604"
           test "$(stat -c%s docs/tts-model/tiny-ava-parisa.onnx)" = "21361734"
@@ -68,7 +68,8 @@ jobs:
           grep -Fq '"<pad>", "<bos>", "<eos>", "<sp>", "<unk>"' docs/tts/parisa-worker.js
           ! grep -qi 'mana' docs/tts/parisa-worker.js
           grep -Fq 'Powered by tiny-ava' docs/index.html
-          sha256sum docs/tts-model/*.onnx
+          echo "4e387b2f28a6d65916ed7c33ecdac4428135e9adfc13e1734b77592e6993a340  docs/tts-model/tiny-ava-parisa.onnx" | sha256sum -c -
+          sha256sum docs/tts-model/g2p_encoder.onnx docs/tts-model/g2p_decoder.onnx
           du -sh docs/tts-model docs/tts/onnxruntime
 
       - name: Upload static site
