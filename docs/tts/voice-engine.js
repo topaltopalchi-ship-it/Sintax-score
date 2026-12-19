@@ -18,7 +18,7 @@
     "ort-wasm.wasm"
   ];
   let engineReady = false, worker = null, workerReady = null;
-  let audioContext = null, pending = null, speechId = 0, playbackQueue = Promise.resolve(), activeSource = null, lastSpokenText = "", lastSpokenAt = 0;
+  let audioContext = null, pending = null, speechId = 0, playbackQueue = Promise.resolve(), activeSource = null;
 
   function setStatus(message) {
     const node = document.getElementById("ttsStatus");
@@ -210,11 +210,6 @@
   }
   async function speak(text) {
     if (!engineReady || !worker) throw new Error("ابتدا مدل فارسی پریسا را دانلود و آماده کنید.");
-    const normalizedText=String(text||"").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g," ").trim();
-    const now=Date.now();
-    if(normalizedText===lastSpokenText && now-lastSpokenAt<12000) return true;
-    lastSpokenText=normalizedText;
-    lastSpokenAt=now;
     if(activeSource){ try{activeSource.stop();}catch(_){} activeSource=null; }
     if (pending) {
       worker.postMessage({ type: "cancel", id: pending.id });
