@@ -50,10 +50,10 @@ function validateCase(data) {
 
   data.lesions.forEach((l, i) => {
     const n = i + 1;
+    if (!isBool(l.vesselDiameterAtLeast15)) errors.push("ضایعه " + n + ": مشخص کنید قطر مرجع رگ حداقل ۱٫۵ میلی‌متر است یا نه.");
+    if (l.vesselDiameterAtLeast15 === false) return;
     if (!Number.isFinite(l.stenosisPercent) || l.stenosisPercent < 50 || l.stenosisPercent > 100)
       errors.push("ضایعه " + n + ": درصد تنگی باید ۵۰ تا ۱۰۰ باشد.");
-    if (!Number.isFinite(l.vesselDiameterMm) || l.vesselDiameterMm < 1.5)
-      errors.push("ضایعه " + n + ": قطر مرجع رگ باید حداقل ۱٫۵ میلی‌متر و مشخص باشد.");
     if (!Array.isArray(l.segments) || !l.segments.length)
       errors.push("ضایعه " + n + ": سگمنت درگیر مشخص نشده است.");
     else {
@@ -105,6 +105,7 @@ function calculateSyntaxScoreI(data) {
   const breakdown = [];
 
   data.lesions.forEach((l, i) => {
+    if (l.vesselDiameterAtLeast15 === false) return;
     const multiplier = l.isTotalOcclusion ? 5 : 2;
     let score = l.segments.reduce((sum, segment) => sum + SEGMENT_WEIGHTS[data.dominance][segment] * multiplier, 0);
     const f = l.features;
@@ -144,6 +145,7 @@ function calculateSyntaxScoreI(data) {
     status:"prototype_calculation",
     score:Math.round(total*100)/100,
     breakdown,
+    excludedLesions:data.lesions.filter(l => l.vesselDiameterAtLeast15 === false).length,
     diffuseDisease:{segments:[...data.diffuseDiseaseSegments],points:diffusePoints},
     disclaimer:"محاسبه آزمایشی است؛ تا زمان آزمون تطبیقی با محاسبه‌گر رسمی و پرونده‌های مرجع، برای تصمیم بالینی استفاده نشود."
   };
