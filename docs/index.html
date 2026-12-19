@@ -777,7 +777,6 @@
         return;
       }
       const q = questions[questionIndex];
-      if (q.key === "lesionCount" && answers.serialLesionsGrouped !== "بله") continue;
       if (q.key.endsWith("_distalVisibility") && answers[q.key.replace("_distalVisibility","_distalSegmentVisible")] === "بله") { answers[q.key] = "0"; continue; }
       if (q.key.startsWith("lesion") && answers[q.key] !== undefined && !q.key.endsWith("_segments")) continue;
       if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
