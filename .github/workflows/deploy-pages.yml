@@ -69,6 +69,7 @@ jobs:
           set -euxo pipefail
           node --check src/syntax-engine.js
           node --test tests/*.test.mjs
+          node tests/check-inline-script.mjs
           cp src/syntax-engine.js docs/syntax-engine.js
           node --check docs/syntax-engine.js
 
