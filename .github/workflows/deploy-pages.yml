@@ -2,6 +2,7 @@ name: Deploy SYNTAX voice prototype to GitHub Pages
 # Pages source is configured to GitHub Actions; deploy the docs directory.
 # Publish current branch head, including the split large-model download implementation.
 # Each deployment uses a fresh run artifact; do not retry only the deploy job.
+# Trigger a clean workflow run after an interrupted deployment attempt.
 
 on:
   workflow_dispatch:
