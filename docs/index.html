@@ -51,7 +51,7 @@
   <section class="card">
     <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
     <div class="row">
-      <button class="btn" id="startVoice" disabled>🎙 فعال‌سازی میکروفون و انتظار برای «سینتکس»</button>
+      <button class="btn" id="startVoice">🎙 فعال‌سازی میکروفون و انتظار برای «کاردیو»</button>
       <button class="btn secondary" id="speakText" disabled>خواندن متن گزارش</button>
     </div>
     <div class="field wide" style="margin-top:12px">
@@ -65,7 +65,7 @@
       <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
       <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
     </div>
-    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن «سینتکس» است؛ سپس می‌گوید «بِفَرمایید» و پزشک شرحِ کامل را یک‌جا بیان می‌کند.</div>
+    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن «کاردیو» است؛ سپس می‌گوید «بِفَرمایید» و پزشک شرحِ کامل را یک‌جا بیان می‌کند.</div>
     <div id="questionPanel" class="question-panel" hidden>
       <div id="currentQuestion" class="current-question"></div>
       <div id="answerChoices" class="answer-choices"></div>
@@ -165,7 +165,8 @@
     if(!q){panel.hidden=true;return;}
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
-    if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
+    if(q.type==="entryMode"){add("سینتاکس","syntax");add("گزارش","report");}
+    else if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
     else if(q.type==="occlusionAge"){add("بیش از سه ماه","over3months");add("کمتر از سه ماه","under3months");add("نامشخص","unknown");}
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
     else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
@@ -210,6 +211,19 @@
   $("submitAnswer").addEventListener("click",()=>{const q=questions[questionIndex];if(q)submitAnswer(q,$("answerInput").value.trim());});
   $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
   function acceptAnswer(q,answer){
+    if(q.key==="entryMode"){
+      if(answer==="syntax"){
+        questions=[{key:"lesionNarrative",prompt:"بِفَرمایید، تَمامِ تَنگی‌ها را یک‌جا توضیح بِدَهید؛ دَر پایان بِگویید: پایانِ توضیحات.",type:"dictation"}];
+        questionIndex=0;
+        renderQuestion(questions[0]);
+        speakPrompt(questions[0].prompt);
+      } else {
+        sessionActive=false;
+        renderQuestion(null);
+        speakPrompt("بخش گزارش هنوز در این نسخه فعال نشده است. برای ادامه، دوباره بگویید کاردیو و سپس سینتاکس.");
+      }
+      return;
+    }
     answers[q.key]=answer;
     $("report").value+=($("report").value?"\n":"")+q.key+": "+answer;
     if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
@@ -786,9 +800,9 @@
     if(!heard)return;
     if(!sessionActive){
       const wakeWord=heard.toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
-      if(/سینت(?:ا)?کس/.test(wakeWord)||wakeWord.includes("syntax")||wakeWord.includes("sintax")){
+      if(wakeWord.includes("کاردیو")||wakeWord.includes("cardio")){
         sessionActive=true;answers={};
-        questions=[{key:"lesionNarrative",prompt:"بِفَرمایید، تَمامِ تَنگی‌ها را یک‌جا توضیح بِدَهید؛ دَر پایان بِگویید: پایانِ توضیحات.",type:"dictation"}];
+        questions=[{key:"entryMode",prompt:"بِفَرمایید؛ گُزارش یا سینتاکس؟",type:"entryMode"}];
         questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
       }
       return;
@@ -871,7 +885,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopListening(); else startListening();
     });
-    status("یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «سینتکس» تا دستیار سؤال اول را مطرح کند.");
+    status("یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «کاردیو».");
   }
 
   function speakTest(text) {
@@ -926,7 +940,7 @@
   });
   $("clearLesions").addEventListener("click", () => { lesions.length = 0; renderLesions(); status("فهرست ضایعات پاک شد."); });
   function syncTtsControls(ready) {
-    $("startVoice").disabled = !ready || !SpeechRecognition;
+    $("startVoice").disabled = !SpeechRecognition;
     $("speakText").disabled = !ready;
     $("testSpeaker").disabled = !ready;
     $("downloadPersianVoice").disabled = ready;
@@ -947,7 +961,7 @@
   });
   window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
   window.PersianTTS.restore().then(syncTtsControls).catch(() => syncTtsControls(false));
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=37", { updateViaCache: "none" }).catch(() => {}));
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=51", { updateViaCache: "none" }).catch(() => {}));
 })();
 </script>
 <footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0 · اجرای آفلاین روی دستگاه</footer>
