@@ -821,7 +821,22 @@
       const endPattern=/(پایان\s*(توضیحات|شرح)|تمام\s*شد|پایان)$/;
       const isEnd=endPattern.test(normalized);
       const chunk=heard.replace(endPattern,"").trim();
-      if(chunk) input.value+=(input.value?" ":"")+chunk;
+      if(chunk){
+        // SpeechRecognition may resend a finalized phrase or include the tail
+        // of the previous result. Remove only the overlapping word boundary.
+        const existingTokens=input.value.trim()?input.value.trim().split(/\\s+/):[];
+        const incomingTokens=chunk.split(/\\s+/);
+        const key=token=>normalizeSpeech(token).toLowerCase().replace(/[،؛.!؟?,]/g,"").trim();
+        const maxOverlap=Math.min(existingTokens.length,incomingTokens.length,24);
+        let overlap=0;
+        for(let size=maxOverlap;size>0;size--){
+          const left=existingTokens.slice(-size).map(key);
+          const right=incomingTokens.slice(0,size).map(key);
+          if(left.every((word,index)=>word && word===right[index])){overlap=size;break;}
+        }
+        const fresh=incomingTokens.slice(overlap).join(" ").trim();
+        if(fresh) input.value+=(input.value?" ":"")+fresh;
+      }
       if(isEnd){
         if(!input.value.trim()){status("هنوز توضیحی ثبت نشده است؛ ابتدا ضایعات را شرح دهید.");return;}
         submitAnswer(q,input.value.trim());
