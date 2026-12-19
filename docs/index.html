@@ -304,8 +304,8 @@
   let lastSpokenPrompt = "";
   let lastSpokenPromptAt = 0;
   function spokenQuestionPrompt(q) {
-    if (q && q.prompt === "قطر رگ؟")
-      return "قُطر رگ؟";
+    if (q && q.prompt.includes("قطر رگ ۱٫۵ میلی‌متر یا بیشتر است؟"))
+      return "قُطر رگ، یک و نیم میلی‌متر یا بیشتر است؟";
     if (q && q.prompt === "قطر LM حداقل ۱٫۵؟")
       return "قُطرِ اِل‌اِم، حَدّاقَل یِک و نُیم؟";
     return q ? q.prompt : "";
@@ -767,7 +767,7 @@
       if(q.type==="yesno" && /^lesion\d+_vesselDiameterAtLeast15$/.test(q.key)){
         const lesionNo=q.key.match(/^lesion(\d+)_/)[1];
         const vessel=vesselNameForSegments(answers["lesion"+lesionNo+"_segments"]);
-        q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ قطر رگ؟";
+        q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ قطر رگ ۱٫۵ میلی‌متر یا بیشتر است؟";
       }
       renderQuestion(q);
       if(lastQuestionSpokenKey!==q.key){
