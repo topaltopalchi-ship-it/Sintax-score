@@ -221,8 +221,12 @@
       answers.narrativeParsed=parseNarrativeLesions(answer);
       answers.narrativeLesionCount=answers.narrativeParsed.explicitCount;
       if(answers.narrativeParsed.dominance) answers.dominance=answers.narrativeParsed.dominance;
+      if(answers.narrativeParsed.leftMainStenosis!==null) answers.leftMainStenosis=answers.narrativeParsed.leftMainStenosis;
+      if(answers.narrativeParsed.leftMainPercent!==null) answers.leftMainPercent=String(answers.narrativeParsed.leftMainPercent);
+      if(answers.narrativeParsed.leftMainDiameter!==null) answers.leftMainDiameter=answers.narrativeParsed.leftMainDiameter;
       questions=[];
       if(!answers.dominance) questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ»؟",type:"dominance"});
+      addLeftMainQuestions();
       if(answers.narrativeLesionCount){
         addLesionQuestions(Number(answers.narrativeLesionCount));
         applyNarrativeExtraction(answers.narrativeParsed,Number(answers.narrativeLesionCount));
@@ -232,7 +236,7 @@
       questionIndex=-1;
       askNext();return;
     }
-    if(q.key==="dominance"){
+    if(q.key==="dominance" || q.key==="leftMainStenosis"){
       askNext();return;
     }
     if(q.key==="confirmNarrativeLesionCount"){
@@ -371,6 +375,12 @@
         tortuosity:yesNo(/پیچ.?خوردگی شدید|تورتوزیتی شدید|severe tortuosity/,/بدون پیچ.?خوردگی شدید|تورتوزیتی شدید ندارد|پیچ.?خوردگی شدید ندارد/)
       };
     });
+    const leftMainPercentMatch=normalized.match(/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,90}?(\d{1,3})\s*(?:درصد|%)/i);
+    const leftMainNegative=/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,55}(?:سالم|بدونِ? تنگی|تنگی ندارد|درگیری ندارد|نرمال|طبیعی)/i.test(normalized);
+    const leftMainPositive=!!leftMainPercentMatch || /(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,55}(?:تنگی|درگیری|ضایعه)/i.test(normalized);
+    const leftMainStenosis=leftMainNegative?"خیر":leftMainPositive?"بله":null;
+    const leftMainPercent=leftMainPercentMatch?Number(leftMainPercentMatch[1]):null;
+    const leftMainDiameter=/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,90}(?:قطر[^،؛.]{0,25}(?:حداقل|بیشتر از|یک و نیم|۱٫۵)|قطر مناسب)/i.test(normalized)?"بله":null;
     const dominanceMatch=normalized.match(/(?:غالب(?:یت)?|dominance)[^،؛.]{0,35}?(راست|چپ)|\b(right|left)\s*(?:dominance|dominant)\b/i) ||
       normalized.match(/(?:کرونرِ?\s*)?(راست|چپ)\s*غالب/i);
     const dominanceWord=dominanceMatch ? (dominanceMatch[1] || dominanceMatch[2]) : null;
@@ -378,7 +388,7 @@
     const diffuseSegments = segmentMatches
       .filter(m => /بیماری منتشر|درگیری منتشر|دیفیوز|diffuse disease/i.test(normalized.slice(Math.max(0,m.index-55),m.index)))
       .map(m => (segmentNumberWords[m[1]] || m[1]).toLowerCase());
-    return {lesions,explicitCount:extractNarrativeLesionCount(normalized),dominance,diffuseSegments:[...new Set(diffuseSegments)]};
+    return {lesions,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseSegments:[...new Set(diffuseSegments)]};
   }
   function applyNarrativeExtraction(parsed,count) {
     const canMapToLesions = parsed.lesions.length === count;
@@ -421,6 +431,11 @@
       (l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
     $("report").value += ($("report").value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"بخش مشخصی با اطمینان استخراج نشد.");
   }
+  function addLeftMainQuestions() {
+    questions.push({key:"leftMainStenosis",prompt:"آیا دَر لِفْت‌مین تَنگی وُجود دارَد؟ «بَله» یا «خِیرْ»؟",type:"yesno"});
+    questions.push({key:"leftMainPercent",prompt:"دَرْصَدِ تَنگیِ لِفْت‌مین چَند اَست؟",type:"stenosis",parent:"leftMainStenosis"});
+    questions.push({key:"leftMainDiameter",prompt:"آیا قُطْرِ مَرْجَعِ لِفْت‌مین حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟",type:"yesno",parent:"leftMainStenosis"});
+  }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
@@ -458,6 +473,7 @@
       { key: "dominance", prompt: "خون‌رَسانیِ غالِبِ قَلْب اَز طَرفِ کُرونَرِ راست اَست یا چَپ؟ گُزینهٔ «راست» یا «چَپ» را بِگویید؛ یا رویِ گُزینه لَمْس کُنید. «کُو غالب» دَر این اِمْتیاز گُزینه نَدارَد.", type: "dominance" },
       { key: "lesionCount", prompt: "تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.", type: "count" }
     ];
+    addLeftMainQuestions();
     addLesionQuestions(lesionCount);
     questionIndex = -1;
   }
@@ -467,6 +483,10 @@
     const yes=value=>value==="بله";
     const segments=value=>value==="هیچ‌کدام"||!value?[]:String(value).split(",").map(x=>x.trim()).filter(Boolean);
     const lesions=[];
+    if(answers.leftMainStenosis==="بله" && answers.leftMainPercent!==undefined){
+      const alreadyIncluded=Array.from({length:count},(_,i)=>answers["lesion"+(i+1)+"_segments"]).some(v=>String(v||"").split(",").map(x=>x.trim()).includes("5"));
+      if(!alreadyIncluded) lesions.push({stenosisPercent:Number(answers.leftMainPercent),vesselDiameterAtLeast15:answers.leftMainDiameter===undefined?undefined:yes(answers.leftMainDiameter),segments:["5"],features:{}});
+    }
     for(let i=1;i<=count;i++){
       const p="lesion"+i+"_";
       const side=answers[p+"sideBranch"];
@@ -540,6 +560,9 @@
       const q = questions[questionIndex];
       if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;
       if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
+      if (q.key === "leftMainPercent" && answers.leftMainPercent !== undefined) continue;
+      if (q.key === "leftMainStenosis" && answers.leftMainStenosis !== undefined) continue;
+      if (q.key === "leftMainDiameter" && answers.leftMainDiameter !== undefined) continue;
       const lesionPrefix = q.key.match(/^(lesion\d+_)/)?.[1];
       if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
       if (q.parent && answers[q.parent] !== "بله") continue;
