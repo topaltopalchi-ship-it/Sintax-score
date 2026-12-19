@@ -2,7 +2,6 @@
   "use strict";
 
   const BASE = new URL("./tts-model/", document.baseURI).href;
-  const RUNTIME_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
   const CACHE_NAME = "cardio-voice-tts-parisa-v1";
   const ASSETS = [
     { name: "g2p_encoder.onnx", size: 3459754 },
@@ -54,7 +53,7 @@
       return;
     }
     setStatus("دریافت فایل " + (index + 1) + " از " + ASSETS.length + ": " + asset.name);
-    const response = await fetch(RUNTIME_CDN + name, { cache: "no-store", mode: "cors" });
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok || !response.body) throw new Error("دریافت فایل ناموفق بود: " + asset.name);
     const reader = response.body.getReader();
     const chunks = [];
