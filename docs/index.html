@@ -235,6 +235,11 @@
       askNext();
       return;
     }
+    if(q.key==="serialLesionsGrouped" && answer!=="بله"){
+      speakPrompt("لُطْفاً تَنگی‌هایِ سِریال با فاصِلِهٔ کَمْتَر اَز سَه قُطرِ رَگ را یک ضایِعه حِساب کُنید؛ سِپَس تَأیید کُنید.");
+      renderQuestion(q);
+      return;
+    }
     if(q.key==="entryMode"){
       if(answer==="syntax"){
         // Return to the step-by-step physician interview; do not request a full-case dictation.
@@ -310,6 +315,7 @@
     const n = lesion ? lesion[1] : "";
     const spoken = {
       dominance: "کُرونِرِ چَپ غالِب اَست یا راست؟",
+      serialLesionsGrouped: "تَنگی‌هایِ سِریال با فاصِلِهٔ کَمْتَر اَز سَه قُطرِ رَگ، یک ضایِعه حِساب شُده‌اند؟",
       lesionCount: "چَند ضایِعه؟",
       leftMainStenosis: "لِفت مِین تَنگی دارد؟",
       leftMainPercent: "دَرْصَدِ تَنگیِ لِفت مِین؟",
@@ -674,6 +680,7 @@
   function buildQuestions(lesionCount) {
     questions = [
       { key: "dominance", prompt: "کرونر چپ غالب است یا راست؟", type: "dominance" },
+      { key: "serialLesionsGrouped", prompt: "تنگی‌های نزدیک‌تر از ۳ قطر رگ، یک ضایعه حساب شده‌اند؟", type: "yesno" },
       { key: "lesionCount", prompt: "چند ضایعه؟", type: "count" }
     ];
     addLeftMainQuestions();
@@ -702,7 +709,7 @@
         bluntStump:answers[p+"bluntStump"]===undefined?undefined:yes(answers[p+"bluntStump"]),
         bridgingCollaterals:answers[p+"bridging"]===undefined?undefined:yes(answers[p+"bridging"]),
         sideBranchAtOcclusion:side==="فقط شاخه کوچک"?"small":side==="هر دو اندازه"?"both":side==="فقط شاخه بزرگ"?"large":side==="بدون شاخه"?"none":undefined,
-        nonVisibleSegments:answers[p+"distalVisibility"]===undefined?undefined:Number(answers[p+"distalVisibility"]),
+        nonVisibleSegments:answers[p+"distalSegmentVisible"]==="بله"?0:(answers[p+"distalVisibility"]===undefined?undefined:Number(answers[p+"distalVisibility"])),
         features:{
           aortoOstial:answers[p+"aortoOstial"]===undefined?undefined:yes(answers[p+"aortoOstial"]),
           aortoOstialDoubleOstium:answers[p+"aortoOstialDoubleOstium"]===undefined?undefined:yes(answers[p+"aortoOstialDoubleOstium"]),
@@ -774,6 +781,8 @@
         return;
       }
       const q = questions[questionIndex];
+      if (q.key === "lesionCount" && answers.serialLesionsGrouped !== "بله") continue;
+      if (q.key.endsWith("_distalVisibility") && answers[q.key.replace("_distalVisibility","_distalSegmentVisible")] === "بله") { answers[q.key] = "0"; continue; }
       if (q.key.startsWith("lesion") && answers[q.key] !== undefined && !q.key.endsWith("_segments")) continue;
       if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
       if (q.key === "leftMainPercent" && answers.leftMainPercent !== undefined) continue;
