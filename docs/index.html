@@ -304,14 +304,14 @@
   let lastSpokenPromptAt = 0;
   function spokenQuestionPrompt(q) {
     if (q && q.prompt === "قطر رگ حداقل ۱٫۵؟")
-      return "قُطرِ رَگ، حَدّاقَل یِک و نُیم؟";
+      return "قُطر رگ حداقل یک و نیم؟";
     if (q && q.prompt === "قطر LM حداقل ۱٫۵؟")
       return "قُطرِ اِل‌اِم، حَدّاقَل یِک و نُیم؟";
     return q ? q.prompt : "";
   }
   async function speakPrompt(message) {
     message = correctPersianPrompt(message);
-    const promptKey = message.replace(/[\\u064B-\\u065F\\u0670]/g, "").replace(/\\s+/g, " ").trim();
+    const promptKey = message.replace(/[\u064B-\u065F\u0670]/g, "").replace(/\s+/g, " ").trim();
     const now = Date.now();
     // Prevent concurrent restore/playback races from speaking the same prompt repeatedly.
     if (speechPromptInFlight || (promptKey === lastSpokenPrompt && now - lastSpokenPromptAt < 2200)) return;
