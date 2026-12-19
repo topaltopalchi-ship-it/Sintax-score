@@ -421,7 +421,7 @@
       };
     });
     const leftMainPercentMatch=normalized.match(/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,90}?(\d{1,3})\s*(?:درصد|%)/i);
-    const leftMainNegative=/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,55}(?:سالم|بدونِ? تنگی|تنگی ندارد|درگیری ندارد|نرمال|طبیعی)/i.test(normalized);
+    const leftMainNegative=/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,70}(?:سالم|بدونِ?\s*(?:تنگی|درگیری|ضایعه)|(?:تنگی|درگیری|ضایعه(?:‌ای)?)\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود|مشاهده نمی‌شود)|فاقدِ?\s*(?:تنگی|درگیری|ضایعه)|نرمال|طبیعی)/i.test(normalized);
     const leftMainPositive=!!leftMainPercentMatch || /(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,55}(?:تنگی|درگیری|ضایعه)/i.test(normalized);
     const leftMainStenosis=leftMainNegative?"خیر":leftMainPositive?"بله":null;
     const leftMainPercent=leftMainPercentMatch?Number(leftMainPercentMatch[1]):null;
