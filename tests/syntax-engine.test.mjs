@@ -131,3 +131,32 @@ test("stenosis below 50 percent is excluded without requiring vessel diameter", 
   assert.equal(result.score,0);
   assert.equal(result.excludedLesions,1);
 });
+
+test("aorto-ostial segment 6 requires double coronary ostium", () => {
+  const features = noFeatures();
+  Object.assign(features,{aortoOstial:true,aortoOstialDoubleOstium:false});
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["6"],
+      isTotalOcclusion:false, features
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.match(result.errors.join(" "),/دهانه دوگانه/);
+});
+
+test("aorto-ostial segment 6 scores when double ostium is confirmed", () => {
+  const features = noFeatures();
+  Object.assign(features,{aortoOstial:true,aortoOstialDoubleOstium:true});
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["6"],
+      isTotalOcclusion:false, features
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.score,8);
+});
