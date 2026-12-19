@@ -54,8 +54,11 @@ jobs:
           npm pack onnxruntime-web@1.20.1
           tar -xzf onnxruntime-web-1.20.1.tgz
           cp package/dist/ort.wasm.min.js "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
+          cp package/dist/ort-wasm-simd-threaded.mjs "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
           find package/dist -maxdepth 1 -type f -name 'ort*.wasm' -exec cp {} "$GITHUB_WORKSPACE/docs/tts/onnxruntime/" \;
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort.wasm.min.js"
+          test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.mjs"
+          test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.wasm"
           test -n "$(find "$GITHUB_WORKSPACE/docs/tts/onnxruntime" -maxdepth 1 -type f -name 'ort*.wasm' -print -quit)"
           ls -lh "$GITHUB_WORKSPACE/docs/tts/onnxruntime"
 
@@ -93,7 +96,11 @@ jobs:
             test -s "/tmp/$file"
           done
           curl -fL --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL/tts/onnxruntime/ort.wasm.min.js" -o /tmp/ort.wasm.min.js
+          curl -fL --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL/tts/onnxruntime/ort-wasm-simd-threaded.mjs" -o /tmp/ort-wasm-simd-threaded.mjs
+          curl -fL --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL/tts/onnxruntime/ort-wasm-simd-threaded.wasm" -o /tmp/ort-wasm-simd-threaded.wasm
           test -s /tmp/ort.wasm.min.js
+          test -s /tmp/ort-wasm-simd-threaded.mjs
+          test -s /tmp/ort-wasm-simd-threaded.wasm
           test "$(stat -c%s /tmp/g2p_encoder.onnx)" = "3459754"
           test "$(stat -c%s /tmp/g2p_decoder.onnx)" = "5305604"
           test "$(stat -c%s /tmp/tiny-ava-parisa.onnx)" = "21361734"
