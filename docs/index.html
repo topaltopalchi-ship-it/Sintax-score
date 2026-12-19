@@ -832,7 +832,29 @@
       const isEnd=endPattern.test(normalized);
       const chunk=heard.replace(endPattern,"").trim();
       if(chunk){
-        const chunkKey=normalizeSpeech(chunk).toLowerCase().replace(/[،؛.!؟?,]/g," ").replace(/\\s+/g," ").trim();
+        // Android may emit the same adjacent word or phrase repeatedly as separate finals.
+        const collapseRepeatedPhrases = value => {
+          const tokens=String(value||"").trim().split(/\s+/).filter(Boolean);
+          const norm=token=>normalizeSpeech(token).toLowerCase().replace(/[،؛.!؟?,]/g,"").trim();
+          let changed=true;
+          while(changed){
+            changed=false;
+            for(let size=Math.min(8,Math.floor(tokens.length/2));size>=1;size--){
+              let found=false;
+              for(let i=0;i+2*size<=tokens.length;i++){
+                const a=tokens.slice(i,i+size).map(norm);
+                const b=tokens.slice(i+size,i+2*size).map(norm);
+                if(a.every((word,j)=>word && word===b[j])){
+                  tokens.splice(i+size,size);changed=true;found=true;break;
+                }
+              }
+              if(found)break;
+            }
+          }
+          return tokens.join(" ");
+        };
+        const cleanedChunk=collapseRepeatedPhrases(chunk);
+        const chunkKey=normalizeSpeech(cleanedChunk).toLowerCase().replace(/[،؛.!؟?,]/g," ").replace(/\s+/g," ").trim();
         const now=Date.now();
         // Some Android speech services resend the same short final phrase as a new result.
         // Ignore an identical chunk repeated immediately, but allow it again after a pause.
@@ -845,7 +867,7 @@
         // SpeechRecognition may resend a finalized phrase or include the tail
         // of the previous result. Remove only the overlapping word boundary.
         const existingTokens=input.value.trim()?input.value.trim().split(/\s+/):[];
-        const incomingTokens=chunk.split(/\s+/);
+        const incomingTokens=cleanedChunk.split(/\s+/);
         const key=token=>normalizeSpeech(token).toLowerCase().replace(/[،؛.!؟?,]/g,"").trim();
         // Android may resend a cumulative transcript: the new result can start
         // with the entire text already in the field, followed by newly recognized words.
@@ -870,7 +892,7 @@
             if(left.every((word,index)=>word && word===right[index])){overlap=size;break;}
           }
         }
-        const fresh=incomingTokens.slice(overlap).join(" ").trim();
+        const fresh=collapseRepeatedPhrases(incomingTokens.slice(overlap)).trim();
         if(fresh){
           input.value+=(input.value?" ":"")+fresh;
           lastDictationChunkKey=chunkKey;
