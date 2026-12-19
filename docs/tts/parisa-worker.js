@@ -335,9 +335,9 @@ function limitPeak(wave) {
 }
 
 const CACHE_URLS = [
-  "assets/g2p/g2p_encoder.onnx",
-  "assets/g2p/g2p_decoder.onnx",
-  "assets/tiny-ava-parisa.onnx",
+  "../tts-model/g2p_encoder.onnx",
+  "../tts-model/g2p_decoder.onnx",
+  "../tts-model/tiny-ava-parisa.onnx",
 ];
 
 async function isCached() {
