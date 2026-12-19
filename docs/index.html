@@ -824,8 +824,8 @@
       if(chunk){
         // SpeechRecognition may resend a finalized phrase or include the tail
         // of the previous result. Remove only the overlapping word boundary.
-        const existingTokens=input.value.trim()?input.value.trim().split(/\\s+/):[];
-        const incomingTokens=chunk.split(/\\s+/);
+        const existingTokens=input.value.trim()?input.value.trim().split(/\s+/):[];
+        const incomingTokens=chunk.split(/\s+/);
         const key=token=>normalizeSpeech(token).toLowerCase().replace(/[،؛.!؟?,]/g,"").trim();
         const maxOverlap=Math.min(existingTokens.length,incomingTokens.length,24);
         let overlap=0;
