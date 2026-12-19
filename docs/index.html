@@ -442,7 +442,7 @@
       const local = normalized.slice(start,end);
       const diffuseMention = /بیماری منتشر|درگیری منتشر|دیفیوز|diffuse disease|small vessel/i.test(local);
       const lengthEvidence = /(?:75|هفتاد\s*و\s*پنج)\s*(?:درصد|٪|%)/i.test(local);
-      const diameterEvidence = /(?:قطر(?:\s*(?:رگ|عروق|بخش))?\s*(?:کمتر از|زیر|کوچک.?تر از|<)\s*(?:2|دو)|(?:کمتر از|زیر)\s*(?:2|دو))\s*(?:میلی\s*متر|mm)?/i.test(local);
+      const diameterEvidence = /(?:(?:قطر|diameter)(?:\s*(?:رگ|عروق|بخش|vessel|segment))?\s*(?:کمتر از|زیر|کوچک.?تر از|<|less than)\s*(?:2|دو)|(?:کمتر از|زیر|less than)\s*(?:2|دو))\s*(?:میلی\s*متر|mm)?/i.test(local);
       return diffuseMention && lengthEvidence && diameterEvidence;
     }).map(m => (segmentNumberWords[m[1]] || m[1]).toLowerCase());
     return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseSegments:[...new Set(diffuseSegments)]};
