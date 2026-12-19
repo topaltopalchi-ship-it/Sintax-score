@@ -166,7 +166,7 @@
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگمِنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگمِنت را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
-    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":q.type==="dictation"?"تمامِ ضایعات و تنگی‌ها را یک‌جا شرح دهید؛ نام رگ، سگمنت، درصد و ویژگی‌ها را بگویید. در پایان بگویید: پایان توضیحات.":"پاسخ را وارد کنید";$("submitAnswer").textContent=q.type==="dictation"?"پایان توضیحات و ادامه":"ثبت پاسخ";}
+    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":q.type==="dictation"?"تمامِ ضایعات و تنگی‌ها را یک‌جا شرح دهید؛ نام رگ، بخش، درصد و ویژگی‌ها را بگویید. در پایان بگویید: پایان توضیحات.":"پاسخ را وارد کنید";$("submitAnswer").textContent=q.type==="dictation"?"پایان توضیحات و ادامه":"ثبت پاسخ";}
   }
   function submitAnswer(q,raw){
     if(!sessionActive||questions[questionIndex]!==q)return;
@@ -351,8 +351,8 @@
     const canMapToLesions = parsed.lesions.length === count;
     if(!canMapToLesions){
       answers.narrativeLesionDetails=parsed.lesions;
-      const candidates=parsed.lesions.map(l=>"سگمنت "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-      $("report").value += ($("report").value?"\n":"")+"سگمنت‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"سگمنت مشخصی استخراج نشد.");
+      const candidates=parsed.lesions.map(l=>"بخش "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
+      $("report").value += ($("report").value?"\n":"")+"بخش‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"بخش مشخصی استخراج نشد.");
       return;
     }
     for(let i=0;i<count;i++){
@@ -377,10 +377,10 @@
       if(l.tortuosity!==null) answers[p+"tortuosity"]=l.tortuosity;
     }
     answers.narrativeLesionDetails=parsed.lesions;
-    const preview=parsed.lesions.map((l,i)=>"ضایعه "+(i+1)+": "+(l.vessel||"رگ نامشخص")+"، سگمنت "+l.segment+
+    const preview=parsed.lesions.map((l,i)=>"ضایعه "+(i+1)+": "+(l.vessel||"رگ نامشخص")+"، بخش "+l.segment+
       (l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+
       (l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-    $("report").value += ($("report").value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"سگمنت مشخصی با اطمینان استخراج نشد.");
+    $("report").value += ($("report").value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"بخش مشخصی با اطمینان استخراج نشد.");
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
