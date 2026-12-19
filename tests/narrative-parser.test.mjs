@@ -5,16 +5,31 @@ const html = fs.readFileSync("docs/index.html", "utf8");
 const script = html.match(/<script>\s*([\s\S]*?)\s*<\/script>/);
 assert.ok(script, "The main inline application script must exist.");
 
-const start = script[1].indexOf("function parseNarrativeLesions");
-const end = script[1].indexOf("\n  function applyNarrativeExtraction", start);
-assert.ok(start >= 0 && end > start, "Narrative parser function must be present.");
+const source = script[1];
+const normalizeStart = source.indexOf("function normalizeSpeech");
+const canonicalStart = source.indexOf("function canonicalizeClinicalSpeech");
+const canonicalEnd = source.indexOf("\n  function extractNarrativeLesionCount", canonicalStart);
+const parserStart = source.indexOf("function parseNarrativeLesions");
+const parserEnd = source.indexOf("\n  function applyNarrativeExtraction", parserStart);
 
-const parserSource = script[1].slice(start, end);
+assert.ok(normalizeStart >= 0 && canonicalStart > normalizeStart && canonicalEnd > canonicalStart,
+  "Speech normalization and canonicalization functions must exist.");
+assert.ok(parserStart >= 0 && parserEnd > parserStart, "Narrative parser function must be present.");
+
+const normalizeSource = source.slice(normalizeStart, canonicalStart);
+const canonicalSource = source.slice(canonicalStart, canonicalEnd);
+const normalizeSpeech = new Function(normalizeSource + "\nreturn normalizeSpeech;")();
+const canonicalizeClinicalSpeech = new Function(
+  "normalizeSpeech",
+  canonicalSource + "\nreturn canonicalizeClinicalSpeech;"
+)(normalizeSpeech);
+
+const parserSource = source.slice(parserStart, parserEnd);
 const parseNarrativeLesions = new Function(
   "canonicalizeClinicalSpeech",
   "extractNarrativeLesionCount",
   parserSource + "\nreturn parseNarrativeLesions;"
-)(value => value, () => null);
+)(canonicalizeClinicalSpeech, () => null);
 
 const separated = parseNarrativeLesions(
   "LAD segment 6 stenosis 80%, RCA segment 3 انسداد کامل"
@@ -27,6 +42,17 @@ assert.equal(separated.lesions[0].totalOcclusion, null);
 assert.equal(separated.lesions[1].vessel, "RCA");
 assert.equal(separated.lesions[1].segment, "3");
 assert.equal(separated.lesions[1].totalOcclusion, "بله");
+
+const persianPronunciation = parseNarrativeLesions(
+  "ال ای دی بخش ۶ تنگی ۸۰ درصد، آر سی ای بخش ۳ انسداد کامل"
+);
+assert.equal(persianPronunciation.lesions.length, 2);
+assert.equal(persianPronunciation.lesions[0].vessel, "LAD");
+assert.equal(persianPronunciation.lesions[0].segment, "6");
+assert.equal(persianPronunciation.lesions[0].stenosisPercent, 80);
+assert.equal(persianPronunciation.lesions[1].vessel, "RCA");
+assert.equal(persianPronunciation.lesions[1].segment, "3");
+assert.equal(persianPronunciation.lesions[1].totalOcclusion, "بله");
 
 const reverseOrder = parseNarrativeLesions(
   "segment 6 LAD stenosis 80%"
@@ -53,4 +79,4 @@ const negatedOcclusion = parseNarrativeLesions(
 );
 assert.equal(negatedOcclusion.lesions[0].totalOcclusion, "خیر");
 
-console.log("Narrative parser isolation and ambiguity tests passed.");
+console.log("Narrative parser isolation, canonicalization, and ambiguity tests passed.");
