@@ -135,6 +135,9 @@
   let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, lastHeard = "";
   let lastDictationChunkKey = "", lastDictationChunkAt = 0;
   const processedFinalResults = new Map();
+  // Deduplicate identical final transcripts even when Android restarts recognition
+  // and reuses a different result index.
+  const recentFinalTranscripts = new Map();
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
   let pendingAnswerTimer = null, pendingAnswerQuestion = null, pendingAnswerText = "";
   let ttsReadyPromise = null;
@@ -925,7 +928,18 @@
         const result=event.results[i];
         if(result && result.isFinal && result[0] && result[0].transcript){
           const part=result[0].transcript.trim();
-          if(part && processedFinalResults.get(i)!==part){ processedFinalResults.set(i,part); finalParts.push(part); }
+          if(part && processedFinalResults.get(i)!==part){
+            processedFinalResults.set(i,part);
+            const finalKey=normalizeSpeech(part).toLowerCase().replace(/[،؛.!؟?,]/g," ").replace(/\s+/g," ").trim();
+            const now=Date.now();
+            for(const [key,seenAt] of recentFinalTranscripts){
+              if(now-seenAt>2500) recentFinalTranscripts.delete(key);
+            }
+            const seenAt=recentFinalTranscripts.get(finalKey);
+            if(finalKey && seenAt && now-seenAt<2500) continue;
+            if(finalKey) recentFinalTranscripts.set(finalKey,now);
+            finalParts.push(part);
+          }
         }
       }
       const interim=event.results.length ? event.results[event.results.length-1] : null;
