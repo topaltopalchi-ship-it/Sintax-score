@@ -17,7 +17,7 @@ const parseNarrativeLesions = new Function(
 )(value => value, () => null);
 
 const separated = parseNarrativeLesions(
-  "LAD segment 6 stenosis 80%, RCA segment 3 total occlusion"
+  "LAD segment 6 stenosis 80%, RCA segment 3 انسداد کامل"
 );
 assert.equal(separated.lesions.length, 2);
 assert.equal(separated.lesions[0].vessel, "LAD");
