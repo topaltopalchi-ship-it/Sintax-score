@@ -289,27 +289,26 @@
   function canonicalizeClinicalSpeech(value) {
     return normalizeSpeech(value)
       // Lesion and stenosis terminology
-      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|لیشن(?:ها)?|ضایعه(?:ها)?|\\blesions?\\b)/gi, "ضایعه")
-      .replace(/(?:استنوز|استنوسیس|استنوزیس|تنگی|\\bstenosis\\b|\\bstenoses\\b)/gi, "تنگی")
-      .replace(/\\bchronic\\s+total\\s+occlusion\\b/gi, "انسداد مزمن کامل")
-      .replace(/\\btotal\\s+occlusion\\b/gi, "انسداد کامل")
-      .replace(/(?:اوکلوژن|اکلوژن|انسداد|\\bocclusions?\\b)/gi, "انسداد")
-        totalOcclusion:yesNo(/انسداد مزمن کامل|انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون\s*(?:انسداد(?: مزمن کامل)?|CTO)|(?:انسداد(?: مزمن کامل)?|CTO)\s*(?:ندارد|نیست|وجود ندارد)|کاملاً مسدود نیست|جریان برقرار|no\s+(?:CTO|occlusion)|without\s+(?:CTO|occlusion)|not\s+(?:totally\s+)?occluded/),
-      .replace(/\\bCTO\\b/gi, "انسداد مزمن کامل")
+      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|لیشن(?:ها)?|ضایعه(?:ها)?|\blesions?\b)/gi, "ضایعه")
+      .replace(/(?:استنوز|استنوسیس|استنوزیس|تنگی|\bstenosis\b|\bstenoses\b)/gi, "تنگی")
+      .replace(/\bchronic\s+total\s+occlusion\b/gi, "انسداد مزمن کامل")
+      .replace(/\btotal\s+occlusion\b/gi, "انسداد کامل")
+      .replace(/(?:اوکلوژن|اکلوژن|انسداد|\bocclusions?\b)/gi, "انسداد")
+      .replace(/\bCTO\b/gi, "انسداد مزمن کامل")
       // Coronary vessel names and common Persian pronunciations
-      .replace(/(?:ال[\\s‌-]*ا[\\s‌-]*ی[\\s‌-]*دی|اِل[\\s‌-]*اِی[\\s‌-]*دی|\\bLAD\\b|\\bleft\\s+anterior\\s+descending\\b)/gi, "LAD")
-      .replace(/(?:ال[\\s‌-]*سی[\\s‌-]*ایکس|اِل[\\s‌-]*سی[\\s‌-]*اِکس|\\bLCX\\b|\\bCx\\b|\\bleft\\s+circumflex\\b)/gi, "LCX")
-      .replace(/(?:آر[\\s‌-]*سی[\\s‌-]*ای|\\bRCA\\b|\\bright\\s+coronary(?:\\s+artery)?\\b)/gi, "RCA")
-      .replace(/(?:ال[\\s‌-]*ام|لفت[\\s‌-]*مین|\\bLM\\b|\\bleft\\s+main\\b)/gi, "LM")
+      .replace(/(?:ال[\s‌-]*ا[\s‌-]*ی[\s‌-]*دی|اِل[\s‌-]*اِی[\s‌-]*دی|\bLAD\b|\bleft\s+anterior\s+descending\b)/gi, "LAD")
+      .replace(/(?:ال[\s‌-]*سی[\s‌-]*ایکس|اِل[\s‌-]*سی[\s‌-]*اِکس|\bLCX\b|\bCx\b|\bleft\s+circumflex\b)/gi, "LCX")
+      .replace(/(?:آر[\s‌-]*سی[\s‌-]*ای|\bRCA\b|\bright\s+coronary(?:\s+artery)?\b)/gi, "RCA")
+      .replace(/(?:ال[\s‌-]*ام|لفت[\s‌-]*مین|\bLM\b|\bleft\s+main\b)/gi, "LM")
       // Lesion morphology
-      .replace(/(?:بایفورکیشن|بای فورکیشن|\\bbifurcation\\b)/gi, "دوشاخه")
-      .replace(/(?:تری.?فورکیشن|تری فورکیشن|\\btrifurcation\\b)/gi, "سه شاخه")
-      .replace(/(?:کلسیفیکیشن|کلسفیکیشن|\\bcalcification\\b)/gi, "کلسیفیکاسیون")
-      .replace(/(?:ترومبوس|\\bthrombus\\b)/gi, "ترومبوز")
-      .replace(/(?:تورتوزیتی|\\btortuosity\\b)/gi, "تورتوزیتی")
-      .replace(/(?:دیفیوز|\\bdiffuse\\b)/gi, "منتشر")
+      .replace(/(?:بایفورکیشن|بای فورکیشن|\bbifurcation\b)/gi, "دوشاخه")
+      .replace(/(?:تری.?فورکیشن|تری فورکیشن|\btrifurcation\b)/gi, "سه شاخه")
+      .replace(/(?:کلسیفیکیشن|کلسفیکیشن|\bcalcification\b)/gi, "کلسیفیکاسیون")
+      .replace(/(?:ترومبوس|\bthrombus\b)/gi, "ترومبوز")
+      .replace(/(?:تورتوزیتی|\btortuosity\b)/gi, "تورتوزیتی")
+      .replace(/(?:دیفیوز|\bdiffuse\b)/gi, "منتشر")
       // Segment terminology
-      .replace(/(?:سگمان|سگمنت|\\bsegments?\\b)/gi, "بخش");
+      .replace(/(?:سگمان|سگمنت|\bsegments?\b)/gi, "بخش");
   }
   function extractNarrativeLesionCount(text) {
     const value = canonicalizeClinicalSpeech(text).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
@@ -382,7 +381,7 @@
       return {
         segment:(segmentNumberWords[m[1]] || m[1]).toLowerCase(),vessel,stenosisPercent:pm!==null&&pm>=0&&pm<=100?pm:null,lengthMm:lm!==null&&lm>0?lm:null,
         vesselDiameterAtLeast15:yesNo(/قطر(?: مرجع)?(?: رگ)?\s*(?:حداقل|بیشتر یا مساوی|بیش از)\s*۱?\.?۵|قطر(?: مرجع)?(?: رگ)?\s*(?:یک و نیم|یک‌ونیم)\s*(?:میلی)?/i,/قطر(?: مرجع)?(?: رگ)?\s*(?:کمتر از|زیر)\s*۱?\.?۵|قطر(?: مرجع)?(?: رگ)?\s*(?:کمتر از)?\s*(?:یک و نیم|یک‌ونیم)/i),
-        totalOcclusion:yesNo(/انسداد مزمن کامل|انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون\s*(?:انسداد(?: مزمن کامل)?|CTO)|(?:انسداد(?: مزمن کامل)?|CTO)\s*(?:ندارد|نیست|وجود ندارد)|کاملاً مسدود نیست|جریان برقرار|no\s+(?:CTO|occlusion)|without\s+(?:CTO|occlusion)|not\s+(?:totally\s+)?occluded/),
+        totalOcclusion:yesNo(/انسداد مزمن کامل|انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون\s*(?:انسداد(?: مزمن کامل)?|CTO)|(?:انسداد(?: مزمن کامل)?|CTO)\s*(?:ندارد|نیست|وجود ندارد)|کاملاً مسدود نیست|جریان برقرار|no\s+(?:CTO|occlusion|انسداد(?: مزمن کامل)?)|without\s+(?:CTO|occlusion|انسداد(?: مزمن کامل)?)|not\s+(?:totally\s+)?occluded/),
         occlusionAge:/زمان نامشخص|مدت نامشخص|نامعلوم|unknown duration/i.test(local)?"unknown":yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?/i,/کمتر از سه ماه|زیر سه ماه|حاد|acute/i)==="بله"?"over3months":yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?/i,/کمتر از سه ماه|زیر سه ماه|حاد|acute/i)==="خیر"?"under3months":null,
         bluntStump:yesNo(/استامپ صاف|استامپ blunt|blunt stump|کنده صاف/,/استامپ نوک.?تیز|استامپ مخروطی|tapered stump/),
         bridging:yesNo(/بریجینگ|کولاترال پل.?زن|bridging collateral|bridge collateral/,/بدون بریجینگ|بریجینگ ندارد|فاقد کولترال پل.?زن/),
