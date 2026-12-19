@@ -238,3 +238,19 @@ test("trifurcation diseased-segment count must match segments at the selected ju
   assert.equal(result.score,null);
   assert.match(result.errors.join(" "),/تعداد سگمنت‌های سه‌شاخه/);
 });
+
+test("diffuse disease is rejected in the same vessel as a total occlusion", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:100, vesselDiameterAtLeast15:true, segments:["1"],
+      isTotalOcclusion:true, occlusionAge:"unknown", bluntStump:false,
+      bridgingCollaterals:false, sideBranchAtOcclusion:"none", nonVisibleSegments:0,
+      features:noFeatures()
+    }],
+    diffuseDiseaseSegments:["3"]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/در رگی ثبت شده که انسداد کامل دارد/);
+});
