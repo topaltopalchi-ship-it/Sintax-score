@@ -261,7 +261,7 @@
         addLesionQuestions(Number(answers.narrativeLesionCount));
         applyNarrativeExtraction(answers.narrativeParsed,Number(answers.narrativeLesionCount));
       } else {
-        questions.push({key:"lesionCount",prompt:"چند ضایعه؟ فقط عدد را بگویید.",type:"count"});
+        questions.push({key:"lesionCount",prompt:"چند ضایعه؟",type:"count"});
       }
       questionIndex=-1;
       askNext();return;
@@ -273,7 +273,7 @@
       if(answer==="بله"){
         const n=Number(answers.narrativeLesionCount);questions=questions.slice(0,4);addLesionQuestions(n);
         applyNarrativeExtraction(answers.narrativeParsed || {lesions:[]},n);
-        questions.splice(3,0,{key:"confirmNarrativeExtraction",prompt:"خلاصهٔ استخراج‌شده در پنل گزارش نمایش داده شد. آیا اطلاعات استخراج‌شده درست است؟ اگر خیر است، همهٔ موارد را در پرسش‌های بعدی دوباره مشخص می‌کنیم.",type:"yesno"});
+        questions.splice(3,0,{key:"confirmNarrativeExtraction",prompt:"اطلاعات درست است؟",type:"yesno"});
         askNext();return;
       }
       questions.push({key:"lesionCount",prompt:"چند ضایعه؟",type:"count"});
@@ -569,7 +569,7 @@
       questions.push({key:"leftMainPercent",prompt:"درصد تنگی Left Main؟",type:"stenosis",parent:"leftMainStenosis"});
     }
     if(answers.leftMainStenosis==="بله" && (answers.leftMainDiameter===undefined || answers.leftMainDiameter===null || answers.leftMainDiameter==="")) {
-      questions.push({key:"leftMainDiameter",prompt:"قطر مرجع Left Main حداقل ۱٫۵ میلی‌متر است؟",type:"yesno",parent:"leftMainStenosis"});
+      questions.push({key:"leftMainDiameter",prompt:"قطر LM حداقل ۱٫۵؟",type:"yesno",parent:"leftMainStenosis"});
     }
   }
   function addLesionQuestions(n) {
@@ -577,17 +577,17 @@
       const k = "lesion" + i + "_";
       questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
       questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی؟", type: "stenosis" });
-      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ حداقل ۱٫۵ میلی‌متر است؟", type: "yesno" });
+      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ حداقل ۱٫۵؟", type: "yesno" });
       questions.push({ key: k + "totalOcclusion", prompt: "انسداد کامل است (TIMI 0)؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "کولاترال bridging وجود دارد؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "distalVisibility", prompt: "چند سگمنت دیستال نامشهود است؟", type: "number", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "distalVisibility", prompt: "چند سگمنت دیستال پنهان؟", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "شاخه در محل انسداد؟", type: "text", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "trifurcation", prompt: "درگیری محل سه‌شاخه؟", type: "yesno" });
-      questions.push({ key: k + "trifurcationSegments", prompt: "در محل سه‌شاخه، چند سگمنت تنگی ۵۰٪ یا بیشتر دارند؟", type: "number", parent: k + "trifurcation" });
+      questions.push({ key: k + "trifurcation", prompt: "سه‌شاخه؟", type: "yesno" });
+      questions.push({ key: k + "trifurcationSegments", prompt: "سه‌شاخه: چند سگمنت با تنگی ≥۵۰٪؟", type: "number", parent: k + "trifurcation" });
       questions.push({ key: k + "trifurcationJunction", prompt: "محل سه‌شاخه؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
-      questions.push({ key: k + "bifurcation", prompt: "درگیری محل دوشاخه؟", type: "yesno" });
+      questions.push({ key: k + "bifurcation", prompt: "دوشاخه؟", type: "yesno" });
       questions.push({ key: k + "medina", prompt: "کلاس Medina؟ سه رقم.", type: "text", parent: k + "bifurcation" });
       questions.push({ key: k + "bifurcationAngle", prompt: "زاویه دوشاخه کمتر از ۷۰ درجه است؟", type: "yesno", parent: k + "bifurcation" });
       questions.push({ key: k + "bifurcationJunction", prompt: "محل دوشاخه؟", type: "junction", parent: k + "bifurcation", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
@@ -600,7 +600,7 @@
     }
     questions.push({
       key: "diffuseDiseaseSegments",
-      prompt: "کدام سگمنت‌ها بیماری منتشر دارند؟ (حداقل ۷۵٪ طول، قطر کمتر از ۲ میلی‌متر)",
+      prompt: "بیماری منتشر در کدام سگمنت؟",
       type: "segments"
     });
   }
