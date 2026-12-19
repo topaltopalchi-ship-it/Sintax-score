@@ -133,6 +133,8 @@
   // The linked engine returns a prototype calculation only; it is not clinically validated.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, lastHeard = "";
+  let lastDictationChunkKey = "", lastDictationChunkAt = 0;
+  const processedFinalResults = new Map();
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
   let pendingAnswerTimer = null, pendingAnswerQuestion = null, pendingAnswerText = "";
   const yesWords = ["بله", "آره", "بلی", "yes"];
@@ -822,6 +824,16 @@
       const isEnd=endPattern.test(normalized);
       const chunk=heard.replace(endPattern,"").trim();
       if(chunk){
+        const chunkKey=normalizeSpeech(chunk).toLowerCase().replace(/[،؛.!؟?,]/g," ").replace(/\\s+/g," ").trim();
+        const now=Date.now();
+        // Some Android speech services resend the same short final phrase as a new result.
+        // Ignore an identical chunk repeated immediately, but allow it again after a pause.
+        const repeatedImmediately=chunkKey && chunkKey===lastDictationChunkKey && now-lastDictationChunkAt<2500;
+        if(repeatedImmediately){
+          if(isEnd && input.value.trim()) submitAnswer(q,input.value.trim());
+          else status("گفتار تکراری نادیده گرفته شد.");
+          return;
+        }
         // SpeechRecognition may resend a finalized phrase or include the tail
         // of the previous result. Remove only the overlapping word boundary.
         const existingTokens=input.value.trim()?input.value.trim().split(/\s+/):[];
@@ -835,7 +847,11 @@
           if(left.every((word,index)=>word && word===right[index])){overlap=size;break;}
         }
         const fresh=incomingTokens.slice(overlap).join(" ").trim();
-        if(fresh) input.value+=(input.value?" ":"")+fresh;
+        if(fresh){
+          input.value+=(input.value?" ":"")+fresh;
+          lastDictationChunkKey=chunkKey;
+          lastDictationChunkAt=now;
+        }
       }
       if(isEnd){
         if(!input.value.trim()){status("هنوز توضیحی ثبت نشده است؛ ابتدا ضایعات را شرح دهید.");return;}
@@ -855,7 +871,7 @@
     recognition.lang = "fa-IR";
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.onstart = () => { starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
+    recognition.onstart = () => { processedFinalResults.clear(); starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
     recognition.onresult = event => {
       const finalParts = [];
       const startIndex = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
@@ -863,7 +879,7 @@
         const result=event.results[i];
         if(result && result.isFinal && result[0] && result[0].transcript){
           const part=result[0].transcript.trim();
-          if(part) finalParts.push(part);
+          if(part && processedFinalResults.get(i)!==part){ processedFinalResults.set(i,part); finalParts.push(part); }
         }
       }
       const interim=event.results.length ? event.results[event.results.length-1] : null;
