@@ -382,7 +382,8 @@
       const l=parsed.lesions[i]; if(!l) continue;
       const p="lesion"+(i+1)+"_";
       answers[p+"segments"]=l.segment;
-      if(l.stenosisPercent!==null) answers[p+"stenosisPercent"]=String(l.stenosisPercent);\n      if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
+      if(l.stenosisPercent!==null) answers[p+"stenosisPercent"]=String(l.stenosisPercent);
+      if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
       if(l.occlusionAge!==null) answers[p+"occlusionAge"]=l.occlusionAge;
       if(l.bluntStump!==null) answers[p+"bluntStump"]=l.bluntStump;
       if(l.bridging!==null) answers[p+"bridging"]=l.bridging;
