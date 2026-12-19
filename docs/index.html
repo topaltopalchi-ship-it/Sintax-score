@@ -403,7 +403,7 @@
         totalOcclusion:yesNo(/انسداد مزمن کامل|انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون\s*(?:انسداد(?: مزمن کامل| کامل)?|CTO)|(?:انسداد(?: مزمن کامل| کامل)?|CTO)\s*(?:ندارد|نیست|وجود ندارد)|کاملاً مسدود نیست|جریان برقرار(?: است)?(?!\s*نیست)|no\s+(?:CTO|occlusion|انسداد(?: مزمن کامل| کامل)?)|without\s+(?:CTO|occlusion|انسداد(?: مزمن کامل| کامل)?)|not\s+(?:totally\s+)?occluded/),
         occlusionAge:/زمان نامشخص|مدت نامشخص|نامعلوم|unknown duration/i.test(local)?"unknown":yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?/i,/کمتر از سه ماه|زیر سه ماه|حاد|acute/i)==="بله"?"over3months":yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?/i,/کمتر از سه ماه|زیر سه ماه|حاد|acute/i)==="خیر"?"under3months":null,
         bluntStump:yesNo(/استامپ صاف|استامپ blunt|blunt stump|کنده صاف/,/استامپ نوک.?تیز|استامپ مخروطی|tapered stump/),
-        bridging:yesNo(/بریجینگ|کولاترال پل.?زن|bridging collateral|bridge collateral/,/بدون بریجینگ|بریجینگ ندارد|فاقد کولترال پل.?زن/),
+        bridging:yesNo(/بریجینگ|کولاترال پل.?زن|bridging collateral|bridge collateral/,/بدون\s*(?:بریجینگ|کولاترال پل.?زن)|بریجینگ\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود)|فاقد\s*(?:بریجینگ|کولاترال پل.?زن)|no bridging collateral/),
         distalVisibility:distalCount,
         sideBranch,
         trifurcationSegments:trifurcationCount,
@@ -412,12 +412,12 @@
         trifurcationJunction:trifurcationJunctionMatch?trifurcationJunctionMatch[1]:null,
         aortoOstialDoubleOstium:yesNo(/دو دهانه|دهانه(?:های)? مستقل|double ostium/i,/تک.?دهانه|single ostium/i),
         bifurcationAngle:angleValue!==null?(angleValue<70?"بله":"خیر"):yesNo(/زاویه(?: بین شاخه‌ها)? کم|زاویه حاد|acute angle/,/زاویه باز|زاویه بزرگ|obtuse angle/),
-        calcification:yesNo(/کلسیفیکاسیون|کلسیفیه|کلسیم/,/بدون کلسیفیکاسیون|کلسیفیکاسیون ندارد|فاقد کلسیم|کلسیم ندارد|no calcification|without calcification|not calcified/),
-        thrombus:yesNo(/ترومبوز|لخته/,/بدون ترومبوز|ترومبوز ندارد|لخته ندارد|فاقد لخته|no thrombus|without thrombus/),
-        bifurcation:yesNo(/دوشاخه|bifurcation/,/بدون درگیری دوشاخه|دوشاخه درگیر نیست|درگیری دوشاخه ندارد|no bifurcation|without bifurcation/),
-        trifurcation:yesNo(/سه شاخه|سه‌شاخه|trifurcation/,/بدون درگیری سه شاخه|سه‌شاخه درگیر نیست|درگیری سه شاخه ندارد|no trifurcation|without trifurcation/),
+        calcification:yesNo(/کلسیفیکاسیون|کلسیفیه|کلسیم/,/بدون(?:ِ)?\s*کلسیفیکاسیون|کلسیفیکاسیون\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود|مشاهده نمی‌شود)|فاقد\s*(?:کلسیفیکاسیون|کلسیم)|کلسیم\s*(?:ندارد|نیست|دیده نمی‌شود)|no calcification|without calcification|not calcified/),
+        thrombus:yesNo(/ترومبوز|لخته/,/بدون\s*(?:ترومبوز|لخته)|(?:ترومبوز|لخته)\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود|مشاهده نمی‌شود)|فاقد\s*(?:ترومبوز|لخته)|no thrombus|without thrombus/),
+        bifurcation:yesNo(/دوشاخه|bifurcation/,/بدون\s*(?:درگیری\s*)?دوشاخه|دوشاخه\s*(?:درگیر نیست|درگیری ندارد)|درگیری دوشاخه\s*(?:ندارد|نیست)|no bifurcation|without bifurcation/),
+        trifurcation:yesNo(/سه شاخه|سه‌شاخه|trifurcation/,/بدون\s*(?:درگیری\s*)?سه.?شاخه|سه.?شاخه\s*(?:درگیر نیست|درگیری ندارد)|درگیری سه.?شاخه\s*(?:ندارد|نیست)|no trifurcation|without trifurcation/),
         aortoOstial:yesNo(/آئورتوستئال|آئورتواوستیال|aorto.?ostial/,/غیرآئورتوستئال|آئورتوستئال نیست/),
-        tortuosity:yesNo(/پیچ.?خوردگی شدید|تورتوزیتی شدید|severe tortuosity/,/بدون پیچ.?خوردگی شدید|تورتوزیتی شدید ندارد|پیچ.?خوردگی شدید ندارد|no severe tortuosity|without severe tortuosity/)
+        tortuosity:yesNo(/پیچ.?خوردگی شدید|تورتوزیتی شدید|severe tortuosity/,/بدون\s*(?:پیچ.?خوردگی شدید|تورتوزیتی شدید)|تورتوزیتی شدید\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود)|پیچ.?خوردگی شدید\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود)|no severe tortuosity|without severe tortuosity/)
       };
     });
     const leftMainPercentMatch=normalized.match(/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,90}?(\d{1,3})\s*(?:درصد|%)/i);
