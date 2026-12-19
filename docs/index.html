@@ -350,6 +350,16 @@
         return parts.reduce((sum,part)=>sum+numberWords[part],0);
       return null;
     };
+    // Multiple adjacent segment mentions in one vessel may describe one bifurcation lesion.
+    // Do not automatically equate segment mentions with lesion count in that situation.
+    const mappingAmbiguous=segmentMatches.some((m,i)=>{
+      if(i===0) return false;
+      const previous=segmentMatches[i-1];
+      const between=normalized.slice(previous.index+previous[0].length,m.index);
+      const prevVessel=vesselHits.filter(v=>v.index<=previous.index).at(-1)?.name || null;
+      const currentVessel=vesselHits.filter(v=>v.index<=m.index).at(-1)?.name || null;
+      return prevVessel===currentVessel && /(?:^|[,،؛\s])(?:و|and)\s*$/i.test(between);
+    });
     const lesions=segmentMatches.map((m,i)=>{
       const segIndex=m.index;
       const prevEnd=i===0?0:segmentMatches[i-1].index+segmentMatches[i-1][0].length;
@@ -421,15 +431,15 @@
     const diffuseSegments = segmentMatches
       .filter(m => /بیماری منتشر|درگیری منتشر|دیفیوز|diffuse disease/i.test(normalized.slice(Math.max(0,m.index-55),m.index)))
       .map(m => (segmentNumberWords[m[1]] || m[1]).toLowerCase());
-    return {lesions,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseSegments:[...new Set(diffuseSegments)]};
+    return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseSegments:[...new Set(diffuseSegments)]};
   }
   function applyNarrativeExtraction(parsed,count) {
-    const canMapToLesions = parsed.lesions.length === count;
+    const canMapToLesions = parsed.lesions.length === count && parsed.mappingAmbiguous !== true;
     if(!canMapToLesions){
       if(Array.isArray(parsed.diffuseSegments)) answers.diffuseDiseaseSegments=parsed.diffuseSegments.join(",");
     answers.narrativeLesionDetails=parsed.lesions;
       const candidates=parsed.lesions.map(l=>"بخش "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-      $("report").value += ($("report").value?"\n":"")+"بخش‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"بخش مشخصی استخراج نشد.");
+      $("report").value += ($("report").value?"\n":"")+"بخش‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"بخش مشخصی استخراج نشد.")+(parsed.mappingAmbiguous?"\nتوجه: چند بخشِ پیوسته در یک رگ شنیده شد؛ ممکن است مربوط به یک ضایعهٔ دوشاخه باشند. نرم‌افزار آن‌ها را خودکار به چند ضایعه تبدیل نکرده است.":"");
       return;
     }
     for(let i=0;i<count;i++){
