@@ -345,7 +345,10 @@
       if(!value) return null;
       if(/^\d+(?:\.\d+)?$/.test(value)) return Number(value);
       if(numberWords[value]!==undefined) return numberWords[value];
-      const parts=value.trim().split(/\s+/);
+      const parts=value.trim().split(/\s+/).filter(part=>part!=="و");
+      if(parts.length>=2 && parts.length<=3 && parts.every(part=>numberWords[part]!==undefined))
+        return parts.reduce((sum,part)=>sum+numberWords[part],0);
+      return null;
       if(parts.length===2 && numberWords[parts[0]]!==undefined && numberWords[parts[1]]!==undefined)
         return numberWords[parts[0]]+numberWords[parts[1]];
       return null;
@@ -364,7 +367,7 @@
       // while never crossing the previous segment or current vessel declaration.
       const local=normalized.slice(localStart,nextStart);
       const vessel=precedingVessels.sort((a,b)=>b.index-a.index)[0]?.name || null;
-      const percentMatch=local.match(/(\d{1,3}|صفر|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد)\s*(?:درصد|%)/i);
+      const percentMatch=local.match(/(\d{1,3}|(?:صفر|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد)(?:\s*و?\s*(?:یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده))?)\s*(?:درصد|%)/i);
       const lengthMatch=local.match(/(?:طول|به طول|length)\s*(?:حدود|تقریباً)?\s*(\d+(?:\.\d+)?|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه)\s*(?:میلی\s*متر|mm)/i);
       const pm=percentMatch?parseNumber(percentMatch[1]):null;
       const lm=lengthMatch?parseNumber(lengthMatch[1]):null;
