@@ -691,6 +691,12 @@
   }
   function interpretAnswer(q, heard) {
     const low = heard.toLowerCase();
+    if (q.type === "entryMode") {
+      const normalized=normalizeSpeech(low).replace(/[\\s‌ـ،؛.!؟?]/g,"");
+      if (/سینت(?:ا)?کس|syntax|sintax/.test(normalized)) return "syntax";
+      if (normalized.includes("گزارش") || normalized.includes("report")) return "report";
+      return null;
+    }
     if (q.type === "dictation") return heard.trim();
     if (q.type === "occlusionAge") {
       const normalized=normalizeSpeech(low).replace(/[،,؛.!؟?]/g," ").replace(/\s+/g," ").trim();
