@@ -30,7 +30,8 @@
 
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesion{background:#0b1728;border:1px solid #29415e;border-radius:13px;padding:11px;margin-top:9px;font-size:13px}.lesion strong{color:var(--teal)}
     .empty{color:var(--muted);font-size:13px;padding:10px 0}.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scorebox{background:#0b1728;border:1px dashed #3c5874;border-radius:13px;padding:13px}.scorebox b{display:block;font-size:14px}.scorebox span{font-size:12px;color:var(--muted)}
-    .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}\n    .score-result{margin-top:12px;padding:12px;border:1px solid #365573;border-radius:12px;background:#0b1728;font-size:12px;white-space:pre-wrap;color:var(--muted)}
+    .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}
+    .score-result{margin-top:12px;padding:12px;border:1px solid #365573;border-radius:12px;background:#0b1728;font-size:12px;white-space:pre-wrap;color:var(--muted)}
     footer{text-align:center;color:#7187a2;font-size:11px;margin-top:18px}
     @media(max-width:520px){.wrap{padding:14px 11px 35px}.grid,.score{grid-template-columns:1fr}.tag{font-size:10px}.hero,.card{padding:14px}}
   </style>
@@ -113,7 +114,8 @@
     });
   }
   const $ = id => document.getElementById(id);
-  const status = (message) => { $("voiceStatus").textContent = message; };\n  const syntaxEnginePromise = import("./syntax-engine.js?v=23").then(module => module).catch(error => ({ loadError:error }));
+  const status = (message) => { $("voiceStatus").textContent = message; };
+  const syntaxEnginePromise = import("./syntax-engine.js?v=23").then(module => module).catch(error => ({ loadError:error }));
 
   // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
   function correctPersianPrompt(text) {
@@ -164,7 +166,10 @@
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
-    else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}\n    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.placeholder="درصد دقیق، از صفر تا صد";}\n    else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}\n    else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
+    else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
+    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.placeholder="درصد دقیق، از صفر تا صد";}
+    else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
+    else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
     else if(q.type==="number"){for(let n=0;n<=30;n++)add(String(n),String(n));}
     else if(q.type==="segments"){
       const selected=new Set();
@@ -403,17 +408,22 @@
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "ضایِعِهٔ " + i + "، کُدام بَخش؟", type: "segments" });\n      questions.push({ key: k + "stenosisPercent", prompt: "دَرْصَدِ تَنگیِ ضایِعِه چَند اَست؟", type: "stenosis" });\n      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "آیا قُطْرِ مَرْجَعِ رَگ حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });\n      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
+      questions.push({ key: k + "segments", prompt: "ضایِعِهٔ " + i + "، کُدام بَخش؟", type: "segments" });
+      questions.push({ key: k + "stenosisPercent", prompt: "دَرْصَدِ تَنگیِ ضایِعِه چَند اَست؟", type: "stenosis" });
+      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "آیا قُطْرِ مَرْجَعِ رَگ حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا مُدَّتِ آن بیش اَز سِه ماه اَست یا زَمانِ آن نامَشخَّص اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا کُلاتِرالِ بْریجینگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "distalVisibility", prompt: "اَگَر اِنْسِداد کامِل اَست، چَند بَخش تا اَوَّلین بَخشِ دیسْتالِ قابِلِ مُشاهِدِه پِنهان اَست؟ تِعداد را با صَدا بِگویید؛ یا گُزینهٔ مُناسِب را لَمْس کُنید.", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "دَر مَحَلِ اِنْسِداد، کُدام گُزینه دُرُست اَست؟ «هیچ شاخِه‌ای وُجود نَدارَد»، «فَقَط شاخِهٔ کُوچَک»، «هَر دو اَندازه»، یا «فَقَط شاخِهٔ بُزُرگ»؟", type: "text", parent: k + "totalOcclusion" });
       questions.push({ key: k + "trifurcation", prompt: "آیا ضایِعِه مَحَلِ سِه‌شاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "trifurcationSegments", prompt: "دَر مَحَلِ سِه‌شاخه، چَند بَخش تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند؟ یِک، دو، سِه یا چَهار؟", type: "number", parent: k + "trifurcation" });\n      questions.push({ key: k + "trifurcationJunction", prompt: "مَحَلِ سِه‌شاخه کُدام اَست؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
+      questions.push({ key: k + "trifurcationSegments", prompt: "دَر مَحَلِ سِه‌شاخه، چَند بَخش تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند؟ یِک، دو، سِه یا چَهار؟", type: "number", parent: k + "trifurcation" });
+      questions.push({ key: k + "trifurcationJunction", prompt: "مَحَلِ سِه‌شاخه کُدام اَست؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
       questions.push({ key: k + "bifurcation", prompt: "آیا ضایِعِه مَحَلِ دوشاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "medina", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، کُلاسِ مِدینا را با سِه رَقَم بِگویید؛ یا آن‌ها را در کادِرِ پاسخ بِنوِیسید. مِثال: یِک، یِک، صِفْر.", type: "text", parent: k + "bifurcation" });
-      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "bifurcation" });\n      questions.push({ key: k + "bifurcationJunction", prompt: "مَحَلِ دوشاخه کُدام اَست؟", type: "junction", parent: k + "bifurcation", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
+      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationJunction", prompt: "مَحَلِ دوشاخه کُدام اَست؟", type: "junction", parent: k + "bifurcation", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
       questions.push({ key: k + "aortoOstial", prompt: "آیا ضایِعِه آئورْتوستِئال اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "tortuosity", prompt: "آیا قَبْل اَز ضایِعِه، پیچ‌خُوردِگیِ شَدیدِ رَگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
@@ -510,7 +520,10 @@
         return;
       }
       const q = questions[questionIndex];
-      if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;\n      const lesionPrefix = q.key.match(/^(lesion\\d+_)/)?.[1];\n      if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;\n      if (q.parent && answers[q.parent] !== "بله") continue;
+      if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;
+      const lesionPrefix = q.key.match(/^(lesion\\d+_)/)?.[1];
+      if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
+      if (q.parent && answers[q.parent] !== "بله") continue;
       if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
         const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
         if (answers[prefix + "totalOcclusion"] === "بله" &&
@@ -590,7 +603,11 @@
       if (!unique.length || unique.some(segment => !allowed.has(segment))) return null;
       return unique.join(", ");
     }
-    if (q.type === "stenosis") {\n      const normalized=normalizeSpeech(low).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));\n      const hit=normalized.match(/\\d{1,3}/);\n      const n=hit?Number(hit[0]):null;\n      return n!==null&&n>=0&&n<=100?String(n):null;\n    }\n    if (q.type === "count" || q.type === "number") {
+    if (q.type === "stenosis") {
+      const normalized=normalizeSpeech(low).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const hit=normalized.match(/\\d{1,3}/);\n      const n=hit?Number(hit[0]):null;
+      return n!==null&&n>=0&&n<=100?String(n):null;
+    }\n    if (q.type === "count" || q.type === "number") {
       const normalized = normalizeSpeech(low).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
         .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
         .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
