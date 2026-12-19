@@ -98,7 +98,7 @@
   </section>
   <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
 </main>
-<script src="./tts/voice-engine.js?v=parisa-v1-20"></script>
+<script src="./tts/voice-engine.js?v=parisa-v1-21"></script>
 <script>
 (() => {
   // Reload once when the updated service worker takes control, so an old
@@ -719,7 +719,7 @@
   });
   window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
   window.PersianTTS.restore().then(syncTtsControls).catch(() => syncTtsControls(false));
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=20", { updateViaCache: "none" }).catch(() => {}));
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" }).catch(() => {}));
 })();
 </script>
 <footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0 · اجرای آفلاین روی دستگاه</footer>
