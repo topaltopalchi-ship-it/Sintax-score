@@ -166,6 +166,7 @@
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
+    else if(q.type==="occlusionAge"){add("بیش از سه ماه","over3months");add("کمتر از سه ماه","under3months");add("نامشخص","unknown");}
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
     else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
@@ -413,7 +414,7 @@
       questions.push({ key: k + "stenosisPercent", prompt: "دَرْصَدِ تَنگیِ ضایِعِه چَند اَست؟", type: "stenosis" });
       questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "آیا قُطْرِ مَرْجَعِ رَگ حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
-      questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا مُدَّتِ آن بیش اَز سِه ماه اَست یا زَمانِ آن نامَشخَّص اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، سِنِّ اِنْسِداد کُدام اَست؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا کُلاتِرالِ بْریجینگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "distalVisibility", prompt: "اَگَر اِنْسِداد کامِل اَست، چَند بَخش تا اَوَّلین بَخشِ دیسْتالِ قابِلِ مُشاهِدِه پِنهان اَست؟ تِعداد را با صَدا بِگویید؛ یا گُزینهٔ مُناسِب را لَمْس کُنید.", type: "number", parent: k + "totalOcclusion" });
@@ -460,7 +461,7 @@
         vesselDiameterAtLeast15:answers[p+"vesselDiameterAtLeast15"]===undefined?undefined:yes(answers[p+"vesselDiameterAtLeast15"]),
         segments:segments(answers[p+"segments"]),
         isTotalOcclusion:answers[p+"totalOcclusion"]===undefined?undefined:yes(answers[p+"totalOcclusion"]),
-        occlusionAge:answers[p+"occlusionAge"]==="بله"?"over3months":answers[p+"occlusionAge"]==="خیر"?"under3months":undefined,
+        occlusionAge:answers[p+"occlusionAge"],
         bluntStump:answers[p+"bluntStump"]===undefined?undefined:yes(answers[p+"bluntStump"]),
         bridgingCollaterals:answers[p+"bridging"]===undefined?undefined:yes(answers[p+"bridging"]),
         sideBranchAtOcclusion:side==="فقط شاخه کوچک"?"small":side==="هر دو اندازه"?"both":side==="فقط شاخه بزرگ"?"large":side==="بدون شاخه"?"none":undefined,
@@ -546,6 +547,13 @@
   function interpretAnswer(q, heard) {
     const low = heard.toLowerCase();
     if (q.type === "dictation") return heard.trim();
+    if (q.type === "occlusionAge") {
+      const normalized=normalizeSpeech(low).replace(/[،,؛.!؟?]/g," ").replace(/\s+/g," ").trim();
+      if(normalized.includes("نامشخص")||normalized.includes("نمی دانم")||normalized.includes("نامعلوم")) return "unknown";
+      if(normalized.includes("بیش از سه")||normalized.includes("بیشتر از سه")||normalized.includes("مزمن")||normalized.includes("قدیمی")) return "over3months";
+      if(normalized.includes("کمتر از سه")||normalized.includes("زیر سه")||normalized.includes("حاد")) return "under3months";
+      return null;
+    }
     if (q.type === "yesno") {
       const normalized = normalizeSpeech(low).replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
       const tokens = normalized.split(" ");
