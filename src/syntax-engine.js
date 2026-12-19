@@ -57,8 +57,9 @@ function validateCase(data) {
     const n = i + 1;
     if (!Number.isFinite(l.stenosisPercent) || l.stenosisPercent < 0 || l.stenosisPercent > 100)
       errors.push("ضایعه " + n + ": درصد تنگی باید بین صفر تا ۱۰۰ باشد.");
+    if (l.stenosisPercent < 50) return;
     if (!isBool(l.vesselDiameterAtLeast15)) errors.push("ضایعه " + n + ": مشخص کنید قطر مرجع رگ حداقل ۱٫۵ میلی‌متر است یا نه.");
-    if (l.stenosisPercent < 50 || l.vesselDiameterAtLeast15 === false) return;
+    if (l.vesselDiameterAtLeast15 === false) return;
     if (!Array.isArray(l.segments) || !l.segments.length)
       errors.push("ضایعه " + n + ": سگمنت درگیر مشخص نشده است.");
     else {
