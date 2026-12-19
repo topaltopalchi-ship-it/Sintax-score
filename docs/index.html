@@ -137,6 +137,7 @@
   const processedFinalResults = new Map();
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
   let pendingAnswerTimer = null, pendingAnswerQuestion = null, pendingAnswerText = "";
+  let ttsReadyPromise = null;
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
 
@@ -270,23 +271,30 @@
     }
     askNext();
   }
-  function speakPrompt(message) {
+  async function speakPrompt(message) {
     message = correctPersianPrompt(message);
     status(message);
-    if (!window.PersianTTS || !window.PersianTTS.isReady()) {
-      status("صدای فارسی آماده نیست؛ ابتدا موتور فارسی را دانلود و آماده کنید.");
-      return;
+    try {
+      // The wake word can arrive while the cached Parisa model is still restoring.
+      // Wait for that restore instead of silently dropping the spoken reply.
+      if (!window.PersianTTS) throw new Error("موتور صدای پریسا بارگذاری نشده است.");
+      if (!window.PersianTTS.isReady() && ttsReadyPromise) await ttsReadyPromise;
+      if (!window.PersianTTS.isReady()) {
+        status("در حال آماده‌سازی صدای پریسا برای پاسخ...");
+        const restored = await window.PersianTTS.restore();
+        if (!restored || !window.PersianTTS.isReady())
+          throw new Error("صدای پریسا آماده نشد؛ وضعیت آماده‌سازی را بررسی کنید.");
+      }
+      speaking = true;
+      stopListening();
+      await window.PersianTTS.speak(message);
+      speaking = false;
+      startListening();
+    } catch (error) {
+      speaking = false;
+      status("پاسخ صوتی پخش نشد: " + (error && error.message ? error.message : "خطای نامشخص") + "؛ دکمهٔ آزمایش صدای فارسی را بررسی کنید.");
+      startListening();
     }
-    speaking = true;
-    stopListening();
-    window.PersianTTS.speak(message).then(() => {
-      speaking = false;
-      startListening();
-    }).catch(error => {
-      speaking = false;
-      status("خطای صدای فارسی: " + error.message);
-      startListening();
-    });
   }
   function normalizeSpeech(value) {
     return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
@@ -997,7 +1005,13 @@
     }
   });
   window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
-  window.PersianTTS.restore().then(syncTtsControls).catch(() => syncTtsControls(false));
+  ttsReadyPromise = window.PersianTTS.restore().then(ready => {
+    syncTtsControls(ready);
+    return ready;
+  }).catch(error => {
+    syncTtsControls(false);
+    return false;
+  });
 })();
 </script>
 <footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0 · اجرای آفلاین روی دستگاه</footer>
