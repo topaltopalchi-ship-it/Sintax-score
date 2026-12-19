@@ -692,7 +692,7 @@
   function interpretAnswer(q, heard) {
     const low = heard.toLowerCase();
     if (q.type === "entryMode") {
-      const normalized=normalizeSpeech(low).replace(/[\\s‌ـ،؛.!؟?]/g,"");
+      const normalized=normalizeSpeech(low).replace(/[\s‌ـ،؛.!؟?]/g,"");
       if (/سینت(?:ا)?کس|syntax|sintax/.test(normalized)) return "syntax";
       if (normalized.includes("گزارش") || normalized.includes("report")) return "report";
       return null;
@@ -840,7 +840,7 @@
     recognition.lang = "fa-IR";
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.onstart = () => { starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «سینتکس».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
+    recognition.onstart = () => { starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
     recognition.onresult = event => {
       const finalParts = [];
       const startIndex = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
@@ -884,7 +884,7 @@
     const activate = () => {
       if (listeningRequested) return;
       listeningRequested = true;
-      status("درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «سینتکس».");
+      status("درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «کاردیو».");
       startListening();
     };
     $("startVoice").addEventListener("click", activate);
@@ -959,7 +959,7 @@
     try {
       await window.PersianTTS.downloadAndInitialize();
       syncTtsControls(true);
-      status("صدای فارسی پریسا آماده است. اکنون می‌توانید بگویید «سینتکس».");
+      status("صدای فارسی پریسا آماده است. اکنون می‌توانید بگویید «کاردیو».");
     } catch (error) {
       $("ttsStatus").textContent = "دانلود یا راه‌اندازی ناموفق بود: " + (error && error.message ? error.message : "خطای نامشخص");
       button.disabled = false;
