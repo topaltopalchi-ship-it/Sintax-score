@@ -109,8 +109,18 @@ function validateCase(data) {
   if (!Array.isArray(data.diffuseDiseaseSegments)) errors.push("سگمنت‌های بیماری منتشر باید مشخص شوند؛ در صورت نبود، آرایه خالی ارسال شود.");
   else {
     if (new Set(data.diffuseDiseaseSegments).size !== data.diffuseDiseaseSegments.length) errors.push("سگمنت بیماری منتشر تکراری است.");
+    const vesselOf = segment => {
+      if (["1","2","3","4"].includes(segment)) return "RCA";
+      if (segment === "5") return "LM";
+      if (["6","7","8","9","9a","10","10a"].includes(segment)) return "LAD";
+      if (["11","12","12a","12b","13","14","14a","14b","15"].includes(segment)) return "LCX";
+      if (["16","16a","16b","16c"].includes(segment)) return "Ramus";
+      return null;
+    };
+    const ctoVessels = new Set(data.lesions.filter(l => l.isTotalOcclusion === true && l.segments?.length).map(l => vesselOf(l.segments[0])).filter(Boolean));
     for (const s of data.diffuseDiseaseSegments) {
       if (!SEGMENT_WEIGHTS[data.dominance]?.[s]) errors.push("سگمنت منتشر " + s + " با غلبه انتخاب‌شده سازگار نیست.");
+      if (ctoVessels.has(vesselOf(s))) errors.push("سگمنت منتشر " + s + " در رگی ثبت شده که انسداد کامل دارد؛ امتیاز بیماری منتشر در همان رگ قابل ثبت نیست.");
     }
   }
   return [...new Set(errors)];
