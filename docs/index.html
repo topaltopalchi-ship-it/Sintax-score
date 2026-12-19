@@ -30,7 +30,7 @@
 
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesion{background:#0b1728;border:1px solid #29415e;border-radius:13px;padding:11px;margin-top:9px;font-size:13px}.lesion strong{color:var(--teal)}
     .empty{color:var(--muted);font-size:13px;padding:10px 0}.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scorebox{background:#0b1728;border:1px dashed #3c5874;border-radius:13px;padding:13px}.scorebox b{display:block;font-size:14px}.scorebox span{font-size:12px;color:var(--muted)}
-    .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}
+    .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}\n    .score-result{margin-top:12px;padding:12px;border:1px solid #365573;border-radius:12px;background:#0b1728;font-size:12px;white-space:pre-wrap;color:var(--muted)}
     footer{text-align:center;color:#7187a2;font-size:11px;margin-top:18px}
     @media(max-width:520px){.wrap{padding:14px 11px 35px}.grid,.score{grid-template-columns:1fr}.tag{font-size:10px}.hero,.card{padding:14px}}
   </style>
@@ -91,9 +91,10 @@
   <section class="card">
     <h3 class="section-title">۳. برآورد امتیاز و جمع‌بندی</h3>
     <div class="score">
-      <div class="scorebox"><b>SYNTAX Score I</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
-      <div class="scorebox"><b>SYNTAX Score II</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
+      <div class="scorebox"><b>SYNTAX Score I</b><span id="syntaxScoreValue">پس از تکمیل داده‌ها محاسبه می‌شود.</span></div>
+      <div class="scorebox"><b>SYNTAX Score II</b><span>در این نسخه محاسبه نمی‌شود.</span></div>
     </div>
+    <div id="syntaxScoreDetails" class="score-result" aria-live="polite">هنوز محاسبه‌ای انجام نشده است.</div>
     <div class="notice">این ابزار فعلاً فقط برای ثبت و سازمان‌دهی اطلاعات و آزمایش رابط کاربری است. هیچ امتیاز، توصیه درمانی یا تصمیم PCI/CABG تولید نمی‌کند. استفاده بالینی نیازمند پیاده‌سازی کامل و اعتبارسنجی تخصصی است.</div>
   </section>
   <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
@@ -112,7 +113,7 @@
     });
   }
   const $ = id => document.getElementById(id);
-  const status = (message) => { $("voiceStatus").textContent = message; };
+  const status = (message) => { $("voiceStatus").textContent = message; };\n  const syntaxEnginePromise = import("./syntax-engine.js?v=23").then(module => module).catch(error => ({ loadError:error }));
 
   // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
   function correctPersianPrompt(text) {
@@ -163,8 +164,7 @@
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
-    else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
-    else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
+    else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}\n    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.placeholder="درصد دقیق، از صفر تا صد";}\n    else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}\n    else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
     else if(q.type==="number"){for(let n=0;n<=30;n++)add(String(n),String(n));}
     else if(q.type==="segments"){
       const selected=new Set();
@@ -213,8 +213,7 @@
     }
     if(q.key==="lesionNarrative"){
       answers.narrativeParsed=parseNarrativeLesions(answer);
-      answers.narrativeLesionCount=answers.narrativeParsed.explicitCount ||
-        (answers.narrativeParsed.lesions.length ? answers.narrativeParsed.lesions.length : null);
+      answers.narrativeLesionCount=answers.narrativeParsed.explicitCount;
       if(answers.narrativeParsed.dominance) answers.dominance=answers.narrativeParsed.dominance;
       questions=[];
       if(!answers.dominance) questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ»؟",type:"dominance"});
@@ -378,7 +377,7 @@
       const l=parsed.lesions[i]; if(!l) continue;
       const p="lesion"+(i+1)+"_";
       answers[p+"segments"]=l.segment;
-      if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
+      if(l.stenosisPercent!==null) answers[p+"stenosisPercent"]=String(l.stenosisPercent);\n      if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
       if(l.occlusionAge!==null) answers[p+"occlusionAge"]=l.occlusionAge;
       if(l.bluntStump!==null) answers[p+"bluntStump"]=l.bluntStump;
       if(l.bridging!==null) answers[p+"bridging"]=l.bridging;
@@ -404,18 +403,17 @@
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "ضایِعِهٔ " + i + "، کُدام بَخش؟", type: "segments" });
-      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
+      questions.push({ key: k + "segments", prompt: "ضایِعِهٔ " + i + "، کُدام بَخش؟", type: "segments" });\n      questions.push({ key: k + "stenosisPercent", prompt: "دَرْصَدِ تَنگیِ ضایِعِه چَند اَست؟", type: "stenosis" });\n      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "آیا قُطْرِ مَرْجَعِ رَگ حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });\n      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا مُدَّتِ آن بیش اَز سِه ماه اَست یا زَمانِ آن نامَشخَّص اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا کُلاتِرالِ بْریجینگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "distalVisibility", prompt: "اَگَر اِنْسِداد کامِل اَست، چَند بَخش تا اَوَّلین بَخشِ دیسْتالِ قابِلِ مُشاهِدِه پِنهان اَست؟ تِعداد را با صَدا بِگویید؛ یا گُزینهٔ مُناسِب را لَمْس کُنید.", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "دَر مَحَلِ اِنْسِداد، کُدام گُزینه دُرُست اَست؟ «هیچ شاخِه‌ای وُجود نَدارَد»، «فَقَط شاخِهٔ کُوچَک»، «هَر دو اَندازه»، یا «فَقَط شاخِهٔ بُزُرگ»؟", type: "text", parent: k + "totalOcclusion" });
       questions.push({ key: k + "trifurcation", prompt: "آیا ضایِعِه مَحَلِ سِه‌شاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "trifurcationSegments", prompt: "دَر مَحَلِ سِه‌شاخه، چَند بَخش تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند؟ یِک، دو، سِه یا چَهار؟", type: "number", parent: k + "trifurcation" });
+      questions.push({ key: k + "trifurcationSegments", prompt: "دَر مَحَلِ سِه‌شاخه، چَند بَخش تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند؟ یِک، دو، سِه یا چَهار؟", type: "number", parent: k + "trifurcation" });\n      questions.push({ key: k + "trifurcationJunction", prompt: "مَحَلِ سِه‌شاخه کُدام اَست؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
       questions.push({ key: k + "bifurcation", prompt: "آیا ضایِعِه مَحَلِ دوشاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "medina", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، کُلاسِ مِدینا را با سِه رَقَم بِگویید؛ یا آن‌ها را در کادِرِ پاسخ بِنوِیسید. مِثال: یِک، یِک، صِفْر.", type: "text", parent: k + "bifurcation" });
-      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "bifurcation" });\n      questions.push({ key: k + "bifurcationJunction", prompt: "مَحَلِ دوشاخه کُدام اَست؟", type: "junction", parent: k + "bifurcation", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
       questions.push({ key: k + "aortoOstial", prompt: "آیا ضایِعِه آئورْتوستِئال اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "tortuosity", prompt: "آیا قَبْل اَز ضایِعِه، پیچ‌خُوردِگیِ شَدیدِ رَگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
@@ -436,6 +434,68 @@
     addLesionQuestions(lesionCount);
     questionIndex = -1;
   }
+  function buildSyntaxCase() {
+    const count=Number(answers.narrativeLesionCount || answers.lesionCount || 0);
+    const dominance=answers.dominance==="راست غالب"?"right":answers.dominance==="چپ غالب"?"left":null;
+    const yes=value=>value==="بله";
+    const segments=value=>value==="هیچ‌کدام"||!value?[]:String(value).split(",").map(x=>x.trim()).filter(Boolean);
+    const lesions=[];
+    for(let i=1;i<=count;i++){
+      const p="lesion"+i+"_";
+      const side=answers[p+"sideBranch"];
+      lesions.push({
+        stenosisPercent:answers[p+"stenosisPercent"]===undefined?null:Number(answers[p+"stenosisPercent"]),
+        vesselDiameterAtLeast15:answers[p+"vesselDiameterAtLeast15"]===undefined?undefined:yes(answers[p+"vesselDiameterAtLeast15"]),
+        segments:segments(answers[p+"segments"]),
+        isTotalOcclusion:answers[p+"totalOcclusion"]===undefined?undefined:yes(answers[p+"totalOcclusion"]),
+        occlusionAge:answers[p+"occlusionAge"]==="بله"?"over3months":answers[p+"occlusionAge"]==="خیر"?"under3months":undefined,
+        bluntStump:answers[p+"bluntStump"]===undefined?undefined:yes(answers[p+"bluntStump"]),
+        bridgingCollaterals:answers[p+"bridging"]===undefined?undefined:yes(answers[p+"bridging"]),
+        sideBranchAtOcclusion:side==="فقط شاخه کوچک"?"small":side==="هر دو اندازه"?"both":side==="فقط شاخه بزرگ"?"large":side==="بدون شاخه"?"none":undefined,
+        nonVisibleSegments:answers[p+"distalVisibility"]===undefined?undefined:Number(answers[p+"distalVisibility"]),
+        features:{
+          aortoOstial:answers[p+"aortoOstial"]===undefined?undefined:yes(answers[p+"aortoOstial"]),
+          severeTortuosity:answers[p+"tortuosity"]===undefined?undefined:yes(answers[p+"tortuosity"]),
+          lesionLengthOver20mm:answers[p+"length20"]===undefined?undefined:yes(answers[p+"length20"]),
+          heavyCalcification:answers[p+"calcification"]===undefined?undefined:yes(answers[p+"calcification"]),
+          thrombus:answers[p+"thrombus"]===undefined?undefined:yes(answers[p+"thrombus"]),
+          bifurcation:answers[p+"bifurcation"]===undefined?undefined:yes(answers[p+"bifurcation"]),
+          medina:answers[p+"medina"],
+          bifurcationAngleLess70:answers[p+"bifurcationAngle"]===undefined?undefined:yes(answers[p+"bifurcationAngle"]),
+          bifurcationJunction:answers[p+"bifurcationJunction"],
+          trifurcation:answers[p+"trifurcation"]===undefined?undefined:yes(answers[p+"trifurcation"]),
+          trifurcationDiseasedSegments:answers[p+"trifurcationSegments"]===undefined?undefined:Number(answers[p+"trifurcationSegments"]),
+          trifurcationJunction:answers[p+"trifurcationJunction"]
+        }
+      });
+    }
+    return {dominance,lesions,diffuseDiseaseSegments:segments(answers.diffuseDiseaseSegments)};
+  }
+  async function finishScoring() {
+    const value=$("syntaxScoreValue"), details=$("syntaxScoreDetails");
+    value.textContent="در حال محاسبه…";
+    const engine=await syntaxEnginePromise;
+    if(engine.loadError){
+      value.textContent="موتور محاسبه بارگذاری نشد.";
+      details.textContent=String(engine.loadError);
+      status("پرسش‌ها تمام شد، اما موتور محاسبه بارگذاری نشد.");
+      return;
+    }
+    const result=engine.calculateSyntaxScoreI(buildSyntaxCase());
+    if(result.status==="prototype_calculation"){
+      value.textContent="امتیاز آزمایشی: "+result.score;
+      details.textContent="ضایعات خارج از معیار امتیازدهی: "+result.excludedLesions+"\n"+
+        result.breakdown.map(x=>"ضایعه "+x.lesion+": "+x.total+" امتیاز").join("\n")+
+        "\nبیماری منتشر: "+result.diffuseDisease.points+" امتیاز.\n"+result.disclaimer;
+      $("report").value+=($("report").value?"\n\n":"")+"SYNTAX Score I آزمایشی: "+result.score+"\n"+result.disclaimer;
+      speakPrompt("پرسش‌ها تمام شد. امتیاز آزمایشی سینتکس "+result.score+" است. این عدد هنوز برای تصمیم بالینی اعتبارسنجی نشده است.");
+    } else {
+      value.textContent="محاسبه انجام نشد؛ اطلاعات ناقص است.";
+      details.textContent=result.errors.join("\n");
+      $("report").value+=($("report").value?"\n\n":"")+"محاسبه انجام نشد؛ موارد ناقص:\n"+result.errors.join("\n");
+      speakPrompt("پرسش‌ها تمام شد، اما اطلاعات لازم برای محاسبه کامل نیست. موارد ناقص در گزارش نمایش داده شد.");
+    }
+  }
   function askNext() {
     while (true) {
       questionIndex++;
@@ -446,12 +506,11 @@
           .map(q => q.key + ": " + answers[q.key]).join("\n");
         $("report").value += ($("report").value ? "\n\n" : "") +
           "داده‌های ورودی SYNTAX (صرفاً ثبت اولیه و نیازمند بازبینی پزشک):\\n" + summary;
-        speakPrompt("پرسش‌ها تمام شد. اطلاعات ثبت شد. این نسخه امتیاز معتبر سینتکس محاسبه نمی‌کند.");
+        finishScoring();
         return;
       }
       const q = questions[questionIndex];
-      if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;
-      if (q.parent && answers[q.parent] !== "بله") continue;
+      if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;\n      const lesionPrefix = q.key.match(/^(lesion\\d+_)/)?.[1];\n      if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;\n      if (q.parent && answers[q.parent] !== "بله") continue;
       if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
         const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
         if (answers[prefix + "totalOcclusion"] === "بله" &&
@@ -531,7 +590,7 @@
       if (!unique.length || unique.some(segment => !allowed.has(segment))) return null;
       return unique.join(", ");
     }
-    if (q.type === "count" || q.type === "number") {
+    if (q.type === "stenosis") {\n      const normalized=normalizeSpeech(low).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));\n      const hit=normalized.match(/\\d{1,3}/);\n      const n=hit?Number(hit[0]):null;\n      return n!==null&&n>=0&&n<=100?String(n):null;\n    }\n    if (q.type === "count" || q.type === "number") {
       const normalized = normalizeSpeech(low).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
         .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
         .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
@@ -720,7 +779,7 @@
   });
   window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
   window.PersianTTS.restore().then(syncTtsControls).catch(() => syncTtsControls(false));
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" }).catch(() => {}));
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=23", { updateViaCache: "none" }).catch(() => {}));
 })();
 </script>
 <footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0 · اجرای آفلاین روی دستگاه</footer>
