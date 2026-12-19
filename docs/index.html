@@ -284,8 +284,22 @@
     return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
       .replace(/[\u064B-\u065F]/g, "").trim();
   }
+  // Map common Persian, English and Persianized clinical terms to stable concepts.
+  // Keep the original dictation separately; this normalized text is only for extraction.
+  function canonicalizeClinicalSpeech(value) {
+    return normalizeSpeech(value)
+      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|\\blesions?\\b)/gi, "ضایعه")
+      .replace(/(?:استنوز|استنوسیس|\\bstenosis\\b|\\bstenoses\\b)/gi, "تنگی")
+      .replace(/(?:اوکلوژن|\\bocclusions?\\b)/gi, "انسداد")
+      .replace(/\\bCTO\\b/gi, "انسداد مزمن کامل")
+      .replace(/(?:بایفورکیشن|\\bbifurcation\\b)/gi, "دوشاخه")
+      .replace(/(?:تری.?فورکیشن|\\btrifurcation\\b)/gi, "سه شاخه")
+      .replace(/\\bcalcification\\b/gi, "کلسیفیکاسیون")
+      .replace(/\\bthrombus\\b/gi, "ترومبوز")
+      .replace(/\\btortuosity\\b/gi, "تورتوزیتی");
+  }
   function extractNarrativeLesionCount(text) {
-    const value = normalizeSpeech(text).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    const value = canonicalizeClinicalSpeech(text).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
       .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
     const words = {"یک":1,"یکی":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12};
     const m = value.match(/(?:تعداد|ضایعات|ضایعه)\s*(?:برابر|:|،|،)?\s*(\d{1,2}|یک|یکی|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)\s*(?:ضایعه|ضایعات)?/);
@@ -295,7 +309,7 @@
     return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
   }
   function parseNarrativeLesions(text) {
-    const normalized = normalizeSpeech(text)
+    const normalized = canonicalizeClinicalSpeech(text)
       .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
       .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
       .replace(/[،؛]/g,",");
