@@ -733,7 +733,7 @@
         return;
       }
       const q = questions[questionIndex];
-      if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;
+      if (q.key.startsWith("lesion") && answers[q.key] !== undefined && !q.key.endsWith("_segments")) continue;
       if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
       if (q.key === "leftMainPercent" && answers.leftMainPercent !== undefined) continue;
       if (q.key === "leftMainStenosis" && answers.leftMainStenosis !== undefined) continue;
