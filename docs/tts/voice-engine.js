@@ -73,7 +73,7 @@
     setProgress((ASSETS.slice(0, index + 1).reduce((n, a) => n + a.size, 0)) / TOTAL_BYTES * 100);
   }
   async function cacheRuntime() {
-    const appCache = await caches.open("cardio-voice-app-v17");
+    const appCache = await caches.open("cardio-voice-app-v18");
     for (const name of RUNTIME) {
       const url = new URL("./tts/onnxruntime/" + name, document.baseURI).href;
       if (await appCache.match(url)) continue;
