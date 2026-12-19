@@ -275,7 +275,8 @@
       .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
       .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
       .replace(/[،؛]/g,",");
-    const segmentRe=/(?:سگمنت|segment|seg)\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|[1-9]|1[0-6])\b/ig;
+    const segmentNumberWords={"شانزده":"16","پانزده":"15","چهارده":"14","سیزده":"13","دوازده":"12","یازده":"11","ده":"10","نه":"9","هشت":"8","هفت":"7","شش":"6","شیش":"6","پنج":"5","چهار":"4","سه":"3","دو":"2","یک":"1","اول":"1","دوم":"2"};
+    const segmentRe=/(?:بخش(?:‌های)?|سگمنت(?:‌های)?|سگمان(?:‌های)?|segment|seg)\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|1[0-6]|[1-9]|شانزده|پانزده|چهارده|سیزده|دوازده|یازده|ده|نه|هشت|هفت|شش|شیش|پنج|چهار|سه|دو|یک|اول|دوم)\b/ig;
     const segmentMatches=[...normalized.matchAll(segmentRe)];
     const vesselRe=[
       ["LAD",/\bLAD\b|\bleft anterior descending\b|ال\s*ای\s*دی/ig],
@@ -325,7 +326,7 @@
       else if(/(?:فقط شاخه بزرگ|large side branch)/i.test(local)) sideBranch="فقط شاخه بزرگ";
       else if(/(?:هر دو اندازه|شاخه کوچک و بزرگ|both small and large)/i.test(local)) sideBranch="هر دو اندازه";
       return {
-        segment:m[1].toLowerCase(),vessel,stenosisPercent:pm!==null&&pm>=0&&pm<=100?pm:null,lengthMm:lm!==null&&lm>0?lm:null,
+        segment:(segmentNumberWords[m[1]] || m[1]).toLowerCase(),vessel,stenosisPercent:pm!==null&&pm>=0&&pm<=100?pm:null,lengthMm:lm!==null&&lm>0?lm:null,
         totalOcclusion:yesNo(/انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون انسداد|انسداد کامل ندارد|کاملاً مسدود نیست|جریان برقرار/),
         occlusionAge:yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?|زمان نامشخص|مدت نامشخص|unknown duration/,/کمتر از سه ماه|زیر سه ماه|حاد|acute/),
         bluntStump:yesNo(/استامپ صاف|استامپ blunt|blunt stump|کنده صاف/,/استامپ نوک.?تیز|استامپ مخروطی|tapered stump/),
