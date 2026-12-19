@@ -683,7 +683,6 @@
       { key: "serialLesionsGrouped", prompt: "تنگی‌های نزدیک‌تر از ۳ قطر رگ، یک ضایعه حساب شده‌اند؟", type: "yesno" },
       { key: "lesionCount", prompt: "چند ضایعه؟", type: "count" }
     ];
-    addLeftMainQuestions();
     addLesionQuestions(lesionCount);
     questionIndex = -1;
   }
@@ -693,10 +692,6 @@
     const yes=value=>value==="بله";
     const segments=value=>value==="هیچ‌کدام"||!value?[]:String(value).split(",").map(x=>x.trim()).filter(Boolean);
     const lesions=[];
-    if(answers.leftMainStenosis==="بله" && answers.leftMainPercent!==undefined){
-      const alreadyIncluded=Array.from({length:count},(_,i)=>answers["lesion"+(i+1)+"_segments"]).some(v=>String(v||"").split(",").map(x=>x.trim()).includes("5"));
-      if(!alreadyIncluded) lesions.push({stenosisPercent:Number(answers.leftMainPercent),vesselDiameterAtLeast15:answers.leftMainDiameter===undefined?undefined:yes(answers.leftMainDiameter),segments:["5"],features:{}});
-    }
     for(let i=1;i<=count;i++){
       const p="lesion"+i+"_";
       const side=answers[p+"sideBranch"];
