@@ -31,7 +31,7 @@
   async function ensureServiceWorker() {
     if (!("serviceWorker" in navigator) || !("caches" in window))
       throw new Error("مرورگر از ذخیره‌سازی آفلاین پشتیبانی نمی‌کند.");
-    await navigator.serviceWorker.register("./sw.js?v=18", { updateViaCache: "none" });
+    await navigator.serviceWorker.register("./sw.js?v=19", { updateViaCache: "none" });
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise(resolve => {
@@ -74,7 +74,7 @@
     setProgress((ASSETS.slice(0, index + 1).reduce((n, a) => n + a.size, 0)) / TOTAL_BYTES * 100);
   }
   async function cacheRuntime() {
-    const appCache = await caches.open("cardio-voice-app-v18");
+    const appCache = await caches.open("cardio-voice-app-v19");
     for (const name of RUNTIME) {
       const url = new URL("./tts/onnxruntime/" + name, document.baseURI).href;
       if (await appCache.match(url)) continue;
