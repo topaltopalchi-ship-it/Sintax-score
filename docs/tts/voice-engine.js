@@ -2,6 +2,7 @@
   "use strict";
 
   const BASE = new URL("./tts-model/", document.baseURI).href;
+  const RUNTIME_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
   const CACHE_NAME = "cardio-voice-tts-parisa-v1";
   const ASSETS = [
     { name: "g2p_encoder.onnx", size: 3459754 },
@@ -31,7 +32,7 @@
   async function ensureServiceWorker() {
     if (!("serviceWorker" in navigator) || !("caches" in window))
       throw new Error("مرورگر از ذخیره‌سازی آفلاین پشتیبانی نمی‌کند.");
-    await navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" });
+    await navigator.serviceWorker.register("./sw.js?v=51", { updateViaCache: "none" });
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise(resolve => {
@@ -53,7 +54,7 @@
       return;
     }
     setStatus("دریافت فایل " + (index + 1) + " از " + ASSETS.length + ": " + asset.name);
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(RUNTIME_CDN + name, { cache: "no-store", mode: "cors" });
     if (!response.ok || !response.body) throw new Error("دریافت فایل ناموفق بود: " + asset.name);
     const reader = response.body.getReader();
     const chunks = [];
@@ -74,7 +75,7 @@
     setProgress((ASSETS.slice(0, index + 1).reduce((n, a) => n + a.size, 0)) / TOTAL_BYTES * 100);
   }
   async function cacheRuntime() {
-    const appCache = await caches.open("cardio-voice-app-v22");
+    const appCache = await caches.open("cardio-voice-app-v51");
     for (const name of RUNTIME) {
       const url = new URL("./tts/onnxruntime/" + name, document.baseURI).href;
       if (await appCache.match(url)) continue;
