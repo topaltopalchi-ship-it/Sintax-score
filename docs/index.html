@@ -49,10 +49,9 @@
   </section>
 
   <section class="card">
-    <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
+    <h3 class="section-title">۱. مصاحبهٔ مرحله‌ای سینتاکس</h3>
     <div class="row">
       <button class="btn" id="startVoice">🎙 فعال‌سازی میکروفون و انتظار برای «کاردیو»</button>
-      <button class="btn secondary" id="speakText" disabled>خواندن متن گزارش</button>
     </div>
     <div class="field wide" style="margin-top:12px">
       <p class="hint">برای صدای فارسی مستقل از صداهای نصب‌شده گوشی، مدل گفتار فارسی پریسا (Tiny-Ava V1) روی همین دستگاه ذخیره می‌شوند. فایل‌های مدل و موتور اجرا پس از دریافت روی همین دستگاه ذخیره می‌شوند؛ حجم کل دانلود حدود ۴۰ مگابایت است. پس از دانلود، تولید صدا در خود گوشی و بدون اینترنت انجام می‌شود.</p>
@@ -60,10 +59,6 @@
       <progress id="ttsProgress" value="0" max="100" style="width:100%;margin-top:10px"></progress>
       <div class="status" id="ttsStatus" aria-live="polite">مدل فارسی پریسا هنوز دانلود نشده است.</div>
       <button class="btn secondary" id="testSpeaker" style="margin-top:8px" disabled>🔊 آزمایش صدای فارسی</button>
-    </div>
-    <div class="field wide" style="margin-top:12px">
-      <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
-      <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
     </div>
     <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن «کاردیو» است؛ سپس سؤال‌ها را یکی‌یکی می‌پرسد و پزشک پاسخ می‌دهد.</div>
     <details style="margin-top:8px;font-size:12px;color:#9db0c8"><summary>گزارش فنی تشخیص صدا (برای عیب‌یابی)</summary><textarea id="speechDebug" readonly rows="7" style="margin-top:8px;direction:ltr;text-align:left;font-family:monospace;font-size:11px" placeholder="پس از یک آزمایش کوتاه، رویدادهای خام تشخیص صدا اینجا ثبت می‌شوند."></textarea><button class="btn secondary" id="clearSpeechDebug" type="button" style="margin-top:6px">پاک‌کردن گزارش فنی</button></details>
@@ -182,8 +177,7 @@
     }
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
-    if(q.type==="entryMode"){add("سینتاکس","syntax");add("گزارش","report");}
-    else if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
+    if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
     else if(q.type==="occlusionAge"){add("بیش از سه ماه","over3months");add("کمتر از سه ماه","under3months");add("نامشخص","unknown");}
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
     else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
@@ -236,44 +230,11 @@
       askNext();
       return;
     }
-    if(q.key==="entryMode"){
-      if(answer==="syntax"){
-        // Return to the step-by-step physician interview; do not request a full-case dictation.
-        answers={};
-        buildQuestions(0);
-        askNext();
-      } else {
-        sessionActive=false;
-        renderQuestion(null);
-        speakPrompt("بخش گزارش هنوز در این نسخه فعال نشده است. برای ادامه، دوباره بگویید کاردیو و سپس سینتاکس.");
-      }
-      return;
-    }
     answers[q.key]=answer;
-    $("report").value+=($("report").value?"\n":"")+q.key+": "+answer;
     if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
       const sk=q.key.replace("_totalOcclusion","_segments");
       const segs=(answers[sk]||"").split(",").map(x=>x.trim()).filter(Boolean);
       if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگمِنتِ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگمِنت‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
-    }
-    if(q.key==="lesionNarrative"){
-      answers.narrativeParsed=parseNarrativeLesions(answer);
-      answers.narrativeLesionCount=answers.narrativeParsed.explicitCount;
-      if(answers.narrativeParsed.dominance) answers.dominance=answers.narrativeParsed.dominance;
-      if(answers.narrativeParsed.leftMainStenosis!==null) answers.leftMainStenosis=answers.narrativeParsed.leftMainStenosis;
-      if(answers.narrativeParsed.leftMainPercent!==null) answers.leftMainPercent=String(answers.narrativeParsed.leftMainPercent);
-      if(answers.narrativeParsed.leftMainDiameter!==null) answers.leftMainDiameter=answers.narrativeParsed.leftMainDiameter;
-      questions=[];
-      if(!answers.dominance) questions.push({key:"dominance",prompt:"کرونر چپ غالب است یا راست؟",type:"dominance"});
-      addLeftMainQuestions();
-      if(answers.narrativeLesionCount){
-        addLesionQuestions(Number(answers.narrativeLesionCount));
-        applyNarrativeExtraction(answers.narrativeParsed,Number(answers.narrativeLesionCount));
-      } else {
-        questions.push({key:"lesionCount",prompt:"چند ضایعه؟",type:"count"});
-      }
-      questionIndex=-1;
-      askNext();return;
     }
     if(q.key==="dominance" || q.key==="leftMainStenosis"){
       askNext();return;
@@ -741,12 +702,10 @@
       details.textContent="ضایعات خارج از معیار امتیازدهی: "+result.excludedLesions+"\n"+
         result.breakdown.map(x=>"ضایعه "+x.lesion+": "+x.total+" امتیاز").join("\n")+
         "\nبیماری منتشر: "+result.diffuseDisease.points+" امتیاز.\n"+result.disclaimer;
-      $("report").value+=($("report").value?"\n\n":"")+"SYNTAX Score I آزمایشی: "+result.score+"\n"+result.disclaimer;
       speakPrompt("پرسش‌ها تمام شد. امتیاز آزمایشی سینتکس "+result.score+" است. این عدد هنوز برای تصمیم بالینی اعتبارسنجی نشده است.");
     } else {
       value.textContent="محاسبه انجام نشد؛ اطلاعات ناقص است.";
       details.textContent=result.errors.join("\n");
-      $("report").value+=($("report").value?"\n\n":"")+"محاسبه انجام نشد؛ موارد ناقص:\n"+result.errors.join("\n");
       speakPrompt("پرسش‌ها تمام شد، اما اطلاعات لازم برای محاسبه کامل نیست. موارد ناقص در گزارش نمایش داده شد.");
     }
   }
@@ -818,13 +777,6 @@
   }
   function interpretAnswer(q, heard) {
     const low = heard.toLowerCase();
-    if (q.type === "entryMode") {
-      const normalized=normalizeSpeech(low).replace(/[\s‌ـ،؛.!؟?]/g,"");
-      if (/سینت(?:ا)?کس|syntax|sintax/.test(normalized)) return "syntax";
-      if (normalized.includes("گزارش") || normalized.includes("report")) return "report";
-      return null;
-    }
-    if (q.type === "dictation") return heard.trim();
     if (q.type === "occlusionAge") {
       // The on-screen choices submit canonical values directly; accept them before speech parsing.
       if (["over3months","under3months","unknown"].includes(heard.trim())) return heard.trim();
@@ -946,8 +898,7 @@
       const wakeWord=heard.toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
       if(wakeWord.includes("کاردیو")||wakeWord.includes("cardio")){
         sessionActive=true;answers={};
-        questions=[{key:"entryMode",prompt:"بِفَرمایید؛ گُزارش یا سینتاکس؟",type:"entryMode"}];
-        questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
+        buildQuestions(0);askNext();
       }
       return;
     }
@@ -1142,11 +1093,6 @@
     });
   }
   $("testSpeaker").addEventListener("click", () => speakTest("سلام. این یک آزمایش صدای پاسخ‌دهنده نرم‌افزار سینتکس است. آیا صدای فارسی واضح و قابل فهم است؟"));
-  $("speakText").addEventListener("click", () => {
-    const text = $("report").value.trim();
-    if (!text) { status("ابتدا متنی برای خواندن وارد کنید."); return; }
-    speakTest(text);
-  });
   const lesions = [];
   function renderLesions() {
     const list = $("lesionList");
@@ -1182,7 +1128,6 @@
   $("clearLesions").addEventListener("click", () => { lesions.length = 0; renderLesions(); status("فهرست ضایعات پاک شد."); });
   function syncTtsControls(ready) {
     $("startVoice").disabled = !SpeechRecognition;
-    $("speakText").disabled = !ready;
     $("testSpeaker").disabled = !ready;
     $("downloadPersianVoice").disabled = ready;
     if (ready) $("downloadPersianVoice").textContent = "صدای فارسی پریسا روی این دستگاه آماده است";
