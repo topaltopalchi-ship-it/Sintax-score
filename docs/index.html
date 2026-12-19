@@ -756,9 +756,9 @@
     for(const id of ids){
       if(["1","2","3","4"].includes(id)) names.add("RCA");
       else if(id==="5") names.add("Left Main");
-      else if(["6","7","8","9","10","10a"].includes(id)) names.add("LAD");
+      else if(["6","7","8","9","9a","10","10a"].includes(id)) names.add("LAD");
       else if(["11","12","12a","12b","13","14","14a","14b","15"].includes(id)) names.add("LCX");
-      else if(["16","16a","16b","16c"].includes(id)) names.add("Ramus");
+      else if(["16","16a","16b","16c"].includes(id)) names.add("RCA");
     }
     return names.size ? [...names].join(" و ") : "رگ مشخص‌نشده";
   }
