@@ -291,9 +291,10 @@
       // Lesion and stenosis terminology
       .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|لیشن(?:ها)?|ضایعه(?:ها)?|\\blesions?\\b)/gi, "ضایعه")
       .replace(/(?:استنوز|استنوسیس|استنوزیس|تنگی|\\bstenosis\\b|\\bstenoses\\b)/gi, "تنگی")
-      .replace(/(?:اوکلوژن|اکلوژن|انسداد|\\bocclusions?\\b)/gi, "انسداد")
       .replace(/\\bchronic\\s+total\\s+occlusion\\b/gi, "انسداد مزمن کامل")
       .replace(/\\btotal\\s+occlusion\\b/gi, "انسداد کامل")
+      .replace(/(?:اوکلوژن|اکلوژن|انسداد|\\bocclusions?\\b)/gi, "انسداد")
+        totalOcclusion:yesNo(/انسداد مزمن کامل|انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون\s*(?:انسداد(?: مزمن کامل)?|CTO)|(?:انسداد(?: مزمن کامل)?|CTO)\s*(?:ندارد|نیست|وجود ندارد)|کاملاً مسدود نیست|جریان برقرار|no\s+(?:CTO|occlusion)|without\s+(?:CTO|occlusion)|not\s+(?:totally\s+)?occluded/),
       .replace(/\\bCTO\\b/gi, "انسداد مزمن کامل")
       // Coronary vessel names and common Persian pronunciations
       .replace(/(?:ال[\\s‌-]*ا[\\s‌-]*ی[\\s‌-]*دی|اِل[\\s‌-]*اِی[\\s‌-]*دی|\\bLAD\\b|\\bleft\\s+anterior\\s+descending\\b)/gi, "LAD")
