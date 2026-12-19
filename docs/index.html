@@ -66,6 +66,7 @@
       <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
     </div>
     <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن «کاردیو» است؛ سپس می‌گوید «بِفَرمایید» و پزشک شرحِ کامل را یک‌جا بیان می‌کند.</div>
+    <details style="margin-top:8px;font-size:12px;color:#9db0c8"><summary>گزارش فنی تشخیص صدا (برای عیب‌یابی)</summary><textarea id="speechDebug" readonly rows="7" style="margin-top:8px;direction:ltr;text-align:left;font-family:monospace;font-size:11px" placeholder="پس از یک آزمایش کوتاه، رویدادهای خام تشخیص صدا اینجا ثبت می‌شوند."></textarea><button class="btn secondary" id="clearSpeechDebug" type="button" style="margin-top:6px">پاک‌کردن گزارش فنی</button></details>
     <div id="questionPanel" class="question-panel" hidden>
       <div id="currentQuestion" class="current-question"></div>
       <div id="answerChoices" class="answer-choices"></div>
@@ -107,6 +108,8 @@
   // the first model download and restart it from the beginning.
   const $ = id => document.getElementById(id);
   const status = (message) => { $("voiceStatus").textContent = message; };
+  const speechDebug = (entry) => { const box=$("speechDebug"); if(!box)return; const lines=(box.value?box.value.split("\n"):[]); lines.push(JSON.stringify({time:new Date().toISOString().slice(11,23),...entry})); box.value=lines.slice(-35).join("\n"); box.scrollTop=box.scrollHeight; };
+  document.addEventListener("click", event => { if(event.target && event.target.id==="clearSpeechDebug" && $("speechDebug")) $("speechDebug").value=""; });
   const syntaxEnginePromise = import("./syntax-engine.js").then(module => module).catch(error => ({ loadError:error }));
 
   // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
@@ -815,6 +818,7 @@
     return heard;
   }
   function handleSpeech(value) {
+    speechDebug({event:"handleSpeech",text:String(value||"")});
     const heard=normalizeSpeech(value);
     if(!heard)return;
     if(!sessionActive){
@@ -922,6 +926,9 @@
     recognition.interimResults = true;
     recognition.onstart = () => { processedFinalResults.clear(); starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
     recognition.onresult = event => {
+      const debugResults=[];
+      for(let k=0;k<event.results.length;k++){const r=event.results[k];if(r&&r[0])debugResults.push({index:k,final:!!r.isFinal,text:String(r[0].transcript||"").trim()});}
+      speechDebug({event:"onresult",resultIndex:event.resultIndex,results:debugResults});
       const finalParts = [];
       const startIndex = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
       for(let i=startIndex;i<event.results.length;i++){
