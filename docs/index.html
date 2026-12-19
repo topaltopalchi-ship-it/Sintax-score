@@ -188,6 +188,7 @@
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
     else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
+    else if(q.type==="vessel"){["RCA","LAD","LCX","Left Main","راموس اینترمدیوس"].forEach(value=>add(value,value));}
     else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
     else if(q.type==="number"){if(q.key.endsWith("_trifurcationSegments")){for(let n=1;n<=4;n++)add(String(n),String(n));}else{for(let n=0;n<=30;n++)add(String(n),String(n));}}
     else if(q.type==="segments"){
@@ -324,9 +325,11 @@
       diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگمِنت‌ها؟"
     };
     if (spoken[key]) return spoken[key];
-    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت؟";
-    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرْصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
-    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگِ ضایِعهٔ " + n + "، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟";
+    if (/^lesion\d+_vessel$/.test(key)) return "رَگِ ضایِعهٔ " + n + " کُدام اَست؟";
+    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت‌ها؟
+";
+    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
+    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگ، یِک و نُیم میلی‌مِتر یا بیشتَر؟";
     if (/^lesion\d+_totalOcclusion$/.test(key)) return "اِنْسِدادِ کامِل اَست؟ تایم‌آی‌اِم‌آی صِفْر؟";
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
     if (/^lesion\d+_bluntStump$/.test(key)) return "اِستامپِ بِلانت وجود دارد؟";
@@ -641,6 +644,7 @@
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
+      questions.push({ key: k + "vessel", prompt: "رگِ ضایعه " + i + "؟", type: "vessel" });
       questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
       questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی ضایعه " + i + "؟", type: "stenosis" });
       questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ ضایعه " + i + " حداقل ۱٫۵؟", type: "yesno" });
@@ -797,15 +801,16 @@
             !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
       }
       if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
-      if(q.type==="stenosis" && /^lesion\d+_stenosisPercent$/.test(q.key)){
+      if(/^lesion\d+_segments$/.test(q.key)){
         const lesionNo=q.key.match(/^lesion(\d+)_/)[1];
-        const vessel=vesselNameForSegments(answers["lesion"+lesionNo+"_segments"]);
-        q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ درصد تنگی؟";
+        q.prompt="ضایعه "+lesionNo+" در "+(answers["lesion"+lesionNo+"_vessel"]||"رگِ انتخاب‌شده")+"؛ کدام سگمنت‌ها؟";
       }
-      if(q.type==="yesno" && /^lesion\d+_vesselDiameterAtLeast15$/.test(q.key)){
+      if(/^lesion\d+_stenosisPercent$/.test(q.key)){
         const lesionNo=q.key.match(/^lesion(\d+)_/)[1];
-        const vessel=vesselNameForSegments(answers["lesion"+lesionNo+"_segments"]);
-        q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ قطر رگ ۱٫۵ میلی‌متر یا بیشتر است؟";
+        q.prompt="ضایعه "+lesionNo+" در "+(answers["lesion"+lesionNo+"_vessel"]||"رگِ انتخاب‌شده")+"؛ درصد تنگی؟";
+      }
+      if(/^lesion\d+_vesselDiameterAtLeast15$/.test(q.key)){
+        q.prompt="قطر رگ، ۱٫۵ میلی‌متر یا بیشتر؟";
       }
       renderQuestion(q);
       if(lastQuestionSpokenKey!==q.key){
@@ -847,6 +852,14 @@
     if (q.type === "dominance") {
       if (low.includes("راست") || low.includes("right")) return "راست غالب";
       if (low.includes("چپ") || low.includes("left")) return "چپ غالب";
+      return null;
+    }
+    if (q.type === "vessel") {
+      if (/\bRCA\b|کرونر راست|رگ راست|right coronary/i.test(heard)) return "RCA";
+      if (/\bLAD\b|ال ای دی|ال‌ای‌دی|نزولی قدامی|left anterior/i.test(heard)) return "LAD";
+      if (/\bLCX\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|circumflex/i.test(heard)) return "LCX";
+      if (/\bLM\b|left main|لفت مین|تنه اصلی چپ/i.test(heard)) return "Left Main";
+      if (/راموس|اینترمدیت|ramus|intermediate/i.test(heard)) return "راموس اینترمدیوس";
       return null;
     }
     if (q.type === "text" && q.key.endsWith("_sideBranch")) {
