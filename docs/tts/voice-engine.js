@@ -11,6 +11,7 @@
   const TOTAL_BYTES = ASSETS.reduce((n, a) => n + a.size, 0);
   const RUNTIME = [
     "ort.wasm.min.js",
+    "ort-wasm-simd-threaded.mjs",
     "ort-wasm-simd-threaded.wasm",
     "ort-wasm-simd.wasm",
     "ort-wasm-threaded.wasm",
