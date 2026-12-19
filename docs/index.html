@@ -64,7 +64,7 @@
       <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
       <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
     </div>
-    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن کلمه «سینتکس» است؛ پس از آن سؤال‌ها را یکی‌یکی می‌پرسد.</div>
+    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن «سینتکس» است؛ سپس می‌گوید «بِفَرمایید» و پزشک شرحِ کامل را یک‌جا بیان می‌کند.</div>
     <div id="questionPanel" class="question-panel" hidden>
       <div id="currentQuestion" class="current-question"></div>
       <div id="answerChoices" class="answer-choices"></div>
@@ -541,7 +541,7 @@
     if(!sessionActive){
       if(heard.includes("سینتکس")||heard.toLowerCase().includes("syntax")){
         sessionActive=true;answers={};
-        questions=[{key:"lesionNarrative",prompt:"بِفَرمایید.",type:"dictation"}];
+        questions=[{key:"lesionNarrative",prompt:"بِفَرمایید، تَمامِ تَنگی‌ها را یک‌جا توضیح بِدَهید؛ دَر پایان بِگویید: پایانِ توضیحات.",type:"dictation"}];
         questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
       }
       return;
