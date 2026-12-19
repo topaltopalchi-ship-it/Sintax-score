@@ -115,7 +115,7 @@ function validateCase(data) {
       if (segment === "5") return "LM";
       if (["6","7","8","9","9a","10","10a"].includes(segment)) return "LAD";
       if (["11","12","12a","12b","13","14","14a","14b","15"].includes(segment)) return "LCX";
-      if (["16","16a","16b","16c"].includes(segment)) return "Ramus";
+      if (["16","16a","16b","16c"].includes(segment)) return "RCA";
       return null;
     };
     const ctoVessels = new Set(data.lesions.filter(l => l.isTotalOcclusion === true && l.segments?.length).map(l => vesselOf(l.segments[0])).filter(Boolean));
