@@ -51,9 +51,9 @@ function sendStatus(text, progress = null) {
 
 async function fetchCached(url, label, baseProg, spanProg) {
   let store = null;
+  const assetUrl = new URL(url, self.location.href).href;
   try {
     store = await caches.open(CACHE_NAME);
-    const assetUrl = new URL(url, self.location.href).href;
     const hit = await store.match(assetUrl);
     if (hit) {
       sendStatus(`${label} (cached)`, baseProg + spanProg);
