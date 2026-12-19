@@ -99,7 +99,7 @@ function validateCase(data) {
       if (!isAllowedJunction(f.trifurcationJunction, TRIFURCATION_JUNCTIONS) || !junctionIntersectsSegments(f.trifurcationJunction, l.segments, TRIFURCATION_JUNCTIONS)) {
         errors.push("ضایعه " + n + ": محل سه‌شاخه با سگمنت درگیر تطبیق ندارد.");
       } else {
-        const junction = TRIFURCATION_JUNCTIONS.find(j => j.join("/") === String(f.trifurcationJunction || "").split(/[\\/,\\s]+/).filter(Boolean).join("/"));
+        const junction = TRIFURCATION_JUNCTIONS.find(j => j.join("/") === String(f.trifurcationJunction || ""));
         const involved = junction.filter(segment => (l.segments || []).includes(segment)).length;
         if (involved !== f.trifurcationDiseasedSegments) errors.push("ضایعه " + n + ": تعداد سگمنت‌های سه‌شاخه با سگمنت‌های ثبت‌شده در محل اتصال برابر نیست.");
       }
