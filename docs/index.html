@@ -527,7 +527,11 @@
       const lesionPrefix = q.key.match(/^(lesion\d+_)/)?.[1];
       if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
       if (q.parent && answers[q.parent] !== "بله") continue;
-      if (q.key.endsWith("_aortoOstialDoubleOstium")) {\n        const prefix=q.key.replace("_aortoOstialDoubleOstium","_");\n        const segs=String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());\n        if (segs.some(x=>["1","5"].includes(x)) || !segs.some(x=>["6","11"].includes(x))) continue;\n      }
+      if (q.key.endsWith("_aortoOstialDoubleOstium")) {
+        const prefix=q.key.replace("_aortoOstialDoubleOstium","_");
+        const segs=String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());
+        if (segs.some(x=>["1","5"].includes(x)) || !segs.some(x=>["6","11"].includes(x))) continue;
+      }
       if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
         const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
         if (answers[prefix + "totalOcclusion"] === "بله" &&
