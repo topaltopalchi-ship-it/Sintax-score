@@ -602,8 +602,8 @@
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
       questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
-      questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی؟", type: "stenosis" });
-      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ حداقل ۱٫۵؟", type: "yesno" });
+      questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی ضایعه " + i + "؟", type: "stenosis" });
+      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ ضایعه " + i + " حداقل ۱٫۵؟", type: "yesno" });
       questions.push({ key: k + "totalOcclusion", prompt: "انسداد کامل است (TIMI 0)؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
@@ -706,6 +706,19 @@
       speakPrompt("پرسش‌ها تمام شد، اما اطلاعات لازم برای محاسبه کامل نیست. موارد ناقص در گزارش نمایش داده شد.");
     }
   }
+  function vesselNameForSegments(value) {
+    const ids=String(value||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+    const names=new Set();
+    for(const id of ids){
+      if(["1","2","3","4"].includes(id)) names.add("RCA");
+      else if(id==="5") names.add("Left Main");
+      else if(["6","7","8","9","10","10a"].includes(id)) names.add("LAD");
+      else if(["11","12","12a","12b","13","14","14a","14b","15"].includes(id)) names.add("LCX");
+      else if(["16","16a","16b","16c"].includes(id)) names.add("Ramus");
+    }
+    return names.size ? [...names].join(" و ") : "رگ مشخص‌نشده";
+  }
+  let lastQuestionSpokenKey = "";
   function askNext() {
     while (true) {
       questionIndex++;
@@ -739,8 +752,21 @@
             !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
       }
       if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
+      if(q.type==="stenosis" && /^lesion\\d+_stenosisPercent$/.test(q.key)){
+        const lesionNo=q.key.match(/^lesion(\\d+)_/)[1];
+        const vessel=vesselNameForSegments(answers["lesion"+lesionNo+"_segments"]);
+        q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ درصد تنگی؟";
+      }
+      if(q.type==="yesno" && /^lesion\\d+_vesselDiameterAtLeast15$/.test(q.key)){
+        const lesionNo=q.key.match(/^lesion(\\d+)_/)[1];
+        const vessel=vesselNameForSegments(answers["lesion"+lesionNo+"_segments"]);
+        q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ قُطر رگ حداقل ۱٫۵؟";
+      }
       renderQuestion(q);
-      speakPrompt(spokenQuestionPrompt(q));
+      if(lastQuestionSpokenKey!==q.key){
+        lastQuestionSpokenKey=q.key;
+        speakPrompt(spokenQuestionPrompt(q));
+      }
       return;
     }
   }
