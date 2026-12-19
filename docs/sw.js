@@ -1,7 +1,7 @@
 const APP_BASE = new URL(".", self.location.href).pathname;
-const APP_CACHE = "cardio-voice-app-v22";
+const APP_CACHE = "cardio-voice-app-v23";
 const TTS_CACHE = "cardio-voice-tts-parisa-v1";
-const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest"];
+const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest", APP_BASE + "syntax-engine.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(APP_CACHE).then(cache => cache.addAll(APP_FILES)));
