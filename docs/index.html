@@ -255,13 +255,13 @@
       if(answers.narrativeParsed.leftMainPercent!==null) answers.leftMainPercent=String(answers.narrativeParsed.leftMainPercent);
       if(answers.narrativeParsed.leftMainDiameter!==null) answers.leftMainDiameter=answers.narrativeParsed.leftMainDiameter;
       questions=[];
-      if(!answers.dominance) questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ»؟",type:"dominance"});
+      if(!answers.dominance) questions.push({key:"dominance",prompt:"کرونر چپ غالب است یا راست؟",type:"dominance"});
       addLeftMainQuestions();
       if(answers.narrativeLesionCount){
         addLesionQuestions(Number(answers.narrativeLesionCount));
         applyNarrativeExtraction(answers.narrativeParsed,Number(answers.narrativeLesionCount));
       } else {
-        questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید.",type:"count"});
+        questions.push({key:"lesionCount",prompt:"چند ضایعه؟ فقط عدد را بگویید.",type:"count"});
       }
       questionIndex=-1;
       askNext();return;
@@ -276,7 +276,7 @@
         questions.splice(3,0,{key:"confirmNarrativeExtraction",prompt:"خلاصهٔ استخراج‌شده در پنل گزارش نمایش داده شد. آیا اطلاعات استخراج‌شده درست است؟ اگر خیر است، همهٔ موارد را در پرسش‌های بعدی دوباره مشخص می‌کنیم.",type:"yesno"});
         askNext();return;
       }
-      questions.push({key:"lesionCount",prompt:"لُطْفاً تِعدادِ دُرُستِ ضایِعاتِ واجِدِ شَرایط را بِگویید.",type:"count"});
+      questions.push({key:"lesionCount",prompt:"چند ضایعه؟",type:"count"});
       askNext();return;
     }
     if(q.key==="confirmNarrativeExtraction"){
@@ -563,51 +563,51 @@
   function addLeftMainQuestions() {
     // Ask only for left-main fields not already extracted from the physician's dictation.
     if(answers.leftMainStenosis===undefined || answers.leftMainStenosis===null) {
-      questions.push({key:"leftMainStenosis",prompt:"آیا دَر لِفْت‌مین تَنگی وُجود دارَد؟ «بَله» یا «خِیرْ»؟",type:"yesno"});
+      questions.push({key:"leftMainStenosis",prompt:"Left Main تنگی دارد؟",type:"yesno"});
     }
     if(answers.leftMainStenosis==="بله" && (answers.leftMainPercent===undefined || answers.leftMainPercent===null || answers.leftMainPercent==="")) {
-      questions.push({key:"leftMainPercent",prompt:"دَرْصَدِ تَنگیِ لِفْت‌مین چَند اَست؟",type:"stenosis",parent:"leftMainStenosis"});
+      questions.push({key:"leftMainPercent",prompt:"درصد تنگی Left Main؟",type:"stenosis",parent:"leftMainStenosis"});
     }
     if(answers.leftMainStenosis==="بله" && (answers.leftMainDiameter===undefined || answers.leftMainDiameter===null || answers.leftMainDiameter==="")) {
-      questions.push({key:"leftMainDiameter",prompt:"آیا قُطْرِ مَرْجَعِ لِفْت‌مین حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟",type:"yesno",parent:"leftMainStenosis"});
+      questions.push({key:"leftMainDiameter",prompt:"قطر مرجع Left Main حداقل ۱٫۵ میلی‌متر است؟",type:"yesno",parent:"leftMainStenosis"});
     }
   }
   function addLesionQuestions(n) {
     for (let i = 1; i <= n; i++) {
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "ضایِعِهٔ " + i + "، کُدام بَخش؟", type: "segments" });
-      questions.push({ key: k + "stenosisPercent", prompt: "دَرْصَدِ تَنگیِ ضایِعِه چَند اَست؟", type: "stenosis" });
-      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "آیا قُطْرِ مَرْجَعِ رَگ حَدّاقَل ۱٫۵ میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "totalOcclusion", prompt: "آیا رَگ دَر این مَحَل کامِلاً مَسْدود اَست و جَرَیانِ تِیمی صِفْر اَست؟ «بَله» یا «خِیرْ» را اِنْتِخاب کُنید.", type: "yesno" });
-      questions.push({ key: k + "occlusionAge", prompt: "اَگَر اِنْسِداد کامِل اَست، سِنِّ اِنْسِداد کُدام اَست؟", type: "occlusionAge", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bluntStump", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا اِسْتامپِ آن صاف اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bridging", prompt: "اَگَر اِنْسِداد کامِل اَست، آیا کُلاتِرالِ بْریجینگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "distalVisibility", prompt: "اَگَر اِنْسِداد کامِل اَست، چَند بَخش تا اَوَّلین بَخشِ دیسْتالِ قابِلِ مُشاهِدِه پِنهان اَست؟ تِعداد را با صَدا بِگویید؛ یا گُزینهٔ مُناسِب را لَمْس کُنید.", type: "number", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "sideBranch", prompt: "دَر مَحَلِ اِنْسِداد، کُدام گُزینه دُرُست اَست؟ «هیچ شاخِه‌ای وُجود نَدارَد»، «فَقَط شاخِهٔ کُوچَک»، «هَر دو اَندازه»، یا «فَقَط شاخِهٔ بُزُرگ»؟", type: "text", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "trifurcation", prompt: "آیا ضایِعِه مَحَلِ سِه‌شاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "trifurcationSegments", prompt: "دَر مَحَلِ سِه‌شاخه، چَند بَخش تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارَند؟ یِک، دو، سِه یا چَهار؟", type: "number", parent: k + "trifurcation" });
-      questions.push({ key: k + "trifurcationJunction", prompt: "مَحَلِ سِه‌شاخه کُدام اَست؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
-      questions.push({ key: k + "bifurcation", prompt: "آیا ضایِعِه مَحَلِ دوشاخه‌شُدَن را دَرگیر می‌کُنَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "medina", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، کُلاسِ مِدینا را با سِه رَقَم بِگویید؛ یا آن‌ها را در کادِرِ پاسخ بِنوِیسید. مِثال: یِک، یِک، صِفْر.", type: "text", parent: k + "bifurcation" });
-      questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "bifurcation" });
-      questions.push({ key: k + "bifurcationJunction", prompt: "مَحَلِ دوشاخه کُدام اَست؟", type: "junction", parent: k + "bifurcation", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
-      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایِعِه آئورْتوستِئال اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "aortoOstialDoubleOstium", prompt: "آیا این ضایِعِه دَر رَگِ دارایِ دو دَهانهٔ مُستَقِل قَرار دارَد؟", type: "yesno", parent: k + "aortoOstial" });
-      questions.push({ key: k + "tortuosity", prompt: "آیا قَبْل اَز ضایِعِه، پیچ‌خُوردِگیِ شَدیدِ رَگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "calcification", prompt: "آیا کَلْسیفیکاسیونِ شَدید وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
-      questions.push({ key: k + "thrombus", prompt: "آیا دَر داخِلِ ضایِعِه، تُرومْبوز وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
+      questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی؟", type: "stenosis" });
+      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ حداقل ۱٫۵ میلی‌متر است؟", type: "yesno" });
+      questions.push({ key: k + "totalOcclusion", prompt: "انسداد کامل است (TIMI 0)؟", type: "yesno" });
+      questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bridging", prompt: "کولاترال bridging وجود دارد؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "distalVisibility", prompt: "چند سگمنت دیستال نامشهود است؟", type: "number", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "sideBranch", prompt: "شاخه در محل انسداد؟", type: "text", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "trifurcation", prompt: "درگیری محل سه‌شاخه؟", type: "yesno" });
+      questions.push({ key: k + "trifurcationSegments", prompt: "در محل سه‌شاخه، چند سگمنت تنگی ۵۰٪ یا بیشتر دارند؟", type: "number", parent: k + "trifurcation" });
+      questions.push({ key: k + "trifurcationJunction", prompt: "محل سه‌شاخه؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
+      questions.push({ key: k + "bifurcation", prompt: "درگیری محل دوشاخه؟", type: "yesno" });
+      questions.push({ key: k + "medina", prompt: "کلاس Medina؟ سه رقم.", type: "text", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationAngle", prompt: "زاویه دوشاخه کمتر از ۷۰ درجه است؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "bifurcationJunction", prompt: "محل دوشاخه؟", type: "junction", parent: k + "bifurcation", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
+      questions.push({ key: k + "aortoOstial", prompt: "ضایعه آئورتوستئال است؟", type: "yesno" });
+      questions.push({ key: k + "aortoOstialDoubleOstium", prompt: "رگ دو دهانه مستقل دارد؟", type: "yesno", parent: k + "aortoOstial" });
+      questions.push({ key: k + "tortuosity", prompt: "پیچ‌خوردگی شدید قبل ضایعه؟", type: "yesno" });
+      questions.push({ key: k + "length20", prompt: "طول ضایعه بیش از ۲۰ میلی‌متر است؟", type: "yesno" });
+      questions.push({ key: k + "calcification", prompt: "کلسیفیکاسیون شدید؟", type: "yesno" });
+      questions.push({ key: k + "thrombus", prompt: "ترومبوز داخل ضایعه؟", type: "yesno" });
     }
     questions.push({
       key: "diffuseDiseaseSegments",
-      prompt: "هَر بَخشی را که حَدّاقَل ۷۵٪ طولِ آن قُطْرِ کَمْتَر اَز ۲ میلی‌مِتْر دارَد اِنْتِخاب کُنید؛ یا «هیچ‌کُدام».",
+      prompt: "کدام سگمنت‌ها بیماری منتشر دارند؟ (حداقل ۷۵٪ طول، قطر کمتر از ۲ میلی‌متر)",
       type: "segments"
     });
   }
   function buildQuestions(lesionCount) {
     questions = [
-      { key: "dominance", prompt: "خون‌رَسانیِ غالِبِ قَلْب اَز طَرفِ کُرونَرِ راست اَست یا چَپ؟ گُزینهٔ «راست» یا «چَپ» را بِگویید؛ یا رویِ گُزینه لَمْس کُنید. «کُو غالب» دَر این اِمْتیاز گُزینه نَدارَد.", type: "dominance" },
-      { key: "lesionCount", prompt: "تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید، یا یکی اَز دُکمه‌هایِ یک تا دَوازْدَه را لَمْس کُنید.", type: "count" }
+      { key: "dominance", prompt: "کرونر چپ غالب است یا راست؟", type: "dominance" },
+      { key: "lesionCount", prompt: "چند ضایعه؟", type: "count" }
     ];
     addLeftMainQuestions();
     addLesionQuestions(lesionCount);
