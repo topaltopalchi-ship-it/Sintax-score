@@ -326,8 +326,7 @@
     };
     if (spoken[key]) return spoken[key];
     if (/^lesion\d+_vessel$/.test(key)) return "رَگِ ضایِعهٔ " + n + " کُدام اَست؟";
-    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت‌ها؟
-";
+    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت‌ها؟";
     if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
     if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگ، یِک و نُیم میلی‌مِتر یا بیشتَر؟";
     if (/^lesion\d+_totalOcclusion$/.test(key)) return "اِنْسِدادِ کامِل اَست؟ تایم‌آی‌اِم‌آی صِفْر؟";
