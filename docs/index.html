@@ -445,7 +445,7 @@
       const diameterEvidence = /(?:(?:قطر|diameter)(?:\s*(?:رگ|عروق|بخش|vessel|segment))?\s*(?:کمتر از|زیر|کوچک.?تر از|<|less than)\s*(?:2|دو)|(?:کمتر از|زیر|less than)\s*(?:2|دو))\s*(?:میلی\s*متر|mm)?/i.test(local);
       return diffuseMention && lengthEvidence && diameterEvidence;
     }).map(m => (segmentNumberWords[m[1]] || m[1]).toLowerCase());
-    const diffuseDiseaseNegative = /(?:بدون|فاقد)\\s*(?:(?:بیماری|درگیری)\\s*)?(?:منتشر|دیفیوز)|(?:(?:بیماری|درگیری)\\s*)?(?:منتشر|دیفیوز)\\s*(?:وجود\\s*ندارد|ندارد|نیست|مشاهده\\s*نمی\\s*شود)|no\\s+diffuse\\s+disease|no\\s+small\\s+vessel\\s+disease/i.test(normalized);
+    const diffuseDiseaseNegative = /(?:بدون|فاقد)\s*(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)|(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)\s*(?:وجود\s*ندارد|ندارد|نیست|مشاهده\s*نمی\s*شود)|no\s+diffuse\s+disease|no\s+small\s+vessel\s+disease/i.test(normalized);
     return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseDiseaseNegative,diffuseSegments:[...new Set(diffuseSegments)]};
   }
   function applyNarrativeExtraction(parsed,count) {
