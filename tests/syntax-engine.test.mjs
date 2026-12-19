@@ -254,3 +254,20 @@ test("diffuse disease is rejected in the same vessel as a total occlusion", () =
   assert.equal(result.score,null);
   assert.match(result.errors.join(" "),/در رگی ثبت شده که انسداد کامل دارد/);
 });
+
+
+test("CTO in an RCA posterolateral segment excludes diffuse disease in the RCA territory", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:100, vesselDiameterAtLeast15:true, segments:["16"],
+      isTotalOcclusion:true, occlusionAge:"unknown", bluntStump:false,
+      bridgingCollaterals:false, sideBranchAtOcclusion:"none", nonVisibleSegments:0,
+      features:noFeatures()
+    }],
+    diffuseDiseaseSegments:["1"]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/در رگی ثبت شده که انسداد کامل دارد/);
+});
