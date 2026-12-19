@@ -76,7 +76,7 @@ test("trifurcation adds points based on diseased segment count", () => {
   Object.assign(features,{
     trifurcation:true,
     trifurcationDiseasedSegments:1,
-    trifurcationJunction:"5/6/11/12"
+    trifurcationJunction:"5, 6, 11, 12"
   });
   const result = calculateSyntaxScoreI({
     dominance:"right",
