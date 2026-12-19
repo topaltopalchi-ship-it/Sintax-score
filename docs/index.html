@@ -847,12 +847,28 @@
         const existingTokens=input.value.trim()?input.value.trim().split(/\s+/):[];
         const incomingTokens=chunk.split(/\s+/);
         const key=token=>normalizeSpeech(token).toLowerCase().replace(/[،؛.!؟?,]/g,"").trim();
-        const maxOverlap=Math.min(existingTokens.length,incomingTokens.length,24);
+        // Android may resend a cumulative transcript: the new result can start
+        // with the entire text already in the field, followed by newly recognized words.
+        // In that case append only the unseen suffix. If the incoming result is
+        // already fully contained at the start of the field, ignore it.
+        const existingKeys=existingTokens.map(key);
+        const incomingKeys=incomingTokens.map(key);
+        const existingIsPrefix=existingKeys.length>0 && existingKeys.length<=incomingKeys.length &&
+          existingKeys.every((word,index)=>word && word===incomingKeys[index]);
+        const incomingIsPrefix=incomingKeys.length>0 && incomingKeys.length<=existingKeys.length &&
+          incomingKeys.every((word,index)=>word && word===existingKeys[index]);
         let overlap=0;
-        for(let size=maxOverlap;size>0;size--){
-          const left=existingTokens.slice(-size).map(key);
-          const right=incomingTokens.slice(0,size).map(key);
-          if(left.every((word,index)=>word && word===right[index])){overlap=size;break;}
+        if(existingIsPrefix){
+          overlap=existingTokens.length;
+        } else if(incomingIsPrefix){
+          overlap=incomingTokens.length;
+        } else {
+          const maxOverlap=Math.min(existingTokens.length,incomingTokens.length,24);
+          for(let size=maxOverlap;size>0;size--){
+            const left=existingKeys.slice(-size);
+            const right=incomingKeys.slice(0,size);
+            if(left.every((word,index)=>word && word===right[index])){overlap=size;break;}
+          }
         }
         const fresh=incomingTokens.slice(overlap).join(" ").trim();
         if(fresh){
