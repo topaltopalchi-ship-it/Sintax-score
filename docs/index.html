@@ -338,6 +338,8 @@
       };
       const numberIn = re => { const hit=local.match(re); return hit?parseNumber(hit[1]):null; };
       const medinaMatch=local.match(/(?:مدینا|medina)\s*[:：]?\s*([01])\s*[,،.\- ]\s*([01])\s*[,،.\- ]\s*([01])/i);
+      const bifurcationJunctionMatch=local.match(/(?:محلِ?\s*دوشاخه|دوشاخه(?: درگیری)?|bifurcation)[^0-9]{0,24}((?:\d{1,2}[a-z]?\/){2}\d{1,2}[a-z]?)/i);
+      const trifurcationJunctionMatch=local.match(/(?:محلِ?\s*سه.?شاخه|سه.?شاخه(?: درگیری)?|trifurcation)[^0-9]{0,24}((?:\d{1,2}[a-z]?\/){3}\d{1,2}[a-z]?)/i);
       const angleValue=numberIn(/(?:زاویه|angle)\s*(?:حدود|تقریباً)?\s*(\d{1,3})\s*(?:درجه|درجه‌ای|°)/i);
       const distalCount=numberIn(/(\d{1,2}|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s*(?:سگمنت|segment)\s*(?:پنهان|نامشهود|قابل مشاهده نیست)/i);
       const trifurcationCount=numberIn(/(?:سه.?شاخه|trifurcation)[^،؛.]{0,50}?(\d{1,2}|یک|دو|سه|چهار)\s*(?:سگمنت|segment)/i);
@@ -357,6 +359,9 @@
         sideBranch,
         trifurcationSegments:trifurcationCount,
         medina:medinaMatch?medinaMatch.slice(1).join(","):null,
+        bifurcationJunction:bifurcationJunctionMatch?bifurcationJunctionMatch[1]:null,
+        trifurcationJunction:trifurcationJunctionMatch?trifurcationJunctionMatch[1]:null,
+        aortoOstialDoubleOstium:yesNo(/دو دهانه|دهانه(?:های)? مستقل|double ostium/i,/تک.?دهانه|single ostium/i),
         bifurcationAngle:angleValue!==null?(angleValue<70?"بله":"خیر"):yesNo(/زاویه(?: بین شاخه‌ها)? کم|زاویه حاد|acute angle/,/زاویه باز|زاویه بزرگ|obtuse angle/),
         calcification:yesNo(/کلسیفیکاسیون|کلسیفیه|کلسیم/,/بدون کلسیفیکاسیون|کلسیفیکاسیون ندارد|فاقد کلسیم|کلسیم ندارد/),
         thrombus:yesNo(/ترومبوز|لخته/,/بدون ترومبوز|ترومبوز ندارد|لخته ندارد|فاقد لخته/),
@@ -398,6 +403,9 @@
       if(l.sideBranch!==null) answers[p+"sideBranch"]=l.sideBranch;
       if(l.trifurcationSegments!==null) answers[p+"trifurcationSegments"]=String(l.trifurcationSegments);
       if(l.medina!==null) answers[p+"medina"]=l.medina;
+      if(l.bifurcationJunction!==null) answers[p+"bifurcationJunction"]=l.bifurcationJunction;
+      if(l.trifurcationJunction!==null) answers[p+"trifurcationJunction"]=l.trifurcationJunction;
+      if(l.aortoOstialDoubleOstium!==null) answers[p+"aortoOstialDoubleOstium"]=l.aortoOstialDoubleOstium;
       if(l.bifurcationAngle!==null) answers[p+"bifurcationAngle"]=l.bifurcationAngle;
       if(l.lengthMm!==null) answers[p+"length20"]=l.lengthMm>20?"بله":"خیر";
       if(l.calcification!==null) answers[p+"calcification"]=l.calcification;
