@@ -625,9 +625,15 @@
       questions.push({ key: k + "thrombus", prompt: "ترومبوز داخل ضایعه؟", type: "yesno" });
     }
     questions.push({
+      key: "diffuseDiseasePresent",
+      prompt: "بیماری منتشر با قطر کمتر از ۲ میلی‌متر در حداقل ۷۵٪ طول سگمنت وجود دارد؟",
+      type: "yesno"
+    });
+    questions.push({
       key: "diffuseDiseaseSegments",
-      prompt: "بیماری منتشر در کدام سگمنت؟",
-      type: "segments"
+      prompt: "بیماری منتشر؛ کدام سگمنت‌ها؟",
+      type: "segments",
+      parent: "diffuseDiseasePresent"
     });
   }
   function buildQuestions(lesionCount) {
@@ -679,7 +685,7 @@
         }
       });
     }
-    return {dominance,lesions,diffuseDiseaseSegments:segments(answers.diffuseDiseaseSegments)};
+    return {dominance,lesions,diffuseDiseaseSegments:answers.diffuseDiseasePresent==="بله"?segments(answers.diffuseDiseaseSegments):[]};
   }
   async function finishScoring() {
     const value=$("syntaxScoreValue"), details=$("syntaxScoreDetails");
