@@ -934,8 +934,17 @@
         if(preview) status("در حال تشخیص گفتار: «"+preview+"»");
       }
       if(!finalParts.length)return;
-      lastHeard=finalParts.join(" ").trim();
-      handleSpeech(lastHeard);
+      // Keep Android final results separate. Joining them can concatenate
+      // overlapping/cumulative recognition fragments before dictation dedupe runs.
+      if(sessionActive && questions[questionIndex]?.type==="dictation"){
+        for(const part of finalParts){
+          lastHeard=part;
+          handleSpeech(part);
+        }
+      } else {
+        lastHeard=finalParts.join(" ").trim();
+        handleSpeech(lastHeard);
+      }
     };
     recognition.onerror = event => {
       listening = false;
