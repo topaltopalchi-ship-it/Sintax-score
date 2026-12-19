@@ -358,7 +358,9 @@
       const between=normalized.slice(previous.index+previous[0].length,m.index);
       const prevVessel=vesselHits.filter(v=>v.index<=previous.index).at(-1)?.name || null;
       const currentVessel=vesselHits.filter(v=>v.index<=m.index).at(-1)?.name || null;
-      return prevVessel===currentVessel && /(?:^|[,،؛\s])(?:و|and)\s*$/i.test(between);
+      const joinedSegmentList=/(?:^|[,،؛\s])(?:و|and)\s*(?:(?:بخش(?:‌های)?|سگمنت(?:‌های)?|سگمان(?:‌های)?|segment|seg)\s*)?$/i.test(between) ||
+        /(?:^|[,،؛\s])(?:و|and)\s*(?:بخش|سگمنت|سگمان|segment|seg)\s*$/i.test(between);
+      return prevVessel===currentVessel && joinedSegmentList;
     });
     const lesions=segmentMatches.map((m,i)=>{
       const segIndex=m.index;
