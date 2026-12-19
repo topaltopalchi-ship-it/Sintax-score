@@ -306,7 +306,7 @@
   function spokenQuestionPrompt(q) {
     if (!q) return "";
     const key = q.key || "";
-    const lesion = key.match(/^lesion(\\d+)_/);
+    const lesion = key.match(/^lesion(\d+)_/);
     const n = lesion ? lesion[1] : "";
     const spoken = {
       dominance: "کُرونِرِ چَپ غالِب اَست یا راست؟",
@@ -318,28 +318,28 @@
       diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگمِنت‌ها؟"
     };
     if (spoken[key]) return spoken[key];
-    if (/^lesion\\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت؟";
-    if (/^lesion\\d+_stenosisPercent$/.test(key)) return "دَرْصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
-    if (/^lesion\\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگِ ضایِعهٔ " + n + "، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟";
-    if (/^lesion\\d+_totalOcclusion$/.test(key)) return "اِنْسِدادِ کامِل اَست؟ تایم‌آی‌اِم‌آی صِفْر؟";
-    if (/^lesion\\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
-    if (/^lesion\\d+_bluntStump$/.test(key)) return "اِستامپِ بِلانت وجود دارد؟";
-    if (/^lesion\\d+_bridging$/.test(key)) return "کُلاتِرالِ بِریجینگ وجود دارد؟";
-    if (/^lesion\\d+_distalVisibility$/.test(key)) return "چَند سِگمِنتِ دیستال نامَشْهود اَست؟";
-    if (/^lesion\\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی وجود دارد؟";
-    if (/^lesion\\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
-    if (/^lesion\\d+_trifurcationSegments$/.test(key)) return "چَند سِگمِنتِ سَه‌شاخِگی تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارد؟";
-    if (/^lesion\\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
-    if (/^lesion\\d+_bifurcation$/.test(key)) return "دوشاخِگی وجود دارد؟";
-    if (/^lesion\\d+_medina$/.test(key)) return "کِلاسِ مِدینا چیست؟ سَه رَقَم.";
-    if (/^lesion\\d+_bifurcationAngle$/.test(key)) return "زاوِیِهٔ دوشاخِگی کَمْتَر اَز هَفْتاد دَرَجِه اَست؟";
-    if (/^lesion\\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
-    if (/^lesion\\d+_aortoOstial$/.test(key)) return "ضایِعه آئورْتو اُستیال اَست؟";
-    if (/^lesion\\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
-    if (/^lesion\\d+_tortuosity$/.test(key)) return "پیچ‌خوردِگیِ شَدید وجود دارد؟";
-    if (/^lesion\\d+_length20$/.test(key)) return "طولِ ضایِعه بیش اَز بیسْت میلی‌مِتر اَست؟";
-    if (/^lesion\\d+_calcification$/.test(key)) return "کَلْسیفیکاسیونِ شَدید وجود دارد؟";
-    if (/^lesion\\d+_thrombus$/.test(key)) return "تُرومْبوزِ داخِلِ ضایِعه وجود دارد؟";
+    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت؟";
+    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرْصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
+    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگِ ضایِعهٔ " + n + "، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟";
+    if (/^lesion\d+_totalOcclusion$/.test(key)) return "اِنْسِدادِ کامِل اَست؟ تایم‌آی‌اِم‌آی صِفْر؟";
+    if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
+    if (/^lesion\d+_bluntStump$/.test(key)) return "اِستامپِ بِلانت وجود دارد؟";
+    if (/^lesion\d+_bridging$/.test(key)) return "کُلاتِرالِ بِریجینگ وجود دارد؟";
+    if (/^lesion\d+_distalVisibility$/.test(key)) return "چَند سِگمِنتِ دیستال نامَشْهود اَست؟";
+    if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی وجود دارد؟";
+    if (/^lesion\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
+    if (/^lesion\d+_trifurcationSegments$/.test(key)) return "چَند سِگمِنتِ سَه‌شاخِگی تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارد؟";
+    if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
+    if (/^lesion\d+_bifurcation$/.test(key)) return "دوشاخِگی وجود دارد؟";
+    if (/^lesion\d+_medina$/.test(key)) return "کِلاسِ مِدینا چیست؟ سَه رَقَم.";
+    if (/^lesion\d+_bifurcationAngle$/.test(key)) return "زاوِیِهٔ دوشاخِگی کَمْتَر اَز هَفْتاد دَرَجِه اَست؟";
+    if (/^lesion\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
+    if (/^lesion\d+_aortoOstial$/.test(key)) return "ضایِعه آئورْتو اُستیال اَست؟";
+    if (/^lesion\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
+    if (/^lesion\d+_tortuosity$/.test(key)) return "پیچ‌خوردِگیِ شَدید وجود دارد؟";
+    if (/^lesion\d+_length20$/.test(key)) return "طولِ ضایِعه بیش اَز بیسْت میلی‌مِتر اَست؟";
+    if (/^lesion\d+_calcification$/.test(key)) return "کَلْسیفیکاسیونِ شَدید وجود دارد؟";
+    if (/^lesion\d+_thrombus$/.test(key)) return "تُرومْبوزِ داخِلِ ضایِعه وجود دارد؟";
     return q.prompt || "";
   }
   async function speakPrompt(message) {
