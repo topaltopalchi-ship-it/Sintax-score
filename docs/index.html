@@ -213,7 +213,8 @@
     }
     if(q.key==="lesionNarrative"){
       answers.narrativeParsed=parseNarrativeLesions(answer);
-      answers.narrativeLesionCount=answers.narrativeParsed.explicitCount;
+      answers.narrativeLesionCount=answers.narrativeParsed.explicitCount ||
+        (answers.narrativeParsed.lesions.length ? answers.narrativeParsed.lesions.length : null);
       if(answers.narrativeParsed.dominance) answers.dominance=answers.narrativeParsed.dominance;
       questions=[];
       if(!answers.dominance) questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ»؟",type:"dominance"});
