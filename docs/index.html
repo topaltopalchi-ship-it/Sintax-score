@@ -107,14 +107,16 @@
   // Do not reload on service-worker controller changes: doing so can interrupt
   // the first model download and restart it from the beginning.
   const $ = id => document.getElementById(id);
-  const status = (message) => { $("voiceStatus").textContent = message; };
+  const status = (message) => { $("voiceStatus").textContent = correctPersianPrompt(message); };
   const speechDebug = (entry) => { const box=$("speechDebug"); if(!box)return; const lines=(box.value?box.value.split("\n"):[]); lines.push(JSON.stringify({time:new Date().toISOString().slice(11,23),...entry})); box.value=lines.slice(-35).join("\n"); box.scrollTop=box.scrollHeight; };
   document.addEventListener("click", event => { if(event.target && event.target.id==="clearSpeechDebug" && $("speechDebug")) $("speechDebug").value=""; });
   const syntaxEnginePromise = import("./syntax-engine.js").then(module => module).catch(error => ({ loadError:error }));
 
   // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
   function correctPersianPrompt(text) {
-    return String(text)
+    const source = String(text);
+    if (/خون.?رسانی|غالب.{0,12}قلب|dominance/i.test(source)) return "کرونر چپ غالب است یا راست؟";
+    return source
       .replace(/کُرونَر/g, "کُرونِر")
       .replace(/کُرونَری/g, "کُرونِری")
       .replace(/کرونری/g, "کُرونِری")
