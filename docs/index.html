@@ -376,13 +376,19 @@
     // Do not automatically equate segment mentions with lesion count in that situation.
     const serialLesionAmbiguous=/(?:ضایعات?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|تنگی(?:‌ها)?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|serial\s+lesions?|tandem\s+lesions?|فاصله\s*(?:کمتر|بیشتر|حدود|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:برابر\s*)?(?:قطر|قطرهای)\s*(?:مرجع\s*)?(?:رگ|عروق)|(?:کمتر|بیشتر|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:قطر\s*)?(?:مرجع\s*)?(?:رگ|عروق)\s*فاصله)/i.test(normalized);
     const mappingAmbiguous=serialLesionAmbiguous || segmentMatches.some((m,i)=>{
+      const nextSegmentStart=i+1<segmentMatches.length?segmentMatches[i+1].index:normalized.length;
+      const hasVesselBeforeSegment=vesselHits.some(v=>v.index<=m.index);
+      const hasVesselAfterSegmentBeforeNext=vesselHits.some(v=>v.index>m.index && v.index<nextSegmentStart);
+      // If the segment is dictated before its vessel name, do not silently
+      // attach a later vessel (or its stenosis percentage) to that segment.
+      if(!hasVesselBeforeSegment && hasVesselAfterSegmentBeforeNext) return true;
       if(i===0) return false;
       const previous=segmentMatches[i-1];
       const between=normalized.slice(previous.index+previous[0].length,m.index);
       const prevVessel=vesselHits.filter(v=>v.index<=previous.index).at(-1)?.name || null;
       const currentVessel=vesselHits.filter(v=>v.index<=m.index).at(-1)?.name || null;
-      const joinedSegmentList=/(?:^|[,،؛\s])(?:و|and)\s*(?:(?:بخش(?:‌های)?|سگمنت(?:‌های)?|سگمان(?:‌های)?|segment|seg)\s*)?$/i.test(between) ||
-        /(?:^|[,،؛\s])(?:و|and)\s*(?:بخش|سگمنت|سگمان|segment|seg)\s*$/i.test(between);
+      const joinedSegmentList=/(?:^|[,،؛\\s])(?:و|and)\\s*(?:(?:بخش(?:‌های)?|سگمنت(?:‌های)?|سگمان(?:‌های)?|segment|seg)\\s*)?$/i.test(between) ||
+        /(?:^|[,،؛\\s])(?:و|and)\\s*(?:بخش|سگمنت|سگمان|segment|seg)\\s*$/i.test(between);
       return prevVessel===currentVessel && joinedSegmentList;
     });
     const lesions=segmentMatches.map((m,i)=>{
