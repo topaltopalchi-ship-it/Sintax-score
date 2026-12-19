@@ -1,0 +1,162 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculateSyntaxScoreI, SEGMENT_WEIGHTS } from "../src/syntax-engine.js";
+
+const noFeatures = () => ({
+  aortoOstial:false,
+  severeTortuosity:false,
+  lesionLengthOver20mm:false,
+  heavyCalcification:false,
+  thrombus:false,
+  bifurcation:false,
+  trifurcation:false
+});
+
+test("right-dominant left-main lesion uses weight 5 × 2", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"prototype_calculation");
+  assert.equal(result.score,10);
+});
+
+test("left-dominant left-main lesion uses weight 6 × 2", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"left",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.score,12);
+  assert.equal(SEGMENT_WEIGHTS.left["5"],6);
+});
+
+test("total occlusion applies ×5 and documented CTO modifiers", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:100, vesselDiameterAtLeast15:true, segments:["1"],
+      isTotalOcclusion:true, occlusionAge:"unknown", bluntStump:true,
+      bridgingCollaterals:false, sideBranchAtOcclusion:"small", nonVisibleSegments:2,
+      features:noFeatures()
+    }],
+    diffuseDiseaseSegments:["13"]
+  });
+  assert.equal(result.score,11);
+});
+
+test("bifurcation uses Medina class and angle modifier", () => {
+  const features = noFeatures();
+  Object.assign(features,{
+    bifurcation:true,
+    medina:"0,1,0",
+    bifurcationAngleLess70:true,
+    bifurcationJunction:"6/7/9"
+  });
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:70, vesselDiameterAtLeast15:true, segments:["7"],
+      isTotalOcclusion:false, features
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.score,7);
+});
+
+test("trifurcation adds points based on diseased segment count", () => {
+  const features = noFeatures();
+  Object.assign(features,{
+    trifurcation:true,
+    trifurcationDiseasedSegments:1,
+    trifurcationJunction:"5/6/11/12"
+  });
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
+      isTotalOcclusion:false, features
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.score,13);
+});
+
+test("missing vessel diameter blocks score instead of assuming eligibility", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, segments:["5"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/قطر مرجع رگ/);
+});
+
+
+test("vessels below 1.5 mm are excluded from the score", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:false, segments:["5"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"prototype_calculation");
+  assert.equal(result.score,0);
+  assert.equal(result.excludedLesions,1);
+});
+
+test("stenosis below 50 percent is excluded without requiring vessel diameter", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:40, segments:["5"], isTotalOcclusion:false,
+      features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"prototype_calculation");
+  assert.equal(result.score,0);
+  assert.equal(result.excludedLesions,1);
+});
+
+test("aorto-ostial segment 6 requires double coronary ostium", () => {
+  const features = noFeatures();
+  Object.assign(features,{aortoOstial:true,aortoOstialDoubleOstium:false});
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["6"],
+      isTotalOcclusion:false, features
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.match(result.errors.join(" "),/دهانه دوگانه/);
+});
+
+test("aorto-ostial segment 6 scores when double ostium is confirmed", () => {
+  const features = noFeatures();
+  Object.assign(features,{aortoOstial:true,aortoOstialDoubleOstium:true});
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["6"],
+      isTotalOcclusion:false, features
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.score,8);
+});
