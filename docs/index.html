@@ -349,9 +349,6 @@
       if(parts.length>=2 && parts.length<=3 && parts.every(part=>numberWords[part]!==undefined))
         return parts.reduce((sum,part)=>sum+numberWords[part],0);
       return null;
-      if(parts.length===2 && numberWords[parts[0]]!==undefined && numberWords[parts[1]]!==undefined)
-        return numberWords[parts[0]]+numberWords[parts[1]];
-      return null;
     };
     const lesions=segmentMatches.map((m,i)=>{
       const segIndex=m.index;
