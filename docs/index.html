@@ -434,7 +434,7 @@
     // Diffuse disease is extracted only when the dictation explicitly contains
     // both the >=75% length criterion and the <2 mm vessel-diameter criterion.
     // The word "diffuse" alone must never create a scored segment.
-    const diffuseSegments = segmentMatches.filter((m,i) => {
+    const diffuseSegmentDetails = segmentMatches.filter((m,i) => {
       const previousEnd = i===0 ? 0 : segmentMatches[i-1].index+segmentMatches[i-1][0].length;
       const nextSegment = i+1<segmentMatches.length ? segmentMatches[i+1].index : normalized.length;
       const nextVessel = vesselHits.find(v=>v.index>m.index)?.index ?? normalized.length;
@@ -445,15 +445,30 @@
       const lengthEvidence = /(?:75|هفتاد\s*و\s*پنج)\s*(?:درصد|٪|%)/i.test(local);
       const diameterEvidence = /(?:(?:قطر|diameter)(?:\s*(?:رگ|عروق|بخش|vessel|segment))?\s*(?:کمتر از|زیر|کوچک.?تر از|<|less than)\s*(?:2|دو)|(?:کمتر از|زیر|less than)\s*(?:2|دو))\s*(?:میلی\s*متر|mm)?/i.test(local);
       return diffuseMention && lengthEvidence && diameterEvidence;
-    }).map(m => (segmentNumberWords[m[1]] || m[1]).toLowerCase());
+    }).map(m => ({
+      segment:(segmentNumberWords[m[1]] || m[1]).toLowerCase(),
+      vessel:vesselHits.filter(v=>v.index<=m.index).at(-1)?.name || null
+    }));
+    // Official SYNTAX guidance says not to score diffuse narrowing in a vessel
+    // with total occlusion: its true distal anatomy is uncertain before opening.
+    const totallyOccludedVessels = new Set(lesions.filter(l=>l.totalOcclusion==="بله" && l.vessel).map(l=>l.vessel));
+    const diffuseSegmentsExcludedByTotalOcclusion = diffuseSegmentDetails
+      .filter(d=>d.vessel && totallyOccludedVessels.has(d.vessel)).map(d=>d.segment);
+    const diffuseSegmentsUnmapped = diffuseSegmentDetails.filter(d=>!d.vessel).map(d=>d.segment);
+    const diffuseSegments = diffuseSegmentDetails
+      .filter(d=>d.vessel && !totallyOccludedVessels.has(d.vessel)).map(d=>d.segment);
     const diffuseDiseaseNegative = /(?:بدون|فاقد)\s*(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)|(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)\s*(?:وجود\s*ندارد|ندارد|نیست|مشاهده\s*نمی\s*شود)|no\s+diffuse\s+disease|no\s+small\s+vessel\s+disease/i.test(normalized);
-    return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseDiseaseNegative,diffuseSegments:[...new Set(diffuseSegments)]};
+    return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseDiseaseNegative,diffuseSegments:[...new Set(diffuseSegments)],diffuseSegmentsExcludedByTotalOcclusion:[...new Set(diffuseSegmentsExcludedByTotalOcclusion)],diffuseSegmentsUnmapped:[...new Set(diffuseSegmentsUnmapped)]};
   }
   function applyNarrativeExtraction(parsed,count) {
     const canMapToLesions = parsed.lesions.length === count && parsed.mappingAmbiguous !== true;
     if(parsed.diffuseDiseaseNegative) answers.diffuseDiseaseSegments="هیچ‌کدام";
     else if(Array.isArray(parsed.diffuseSegments) && parsed.diffuseSegments.length)
       answers.diffuseDiseaseSegments=parsed.diffuseSegments.join(",");
+    if(parsed.diffuseSegmentsExcludedByTotalOcclusion?.length)
+      $("report").value += ($("report").value?"\n":"")+"هشدار SYNTAX: سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsExcludedByTotalOcclusion.join("، ")+" به‌علت وجود انسداد کامل در همان رگ، طبق تعریف رسمی امتیازدهی نشدند.";
+    if(parsed.diffuseSegmentsUnmapped?.length)
+      $("report").value += ($("report").value?"\n":"")+"نیازمند بازبینی پزشک: رگِ مربوط به سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsUnmapped.join("، ")+" از گفتار مشخص نشد؛ این سگمنت‌ها خودکار امتیاز نگرفتند.";
     if(!canMapToLesions){
     answers.narrativeLesionDetails=parsed.lesions;
       const candidates=parsed.lesions.map(l=>"بخش "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
