@@ -115,7 +115,12 @@
   // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
   function correctPersianPrompt(text) {
     const source = String(text);
-    if (/خون.?رسانی|غالب.{0,12}قلب|dominance/i.test(source)) return "کرونر چپ غالب است یا راست؟";
+    // Strip Persian diacritics first: older prompts contain vocalization marks
+    // between letters, which made the previous short-prompt matcher miss them.
+    const plain = source.replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "").replace(/\\s+/g, " ");
+    if ((plain.includes("غالب") && plain.includes("قلب")) ||
+        (plain.includes("خون") && plain.includes("رسان")) ||
+        /dominance/i.test(plain)) return "کرونر چپ غالب است یا راست؟";
     return source
       .replace(/کُرونَر/g, "کُرونِر")
       .replace(/کُرونَری/g, "کُرونِری")
@@ -174,7 +179,7 @@
       askNext();
       return;
     }
-    panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
+    panel.hidden=false;$("currentQuestion").textContent=q.type==="dominance"?"کرونر چپ غالب است یا راست؟":correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="entryMode"){add("سینتاکس","syntax");add("گزارش","report");}
     else if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
