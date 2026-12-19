@@ -1,291 +1,209 @@
 (() => {
   "use strict";
 
-  const SOURCE_BASE = new URL("./tts-source/", document.baseURI).href;
-  const MODEL_BASE = new URL("./tts-model/", document.baseURI).href;
-  const CACHE_NAME = "cardio-voice-tts-sherpa-v2";
+  const BASE = new URL("./tts-model/", document.baseURI).href;
+  const CACHE_NAME = "cardio-voice-tts-parisa-v1";
   const ASSETS = [
-    { name: "sherpa-onnx-wasm-main-tts.wasm", size: 14370739, base: SOURCE_BASE },
-    { name: "piper-phonemize-wasm-main.data", size: 17991651, base: SOURCE_BASE },
-    { name: "piper-phonemize-wasm-main.wasm", size: 383743, base: SOURCE_BASE },
-    { name: "model.onnx", size: 18583486, base: MODEL_BASE },
-    { name: "tokens.txt", size: 940, base: MODEL_BASE }
+    { name: "g2p_encoder.onnx", size: 3459754 },
+    { name: "g2p_decoder.onnx", size: 5305604 },
+    { name: "tiny-ava-parisa.onnx", size: 21361734 }
   ];
-  const TOTAL_BYTES = ASSETS.reduce((sum, asset) => sum + asset.size, 0);
-  const PURGE_NAMES = new Set([
-    "sherpa-onnx-wasm-main-tts.data",
-    "sherpa-onnx-wasm-main-tts.wasm",
-    "piper-phonemize-wasm-main.data",
-    "piper-phonemize-wasm-main.wasm",
-    "model.onnx",
-    "tokens.txt"
-  ]);
-
-  let engineReady = false;
-  let piperReadyPromise = null;
-  let workerReadyPromise = null;
-  let worker = null;
-  let pendingSpeech = null;
-  let audioContext = null;
+  const TOTAL_BYTES = ASSETS.reduce((n, a) => n + a.size, 0);
+  const RUNTIME = [
+    "ort.wasm.min.js",
+    "ort-wasm-simd-threaded.wasm",
+    "ort-wasm-simd.wasm",
+    "ort-wasm-threaded.wasm",
+    "ort-wasm.wasm"
+  ];
+  let engineReady = false, worker = null, workerReady = null;
+  let audioContext = null, pending = null, speechId = 0, playbackQueue = Promise.resolve();
 
   function setStatus(message) {
     const node = document.getElementById("ttsStatus");
     if (node) node.textContent = message;
   }
-
-  function setProgress(percent) {
+  function setProgress(value) {
     const bar = document.getElementById("ttsProgress");
-    if (bar) bar.value = Math.max(0, Math.min(100, percent));
+    if (bar) bar.value = Math.max(0, Math.min(100, value));
   }
-
-  function cacheKey(name) {
-    return new Request(new URL("./tts-cache/" + name, document.baseURI).href);
-  }
-
   async function ensureServiceWorker() {
-    if (!("serviceWorker" in navigator) || !("caches" in window)) {
-      throw new Error("این مرورگر ذخیره‌سازی آفلاین لازم را پشتیبانی نمی‌کند.");
-    }
+    if (!("serviceWorker" in navigator) || !("caches" in window))
+      throw new Error("مرورگر از ذخیره‌سازی آفلاین پشتیبانی نمی‌کند.");
     await navigator.serviceWorker.register("./sw.js");
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise(resolve => {
-        const finish = () => {
-          navigator.serviceWorker.removeEventListener("controllerchange", finish);
+        const done = () => {
+          navigator.serviceWorker.removeEventListener("controllerchange", done);
           resolve();
         };
-        navigator.serviceWorker.addEventListener("controllerchange", finish, { once: true });
-        if (navigator.serviceWorker.controller) finish();
+        navigator.serviceWorker.addEventListener("controllerchange", done, { once: true });
+        if (navigator.serviceWorker.controller) done();
       });
     }
   }
-
-  async function getCache() {
-    await ensureServiceWorker();
-    return caches.open(CACHE_NAME);
-  }
-
-  async function hasAllAssets() {
-    const cache = await getCache();
-    for (const asset of ASSETS) {
-      if (!(await cache.match(cacheKey(asset.name)))) return false;
+  async function cacheAsset(cache, asset, index) {
+    const url = new URL(asset.name, BASE).href;
+    const key = new Request(url);
+    const cached = await cache.match(key);
+    if (cached) {
+      setProgress((ASSETS.slice(0, index).reduce((n, a) => n + a.size, 0) + asset.size) / TOTAL_BYTES * 100);
+      return;
     }
-    return true;
-  }
-
-  async function purgeExactSherpaAssets() {
-    const cacheNames = await caches.keys();
-    let removed = 0;
-    for (const cacheName of cacheNames) {
-      const cache = await caches.open(cacheName);
-      const requests = await cache.keys();
-      for (const request of requests) {
-        let fileName = "";
-        try {
-          fileName = decodeURIComponent(new URL(request.url).pathname.split("/").pop());
-        } catch (_) {}
-        if (PURGE_NAMES.has(fileName) && await cache.delete(request)) removed++;
-      }
+    setStatus("دریافت فایل " + (index + 1) + " از " + ASSETS.length + ": " + asset.name);
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok || !response.body) throw new Error("دریافت فایل ناموفق بود: " + asset.name);
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      chunks.push(part.value);
+      received += part.value.byteLength;
+      const before = ASSETS.slice(0, index).reduce((n, a) => n + a.size, 0);
+      setProgress((before + Math.min(received, asset.size)) / TOTAL_BYTES * 100);
     }
-    return removed;
+    if (received !== asset.size) throw new Error("اندازه فایل معتبر نیست: " + asset.name);
+    const bytes = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    await cache.put(key, new Response(bytes, { headers: { "Content-Type": "application/octet-stream" } }));
+    setProgress((ASSETS.slice(0, index + 1).reduce((n, a) => n + a.size, 0)) / TOTAL_BYTES * 100);
   }
-
-  async function loadScript(src) {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = new URL(src, document.baseURI).href;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("بارگذاری فایل موتور ناموفق بود: " + src));
-      document.head.appendChild(script);
-    });
-  }
-
-  async function loadPiper() {
-    if (piperReadyPromise) return piperReadyPromise;
-    piperReadyPromise = (async () => {
-      if (typeof window.piperPhonemize !== "function") {
-        await loadScript("./tts/piper-phonemize/piper-phonemize.js");
+  async function cacheRuntime() {
+    const appCache = await caches.open("cardio-voice-app-v17");
+    for (const name of RUNTIME) {
+      const url = new URL("./tts/onnxruntime/" + name, document.baseURI).href;
+      if (await appCache.match(url)) continue;
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) {
+        if (name.endsWith(".wasm") && response.status === 404) continue;
+        throw new Error("بارگذاری موتور ONNX ناموفق بود: " + name);
       }
-      await new Promise((resolve, reject) => {
-        window.Module = {
-          locateFile(path) {
-            const fileName = String(path).split("/").pop();
-            if (fileName.endsWith(".wasm") || fileName.endsWith(".data")) {
-              return new URL("./tts-cache/" + fileName, document.baseURI).href;
-            }
-            return new URL("./tts/piper-phonemize/" + path, document.baseURI).href;
-          },
-          onRuntimeInitialized() {
-            try {
-              const sampleRate = window.piperPhonemizeInitialize();
-              if (sampleRate > 0) resolve();
-              else reject(new Error("موتور تبدیل متن فارسی به آوا آماده نشد."));
-            } catch (error) {
-              reject(error);
-            }
-          },
-          onAbort(reason) {
-            reject(new Error("بارگذاری موتور تلفظ متوقف شد: " + reason));
-          }
-        };
-        loadScript("./tts/piper-phonemize/piper-phonemize-wasm-main.js").catch(reject);
+      await appCache.put(url, response.clone());
+    }
+  }
+  function playAudio(samples, sampleRate) {
+    if (!audioContext) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return Promise.reject(new Error("مرورگر پخش صدای محلی را پشتیبانی نمی‌کند."));
+      audioContext = new Ctx();
+    }
+    return (async () => {
+      if (audioContext.state === "suspended") await audioContext.resume();
+      const buffer = audioContext.createBuffer(1, samples.length, sampleRate);
+      buffer.getChannelData(0).set(samples);
+      await new Promise(resolve => {
+        const source = audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContext.destination);
+        source.onended = resolve;
+        source.start();
       });
     })();
-    return piperReadyPromise;
   }
-
-  async function loadWorker() {
-    if (workerReadyPromise) return workerReadyPromise;
-    workerReadyPromise = new Promise((resolve, reject) => {
-      worker = new Worker(new URL("./tts/voice-worker.js", document.baseURI));
-      worker.onerror = event => reject(new Error("خطای اجرای موتور گفتار: " + (event.message || "نامشخص")));
+  function createWorker() {
+    if (worker) return workerReady;
+    worker = new Worker("./tts/parisa-worker.js");
+    workerReady = new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("راه‌اندازی صدای پریسا بیش از حد طول کشید.")), 90000);
       worker.onmessage = event => {
-        const data = event.data || {};
-        if (data.type === "loading") {
-          setStatus(data.status || "در حال آماده‌سازی موتور گفتار...");
-        } else if (data.type === "ready") {
+        const msg = event.data || {};
+        if (msg.type === "status") {
+          setStatus(msg.text || "در حال آماده‌سازی صدای پریسا...");
+          if (typeof msg.progress === "number") setProgress(Math.max(0, msg.progress * 100));
+        } else if (msg.type === "ready") {
+          clearTimeout(timeout);
           engineReady = true;
-          setStatus("صدای فارسی Amir آماده است. می‌توانید میکروفون را فعال کنید.");
+          setStatus("صدای فارسی پریسا آماده است.");
           window.dispatchEvent(new Event("persian-tts-ready"));
-          resolve();
-        } else if (data.type === "audio" && pendingSpeech) {
-          const pending = pendingSpeech;
-          pendingSpeech = null;
-          playAudio(data.samples, data.sampleRate).then(pending.resolve, pending.reject);
-        } else if (data.type === "error") {
-          const error = new Error(data.message || "خطای موتور گفتار");
-          if (!engineReady) reject(error);
-          if (pendingSpeech) {
-            pendingSpeech.reject(error);
-            pendingSpeech = null;
+          resolve(true);
+        } else if (msg.type === "sentence" && pending && msg.id === pending.id) {
+          const samples = new Float32Array(msg.audio);
+          playbackQueue = playbackQueue.then(() => playAudio(samples, msg.sampleRate));
+          playbackQueue.catch(error => {
+            if (pending) { pending.reject(error); pending = null; }
+          });
+        } else if (msg.type === "done" && pending && msg.id === pending.id) {
+          const current = pending;
+          playbackQueue.then(() => {
+            if (pending === current) { pending = null; current.resolve(true); }
+          }).catch(error => {
+            if (pending === current) { pending = null; current.reject(error); }
+          });
+        } else if (msg.type === "error") {
+          const error = new Error(msg.message || "خطای موتور گفتار پریسا");
+          if (!engineReady) { clearTimeout(timeout); reject(error); }
+          if (pending && (msg.id === undefined || msg.id === pending.id)) {
+            pending.reject(error); pending = null;
           }
           setStatus(error.message);
         }
       };
+      worker.onerror = event => {
+        clearTimeout(timeout);
+        const error = new Error(event.message || "خطای اجرای Worker پریسا");
+        if (!engineReady) reject(error);
+        if (pending) { pending.reject(error); pending = null; }
+      };
     });
-    return workerReadyPromise;
+    worker.postMessage({ type: "load" });
+    return workerReady;
   }
-
-  async function initialize() {
-    await ensureServiceWorker();
-    await loadPiper();
-    await loadWorker();
-    return true;
-  }
-
-  async function playAudio(samples, sampleRate) {
-    if (!audioContext) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) throw new Error("مرورگر پخش صدای محلی را پشتیبانی نمی‌کند.");
-      audioContext = new AudioContextClass();
-    }
-    if (audioContext.state === "suspended") await audioContext.resume();
-    const buffer = audioContext.createBuffer(1, samples.length, sampleRate);
-    buffer.getChannelData(0).set(samples);
-    return new Promise(resolve => {
-      const source = audioContext.createBufferSource();
-      source.buffer = buffer;
-      source.connect(audioContext.destination);
-      source.onended = resolve;
-      source.start();
-    });
-  }
-
   async function downloadAndInitialize() {
-    if (!audioContext) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) audioContext = new AudioContextClass();
-    }
-    if (audioContext && audioContext.state === "suspended") {
-      try { await audioContext.resume(); } catch (_) {}
-    }
-
-    const cache = await getCache();
-    const removed = await purgeExactSherpaAssets();
-    if (removed) setStatus("فایل‌های صوتی قبلی پاک شدند؛ دریافت مدل فارسی Amir آغاز می‌شود...");
-    setProgress(0);
-
-    const storage = navigator.storage && navigator.storage.estimate
-      ? await navigator.storage.estimate() : null;
-    if (storage && Number.isFinite(storage.quota) &&
-        storage.quota - (storage.usage || 0) < TOTAL_BYTES * 1.15) {
-      throw new Error("فضای خالی گوشی کافی نیست؛ حدود ۶۰ مگابایت فضای آزاد لازم است.");
-    }
+    await ensureServiceWorker();
     if (navigator.storage && navigator.storage.persist) {
       try { await navigator.storage.persist(); } catch (_) {}
     }
-
-    let completed = 0;
-    for (let index = 0; index < ASSETS.length; index++) {
-      const asset = ASSETS[index];
-      const key = cacheKey(asset.name);
-      setStatus("دریافت فایل " + (index + 1) + " از " + ASSETS.length + ": " + asset.name);
-      const response = await fetch(asset.base + asset.name, { cache: "no-store" });
-      if (!response.ok || response.type === "opaque" || !response.body) {
-        throw new Error("دریافت فایل ناموفق بود: " + asset.name + "؛ وضعیت HTTP: " + response.status);
-      }
-
-      const cacheWrite = cache.put(key, response.clone());
-      const reader = response.body.getReader();
-      let received = 0;
-      while (true) {
-        const part = await reader.read();
-        if (part.done) break;
-        received += part.value.byteLength;
-        setProgress((completed + Math.min(received, asset.size)) / TOTAL_BYTES * 100);
-      }
-      await cacheWrite;
-      if (received !== asset.size) {
-        await cache.delete(key);
-        throw new Error("اندازهٔ فایل دریافتی با نسخهٔ معتبر برابر نیست: " + asset.name +
-          "؛ دریافت‌شده " + received + " از " + asset.size + " بایت.");
-      }
-      completed += asset.size;
-      setProgress(completed / TOTAL_BYTES * 100);
-    }
-
-    setStatus("فایل‌ها ذخیره شدند؛ موتور گفتار فارسی Amir در حال راه‌اندازی است...");
-    await initialize();
+    const estimate = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+    if (estimate && estimate.quota - (estimate.usage || 0) < TOTAL_BYTES * 1.2)
+      throw new Error("فضای خالی گوشی کافی نیست؛ دست‌کم ۴۰ مگابایت فضای آزاد لازم است.");
+    const cache = await caches.open(CACHE_NAME);
+    setProgress(0);
+    for (let i = 0; i < ASSETS.length; i++) await cacheAsset(cache, ASSETS[i], i);
+    setStatus("مدل پریسا دریافت شد؛ آماده‌سازی موتور ONNX...");
+    await cacheRuntime();
+    await createWorker();
     setProgress(100);
     return true;
   }
-
   async function restore() {
     try {
-      if (!(await hasAllAssets())) {
-        setStatus("برای فعال‌شدن صدای فارسی Amir، ابتدا مدل را با رضایت خود دانلود کنید.");
-        return false;
+      await ensureServiceWorker();
+      const cache = await caches.open(CACHE_NAME);
+      for (const asset of ASSETS) {
+        if (!(await cache.match(new URL(asset.name, BASE).href))) {
+          setStatus("برای فعال‌شدن صدای پریسا، ابتدا مدل را دانلود کنید.");
+          return false;
+        }
       }
-      setStatus("مدل فارسی Amir روی این دستگاه موجود است؛ در حال آماده‌سازی...");
-      await initialize();
-      setProgress(100);
+      setStatus("مدل پریسا روی دستگاه موجود است؛ در حال آماده‌سازی...");
+      await cacheRuntime();
+      await createWorker();
       return true;
     } catch (error) {
-      setStatus(error.message);
+      setStatus("صدای پریسا هنوز آماده نیست: " + error.message);
       return false;
     }
   }
-
   async function speak(text) {
-    if (!engineReady || !worker) throw new Error("ابتدا مدل فارسی Amir را دانلود و آماده کنید.");
-    const sentences = window.piperPhonemize(text, "fa");
-    if (!sentences) throw new Error("تبدیل متن فارسی به آوا ناموفق بود.");
-    const phonemeCodepoints = sentences.filter(sentence => sentence && sentence.length > 0);
-    if (!phonemeCodepoints.length) throw new Error("متن برای تولید صدا قابل پردازش نیست.");
+    if (!engineReady || !worker) throw new Error("ابتدا مدل فارسی پریسا را دانلود و آماده کنید.");
+    if (pending) {
+      worker.postMessage({ type: "cancel", id: pending.id });
+      pending.reject(new Error("گفتار قبلی متوقف شد."));
+      pending = null;
+    }
+    playbackQueue = Promise.resolve();
+    const id = ++speechId;
     return new Promise((resolve, reject) => {
-      if (pendingSpeech) {
-        pendingSpeech.reject(new Error("درخواست گفتار قبلی لغو شد."));
-        pendingSpeech = null;
-      }
-      pendingSpeech = { resolve, reject };
-      worker.postMessage({ type: "speak", phonemeCodepoints, speed: 0.92 });
+      pending = { id, resolve, reject };
+      worker.postMessage({ type: "speak", id, text, speed: 1.0, pitchShift: 0.0, pitchRange: 1.05 });
     });
   }
-
   window.PersianTTS = {
-    downloadAndInitialize,
-    restore,
-    speak,
+    downloadAndInitialize, restore, speak,
     isReady: () => engineReady,
     totalBytes: TOTAL_BYTES
   };
