@@ -348,6 +348,7 @@
       else if(/(?:هر دو اندازه|شاخه کوچک و بزرگ|both small and large)/i.test(local)) sideBranch="هر دو اندازه";
       return {
         segment:(segmentNumberWords[m[1]] || m[1]).toLowerCase(),vessel,stenosisPercent:pm!==null&&pm>=0&&pm<=100?pm:null,lengthMm:lm!==null&&lm>0?lm:null,
+        vesselDiameterAtLeast15:yesNo(/قطر(?: مرجع)?(?: رگ)?\s*(?:حداقل|بیشتر یا مساوی|بیش از)\s*۱?\.?۵|قطر(?: مرجع)?(?: رگ)?\s*(?:یک و نیم|یک‌ونیم)\s*(?:میلی)?/i,/قطر(?: مرجع)?(?: رگ)?\s*(?:کمتر از|زیر)\s*۱?\.?۵|قطر(?: مرجع)?(?: رگ)?\s*(?:کمتر از)?\s*(?:یک و نیم|یک‌ونیم)/i),
         totalOcclusion:yesNo(/انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون انسداد|انسداد کامل ندارد|کاملاً مسدود نیست|جریان برقرار/),
         occlusionAge:/زمان نامشخص|مدت نامشخص|نامعلوم|unknown duration/i.test(local)?"unknown":yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?/i,/کمتر از سه ماه|زیر سه ماه|حاد|acute/i)==="بله"?"over3months":yesNo(/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?/i,/کمتر از سه ماه|زیر سه ماه|حاد|acute/i)==="خیر"?"under3months":null,
         bluntStump:yesNo(/استامپ صاف|استامپ blunt|blunt stump|کنده صاف/,/استامپ نوک.?تیز|استامپ مخروطی|tapered stump/),
@@ -369,12 +370,16 @@
       normalized.match(/(?:کرونرِ?\s*)?(راست|چپ)\s*غالب/i);
     const dominanceWord=dominanceMatch ? (dominanceMatch[1] || dominanceMatch[2]) : null;
     const dominance=dominanceWord ? (/^(راست|right)$/i.test(dominanceWord) ? "راست غالب" : "چپ غالب") : null;
-    return {lesions,explicitCount:extractNarrativeLesionCount(normalized),dominance};
+    const diffuseSegments = segmentMatches
+      .filter(m => /بیماری منتشر|درگیری منتشر|دیفیوز|diffuse disease/i.test(normalized.slice(Math.max(0,m.index-55),m.index)))
+      .map(m => (segmentNumberWords[m[1]] || m[1]).toLowerCase());
+    return {lesions,explicitCount:extractNarrativeLesionCount(normalized),dominance,diffuseSegments:[...new Set(diffuseSegments)]};
   }
   function applyNarrativeExtraction(parsed,count) {
     const canMapToLesions = parsed.lesions.length === count;
     if(!canMapToLesions){
-      answers.narrativeLesionDetails=parsed.lesions;
+      if(Array.isArray(parsed.diffuseSegments)) answers.diffuseDiseaseSegments=parsed.diffuseSegments.join(",");
+    answers.narrativeLesionDetails=parsed.lesions;
       const candidates=parsed.lesions.map(l=>"بخش "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
       $("report").value += ($("report").value?"\n":"")+"بخش‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"بخش مشخصی استخراج نشد.");
       return;
@@ -384,6 +389,7 @@
       const p="lesion"+(i+1)+"_";
       answers[p+"segments"]=l.segment;
       if(l.stenosisPercent!==null) answers[p+"stenosisPercent"]=String(l.stenosisPercent);
+      if(l.vesselDiameterAtLeast15!==null) answers[p+"vesselDiameterAtLeast15"]=l.vesselDiameterAtLeast15;
       if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
       if(l.occlusionAge!==null) answers[p+"occlusionAge"]=l.occlusionAge;
       if(l.bluntStump!==null) answers[p+"bluntStump"]=l.bluntStump;
@@ -525,6 +531,7 @@
       }
       const q = questions[questionIndex];
       if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;
+      if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
       const lesionPrefix = q.key.match(/^(lesion\d+_)/)?.[1];
       if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
       if (q.parent && answers[q.parent] !== "بله") continue;
