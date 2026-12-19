@@ -8,6 +8,8 @@ on:
       - ".github/workflows/deploy-pages.yml"
       - "public/**"
       - "docs/**"
+      - "src/**"
+      - "tests/**"
 
 permissions:
   contents: read
@@ -61,6 +63,14 @@ jobs:
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.wasm"
           test -n "$(find "$GITHUB_WORKSPACE/docs/tts/onnxruntime" -maxdepth 1 -type f -name 'ort*.wasm' -print -quit)"
           ls -lh "$GITHUB_WORKSPACE/docs/tts/onnxruntime"
+
+      - name: Test and stage SYNTAX Score I engine
+        run: |
+          set -euxo pipefail
+          node --check src/syntax-engine.js
+          node --test tests/*.test.mjs
+          cp src/syntax-engine.js docs/syntax-engine.js
+          node --check docs/syntax-engine.js
 
       - name: Validate Parisa V1 runtime and assets
         run: |
