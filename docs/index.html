@@ -164,6 +164,14 @@
   function renderQuestion(q) {
     const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
     if(!q){panel.hidden=true;return;}
+    // Hard guard: never show the retired one-shot lesion dictation prompt.
+    // If an old question object survives in memory, restart the step-by-step interview.
+    if(q.type==="dictation" || q.key==="lesionNarrative"){
+      answers={};
+      buildQuestions(0);
+      askNext();
+      return;
+    }
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="entryMode"){add("سینتاکس","syntax");add("گزارش","report");}
@@ -212,6 +220,13 @@
   $("submitAnswer").addEventListener("click",()=>{const q=questions[questionIndex];if(q)submitAnswer(q,$("answerInput").value.trim());});
   $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
   function acceptAnswer(q,answer){
+    // Reject any retired dictation answer and return to the guided interview.
+    if(q.type==="dictation" || q.key==="lesionNarrative"){
+      answers={};
+      buildQuestions(0);
+      askNext();
+      return;
+    }
     if(q.key==="entryMode"){
       if(answer==="syntax"){
         // Return to the step-by-step physician interview; do not request a full-case dictation.
@@ -832,7 +847,14 @@
     }
     if(speaking)return;
     const q=questions[questionIndex];if(!q)return;
-    if(q.type==="dictation"){
+    if(q.type==="dictation" || q.key==="lesionNarrative"){
+      // Fail closed: do not collect free-form case dictation in SYNTAX mode.
+      answers={};
+      buildQuestions(0);
+      askNext();
+      return;
+    }
+    if(false){
       const input=$("answerInput");
       const normalized=heard.toLowerCase();
       const endPattern=/(پایان\s*(توضیحات|شرح)|تمام\s*شد|پایان)$/;
