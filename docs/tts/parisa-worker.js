@@ -53,7 +53,8 @@ async function fetchCached(url, label, baseProg, spanProg) {
   let store = null;
   try {
     store = await caches.open(CACHE_NAME);
-    const hit = await store.match(url);
+    const assetUrl = new URL(url, self.location.href).href;
+    const hit = await store.match(assetUrl);
     if (hit) {
       sendStatus(`${label} (cached)`, baseProg + spanProg);
       return new Uint8Array(await hit.arrayBuffer());
@@ -64,7 +65,7 @@ async function fetchCached(url, label, baseProg, spanProg) {
 
   // Default credentials ("same-origin") is required so cross-origin redirects to
   // HF Xet/CDN (which respond with Access-Control-Allow-Origin: *) pass CORS cleanly.
-  const resp = await fetch(url);
+  const resp = await fetch(assetUrl);
   if (!resp.ok) {
     if (resp.status === 401 || resp.status === 403) {
       throw new Error(
@@ -82,7 +83,7 @@ async function fetchCached(url, label, baseProg, spanProg) {
   const total = Number(resp.headers.get("content-length")) || 0;
   if (!resp.body || !total) {
     const buf = new Uint8Array(await resp.arrayBuffer());
-    if (store) store.put(url, new Response(buf)).catch(() => {});
+    if (store) store.put(assetUrl, new Response(buf)).catch(() => {});
     sendStatus(label, baseProg + spanProg);
     return buf;
   }
@@ -100,7 +101,7 @@ async function fetchCached(url, label, baseProg, spanProg) {
   const out = new Uint8Array(received);
   let off = 0;
   for (const c of chunks) { out.set(c, off); off += c.length; }
-  if (store) store.put(url, new Response(out)).catch(() => {});
+  if (store) store.put(assetUrl, new Response(out)).catch(() => {});
   return out;
 }
 
@@ -342,7 +343,7 @@ const CACHE_URLS = [
 async function isCached() {
   try {
     const store = await caches.open(CACHE_NAME);
-    const hits = await Promise.all(CACHE_URLS.map((u) => store.match(u)));
+    const hits = await Promise.all(CACHE_URLS.map((u) => store.match(new URL(u, self.location.href).href)));
     return hits.every(Boolean);
   } catch (_) {
     return false;
