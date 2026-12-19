@@ -325,8 +325,9 @@
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
     if (/^lesion\d+_bluntStump$/.test(key)) return "اِستامپِ بِلانت وجود دارد؟";
     if (/^lesion\d+_bridging$/.test(key)) return "کُلاتِرالِ بِریجینگ وجود دارد؟";
+    if (/^lesion\d+_distalSegmentVisible$/.test(key)) return "اَوَّلین سِگمِنتِ پَس اَز اِنْسِداد، با تزریقِ آنتِگرِید یا رِترُگرِید دیده می‌شود؟";
     if (/^lesion\d+_distalVisibility$/.test(key)) return "چَند سِگمِنتِ دیستال نامَشْهود اَست؟";
-    if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی وجود دارد؟";
+    if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی با قُطرِ کَمْتَر یا بیشتَر اَز یِک و نُیم میلی‌مِتر وجود دارد؟";
     if (/^lesion\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
     if (/^lesion\d+_trifurcationSegments$/.test(key)) return "چَند سِگمِنتِ سَه‌شاخِگی تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارد؟";
     if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
@@ -641,6 +642,7 @@
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "کولاترال bridging وجود دارد؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "distalSegmentVisible", prompt: "اولین سگمنت بعد از انسداد دیده می‌شود؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "distalVisibility", prompt: "چند سگمنت دیستال پنهان؟", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "شاخه در محل انسداد؟", type: "text", parent: k + "totalOcclusion" });
       questions.push({ key: k + "trifurcation", prompt: "سه‌شاخه؟", type: "yesno" });
