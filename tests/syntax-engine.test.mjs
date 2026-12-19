@@ -160,3 +160,60 @@ test("aorto-ostial segment 6 scores when double ostium is confirmed", () => {
   });
   assert.equal(result.score,8);
 });
+
+test("stenosis percentage outside 0–100 is rejected", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:120, vesselDiameterAtLeast15:true, segments:["5"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/درصد تنگی باید بین صفر تا ۱۰۰/);
+});
+
+test("duplicate segments within one lesion are rejected", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["6","6"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/سگمنت تکراری/);
+});
+
+test("total occlusion cannot include distal unseen segments as lesion segments", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:100, vesselDiameterAtLeast15:true, segments:["1","2"],
+      isTotalOcclusion:true, occlusionAge:"unknown", bluntStump:true,
+      bridgingCollaterals:false, sideBranchAtOcclusion:"none", nonVisibleSegments:1,
+      features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/فقط سگمنت شروع انسداد/);
+});
+
+test("missing diffuse-disease input is rejected rather than assumed empty", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
+      isTotalOcclusion:false, features:noFeatures()
+    }]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/بیماری منتشر باید مشخص شوند/);
+});
