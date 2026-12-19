@@ -217,3 +217,24 @@ test("missing diffuse-disease input is rejected rather than assumed empty", () =
   assert.equal(result.score,null);
   assert.match(result.errors.join(" "),/بیماری منتشر باید مشخص شوند/);
 });
+
+
+test("trifurcation diseased-segment count must match segments at the selected junction", () => {
+  const features = noFeatures();
+  Object.assign(features,{
+    trifurcation:true,
+    trifurcationDiseasedSegments:2,
+    trifurcationJunction:"5/6/11/12"
+  });
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
+      isTotalOcclusion:false, features
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"incomplete");
+  assert.equal(result.score,null);
+  assert.match(result.errors.join(" "),/تعداد سگمنت‌های سه‌شاخه/);
+});
