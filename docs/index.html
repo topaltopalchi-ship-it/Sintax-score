@@ -288,15 +288,15 @@
   // Keep the original dictation separately; this normalized text is only for extraction.
   function canonicalizeClinicalSpeech(value) {
     return normalizeSpeech(value)
-      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|\\blesions?\\b)/gi, "ضایعه")
-      .replace(/(?:استنوز|استنوسیس|\\bstenosis\\b|\\bstenoses\\b)/gi, "تنگی")
-      .replace(/(?:اوکلوژن|\\bocclusions?\\b)/gi, "انسداد")
-      .replace(/\\bCTO\\b/gi, "انسداد مزمن کامل")
-      .replace(/(?:بایفورکیشن|\\bbifurcation\\b)/gi, "دوشاخه")
-      .replace(/(?:تری.?فورکیشن|\\btrifurcation\\b)/gi, "سه شاخه")
-      .replace(/\\bcalcification\\b/gi, "کلسیفیکاسیون")
-      .replace(/\\bthrombus\\b/gi, "ترومبوز")
-      .replace(/\\btortuosity\\b/gi, "تورتوزیتی");
+      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|\blesions?\b)/gi, "ضایعه")
+      .replace(/(?:استنوز|استنوسیس|\bstenosis\b|\bstenoses\b)/gi, "تنگی")
+      .replace(/(?:اوکلوژن|\bocclusions?\b)/gi, "انسداد")
+      .replace(/\bCTO\b/gi, "انسداد مزمن کامل")
+      .replace(/(?:بایفورکیشن|\bbifurcation\b)/gi, "دوشاخه")
+      .replace(/(?:تری.?فورکیشن|\btrifurcation\b)/gi, "سه شاخه")
+      .replace(/\bcalcification\b/gi, "کلسیفیکاسیون")
+      .replace(/\bthrombus\b/gi, "ترومبوز")
+      .replace(/\btortuosity\b/gi, "تورتوزیتی");
   }
   function extractNarrativeLesionCount(text) {
     const value = canonicalizeClinicalSpeech(text).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
