@@ -100,19 +100,11 @@
   </section>
   <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
 </main>
-<script src="./tts/voice-engine.js?v=parisa-v1-23"></script>
+<script src="./tts/voice-engine.js?v=parisa-v1-24"></script>
 <script>
 (() => {
-  // Reload once when the updated service worker takes control, so an old
-  // in-memory TTS worker (e.g. the previous Amir engine) cannot keep speaking.
-  let reloadedForUpdatedWorker = false;
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (reloadedForUpdatedWorker) return;
-      reloadedForUpdatedWorker = true;
-      window.location.reload();
-    });
-  }
+  // Do not reload on service-worker controller changes: doing so can interrupt
+  // the first model download and restart it from the beginning.
   const $ = id => document.getElementById(id);
   const status = (message) => { $("voiceStatus").textContent = message; };
   const syntaxEnginePromise = import("./syntax-engine.js").then(module => module).catch(error => ({ loadError:error }));
@@ -975,7 +967,6 @@
   });
   window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
   window.PersianTTS.restore().then(syncTtsControls).catch(() => syncTtsControls(false));
-  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=53", { updateViaCache: "none" }).catch(() => {}));
 })();
 </script>
 <footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0 · اجرای آفلاین روی دستگاه</footer>
