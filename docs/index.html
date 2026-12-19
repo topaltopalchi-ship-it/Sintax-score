@@ -473,6 +473,8 @@
     if(parsed.diffuseDiseaseNegative) answers.diffuseDiseaseSegments="هیچ‌کدام";
     else if(Array.isArray(parsed.diffuseSegments) && parsed.diffuseSegments.length)
       answers.diffuseDiseaseSegments=parsed.diffuseSegments.join(",");
+    if(parsed.firstVisibleSegment)
+      $("report").value += ($("report").value?"\n":"")+"اولین بخش دیستال قابل مشاهده پس از انسداد: "+parsed.firstVisibleSegment+" (این بخش به‌عنوان ضایعهٔ جداگانه ثبت نشد).";
     if(parsed.diffuseSegmentsExcludedByTotalOcclusion?.length)
       $("report").value += ($("report").value?"\n":"")+"هشدار SYNTAX: سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsExcludedByTotalOcclusion.join("، ")+" به‌علت وجود انسداد کامل در همان رگ، طبق تعریف رسمی امتیازدهی نشدند.";
     if(parsed.diffuseSegmentsUnmapped?.length)
