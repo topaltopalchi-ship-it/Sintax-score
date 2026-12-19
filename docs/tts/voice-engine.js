@@ -176,8 +176,8 @@
       try { await navigator.storage.persist(); } catch (_) {}
     }
     const estimate = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
-    if (estimate && estimate.quota - (estimate.usage || 0) < TOTAL_BYTES * 1.2)
-      throw new Error("فضای خالی گوشی کافی نیست؛ دست‌کم ۴۰ مگابایت فضای آزاد لازم است.");
+    if (estimate && estimate.quota - (estimate.usage || 0) < (TOTAL_BYTES + 34 * 1024 * 1024) * 1.2)
+      throw new Error("فضای خالی گوشی کافی نیست؛ دست‌کم ۷۵ مگابایت فضای آزاد لازم است.");
     const cache = await caches.open(CACHE_NAME);
     setProgress(0);
     for (let i = 0; i < ASSETS.length; i++) await cacheAsset(cache, ASSETS[i], i);
