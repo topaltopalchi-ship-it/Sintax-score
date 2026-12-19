@@ -558,7 +558,8 @@
     const heard=normalizeSpeech(value);
     if(!heard)return;
     if(!sessionActive){
-      if(heard.includes("سینتکس")||heard.toLowerCase().includes("syntax")){
+      const wakeWord=heard.toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+      if(/سینت(?:ا)?کس/.test(wakeWord)||wakeWord.includes("syntax")||wakeWord.includes("sintax")){
         sessionActive=true;answers={};
         questions=[{key:"lesionNarrative",prompt:"بِفَرمایید، تَمامِ تَنگی‌ها را یک‌جا توضیح بِدَهید؛ دَر پایان بِگویید: پایانِ توضیحات.",type:"dictation"}];
         questionIndex=0;renderQuestion(questions[0]);speakPrompt(questions[0].prompt);
