@@ -30,7 +30,7 @@
   async function ensureServiceWorker() {
     if (!("serviceWorker" in navigator) || !("caches" in window))
       throw new Error("مرورگر از ذخیره‌سازی آفلاین پشتیبانی نمی‌کند.");
-    await navigator.serviceWorker.register("./sw.js");
+    await navigator.serviceWorker.register("./sw.js?v=18", { updateViaCache: "none" });
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
       await new Promise(resolve => {
