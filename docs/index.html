@@ -102,6 +102,7 @@
   // Do not reload on service-worker controller changes: doing so can interrupt
   // the first model download and restart it from the beginning.
   const $ = id => document.getElementById(id);
+  const reportSink = { value: "" }; // No report/history UI or persistence.
   const status = (message) => { $("voiceStatus").textContent = correctPersianPrompt(message); };
   const speechDebug = (entry) => { const box=$("speechDebug"); if(!box)return; const lines=(box.value?box.value.split("\n"):[]); lines.push(JSON.stringify({time:new Date().toISOString().slice(11,23),...entry})); box.value=lines.slice(-35).join("\n"); box.scrollTop=box.scrollHeight; };
   document.addEventListener("click", event => { if(event.target && event.target.id==="clearSpeechDebug" && $("speechDebug")) $("speechDebug").value=""; });
@@ -542,15 +543,15 @@
     else if(Array.isArray(parsed.diffuseSegments) && parsed.diffuseSegments.length)
       answers.diffuseDiseaseSegments=parsed.diffuseSegments.join(",");
     if(parsed.firstVisibleSegment)
-      $("report").value += ($("report").value?"\n":"")+"اولین بخش دیستال قابل مشاهده پس از انسداد: "+parsed.firstVisibleSegment+" (این بخش به‌عنوان ضایعهٔ جداگانه ثبت نشد).";
+      reportSink.value += (reportSink.value?"\n":"")+"اولین بخش دیستال قابل مشاهده پس از انسداد: "+parsed.firstVisibleSegment+" (این بخش به‌عنوان ضایعهٔ جداگانه ثبت نشد).";
     if(parsed.diffuseSegmentsExcludedByTotalOcclusion?.length)
-      $("report").value += ($("report").value?"\n":"")+"هشدار SYNTAX: سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsExcludedByTotalOcclusion.join("، ")+" به‌علت وجود انسداد کامل در همان رگ، طبق تعریف رسمی امتیازدهی نشدند.";
+      reportSink.value += (reportSink.value?"\n":"")+"هشدار SYNTAX: سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsExcludedByTotalOcclusion.join("، ")+" به‌علت وجود انسداد کامل در همان رگ، طبق تعریف رسمی امتیازدهی نشدند.";
     if(parsed.diffuseSegmentsUnmapped?.length)
-      $("report").value += ($("report").value?"\n":"")+"نیازمند بازبینی پزشک: رگِ مربوط به سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsUnmapped.join("، ")+" از گفتار مشخص نشد؛ این سگمنت‌ها خودکار امتیاز نگرفتند.";
+      reportSink.value += (reportSink.value?"\n":"")+"نیازمند بازبینی پزشک: رگِ مربوط به سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsUnmapped.join("، ")+" از گفتار مشخص نشد؛ این سگمنت‌ها خودکار امتیاز نگرفتند.";
     if(!canMapToLesions){
     answers.narrativeLesionDetails=parsed.lesions;
       const candidates=parsed.lesions.map(l=>"بخش "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-      $("report").value += ($("report").value?"\n":"")+"بخش‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"بخش مشخصی استخراج نشد.")+(parsed.mappingAmbiguous?"\nتوجه: رابطهٔ تعداد ضایعات و بخش‌های درگیر قطعی نیست؛ ممکن است ضایعات سریال، متوالی یا دوشاخه باشند. نرم‌افزار آن‌ها را خودکار ادغام یا تفکیک نکرده است؛ تعداد و محل هر ضایعه باید تأیید شود.":"");
+      reportSink.value += (reportSink.value?"\n":"")+"بخش‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"بخش مشخصی استخراج نشد.")+(parsed.mappingAmbiguous?"\nتوجه: رابطهٔ تعداد ضایعات و بخش‌های درگیر قطعی نیست؛ ممکن است ضایعات سریال، متوالی یا دوشاخه باشند. نرم‌افزار آن‌ها را خودکار ادغام یا تفکیک نکرده است؛ تعداد و محل هر ضایعه باید تأیید شود.":"");
       return;
     }
     for(let i=0;i<count;i++){
@@ -583,7 +584,7 @@
     const preview=parsed.lesions.map((l,i)=>"ضایعه "+(i+1)+": "+(l.vessel||"رگ نامشخص")+"، بخش "+l.segment+
       (l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+
       (l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-    $("report").value += ($("report").value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"بخش مشخصی با اطمینان استخراج نشد.");
+    reportSink.value += (reportSink.value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"بخش مشخصی با اطمینان استخراج نشد.");
   }
   function addLeftMainQuestions() {
     // Ask only for left-main fields not already extracted from the physician's dictation.
@@ -706,7 +707,7 @@
     } else {
       value.textContent="محاسبه انجام نشد؛ اطلاعات ناقص است.";
       details.textContent=result.errors.join("\n");
-      speakPrompt("پرسش‌ها تمام شد، اما اطلاعات لازم برای محاسبه کامل نیست. موارد ناقص در گزارش نمایش داده شد.");
+      speakPrompt("پرسش‌ها تمام شد، اما اطلاعات لازم برای محاسبه کامل نیست. موارد ناقص در بخش نتیجه نمایش داده شد.");
     }
   }
   function vesselNameForSegments(value) {
@@ -730,7 +731,7 @@
         renderQuestion(null);
         const summary = questions.filter(q => answers[q.key] !== undefined)
           .map(q => q.key + ": " + answers[q.key]).join("\n");
-        $("report").value += ($("report").value ? "\n\n" : "") +
+        reportSink.value += (reportSink.value ? "\n\n" : "") +
           "داده‌های ورودی SYNTAX (صرفاً ثبت اولیه و نیازمند بازبینی پزشک):\n" + summary;
         finishScoring();
         return;
