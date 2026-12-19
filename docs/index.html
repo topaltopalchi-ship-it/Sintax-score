@@ -115,7 +115,7 @@
   }
   const $ = id => document.getElementById(id);
   const status = (message) => { $("voiceStatus").textContent = message; };
-  const syntaxEnginePromise = import("./syntax-engine.js?v=23").then(module => module).catch(error => ({ loadError:error }));
+  const syntaxEnginePromise = import("./syntax-engine.js").then(module => module).catch(error => ({ loadError:error }));
 
   // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
   function correctPersianPrompt(text) {
@@ -170,7 +170,7 @@
     else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
     else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
-    else if(q.type==="number"){for(let n=0;n<=30;n++)add(String(n),String(n));}
+    else if(q.type==="number"){if(q.key.endsWith("_trifurcationSegments")){for(let n=1;n<=4;n++)add(String(n),String(n));}else{for(let n=0;n<=30;n++)add(String(n),String(n));}}
     else if(q.type==="segments"){
       const selected=new Set();
       const allowed=["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"];
@@ -426,6 +426,7 @@
       questions.push({ key: k + "bifurcationAngle", prompt: "اَگَر ضایِعِه دَر مَحَلِ دوشاخه اَست، آیا زاویِهٔ بَینِ شاخِه‌ها کَمْتَر اَز هَفْتاد دَرَجِه اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno", parent: k + "bifurcation" });
       questions.push({ key: k + "bifurcationJunction", prompt: "مَحَلِ دوشاخه کُدام اَست؟", type: "junction", parent: k + "bifurcation", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
       questions.push({ key: k + "aortoOstial", prompt: "آیا ضایِعِه آئورْتوستِئال اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
+      questions.push({ key: k + "aortoOstialDoubleOstium", prompt: "آیا این ضایِعِه دَر رَگِ دارایِ دو دَهانهٔ مُستَقِل قَرار دارَد؟", type: "yesno", parent: k + "aortoOstial" });
       questions.push({ key: k + "tortuosity", prompt: "آیا قَبْل اَز ضایِعِه، پیچ‌خُوردِگیِ شَدیدِ رَگ وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "length20", prompt: "آیا طولِ ضایِعِه بیش اَز بیسْت میلی‌مِتْر اَست؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
       questions.push({ key: k + "calcification", prompt: "آیا کَلْسیفیکاسیونِ شَدید وُجود دارَد؟ «بَله» یا «خِیرْ»؟", type: "yesno" });
@@ -466,6 +467,7 @@
         nonVisibleSegments:answers[p+"distalVisibility"]===undefined?undefined:Number(answers[p+"distalVisibility"]),
         features:{
           aortoOstial:answers[p+"aortoOstial"]===undefined?undefined:yes(answers[p+"aortoOstial"]),
+          aortoOstialDoubleOstium:answers[p+"aortoOstialDoubleOstium"]===undefined?undefined:yes(answers[p+"aortoOstialDoubleOstium"]),
           severeTortuosity:answers[p+"tortuosity"]===undefined?undefined:yes(answers[p+"tortuosity"]),
           lesionLengthOver20mm:answers[p+"length20"]===undefined?undefined:yes(answers[p+"length20"]),
           heavyCalcification:answers[p+"calcification"]===undefined?undefined:yes(answers[p+"calcification"]),
@@ -525,6 +527,7 @@
       const lesionPrefix = q.key.match(/^(lesion\d+_)/)?.[1];
       if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
       if (q.parent && answers[q.parent] !== "بله") continue;
+      if (q.key.endsWith("_aortoOstialDoubleOstium")) {\n        const prefix=q.key.replace("_aortoOstialDoubleOstium","_");\n        const segs=String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());\n        if (segs.some(x=>["1","5"].includes(x)) || !segs.some(x=>["6","11"].includes(x))) continue;\n      }
       if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
         const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
         if (answers[prefix + "totalOcclusion"] === "بله" &&
