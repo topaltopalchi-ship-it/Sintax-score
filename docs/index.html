@@ -167,7 +167,7 @@
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
-    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.placeholder="درصد دقیق، از صفر تا صد";}
+    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
     else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
     else if(q.type==="number"){for(let n=0;n<=30;n++)add(String(n),String(n));}
@@ -432,7 +432,7 @@
     }
     questions.push({
       key: "diffuseDiseaseSegments",
-      prompt: "بَخش‌هایِ دیسْتال با قُطْرِ رَگِ کَمْتَر اَز ۲ میلی‌مِتْر دَر حَدّاقَل ۷۵٪ طول را اِنْتِخاب کُنید؛ یا «هیچ‌کُدام».",
+      prompt: "هَر بَخشی را که حَدّاقَل ۷۵٪ طولِ آن قُطْرِ کَمْتَر اَز ۲ میلی‌مِتْر دارَد اِنْتِخاب کُنید؛ یا «هیچ‌کُدام».",
       type: "segments"
     });
   }
@@ -469,11 +469,11 @@
           lesionLengthOver20mm:answers[p+"length20"]===undefined?undefined:yes(answers[p+"length20"]),
           heavyCalcification:answers[p+"calcification"]===undefined?undefined:yes(answers[p+"calcification"]),
           thrombus:answers[p+"thrombus"]===undefined?undefined:yes(answers[p+"thrombus"]),
-          bifurcation:answers[p+"bifurcation"]===undefined?undefined:yes(answers[p+"bifurcation"]),
+          bifurcation:answers[p+"bifurcation"]===undefined?false:yes(answers[p+"bifurcation"]),
           medina:answers[p+"medina"],
           bifurcationAngleLess70:answers[p+"bifurcationAngle"]===undefined?undefined:yes(answers[p+"bifurcationAngle"]),
           bifurcationJunction:answers[p+"bifurcationJunction"],
-          trifurcation:answers[p+"trifurcation"]===undefined?undefined:yes(answers[p+"trifurcation"]),
+          trifurcation:answers[p+"trifurcation"]===undefined?false:yes(answers[p+"trifurcation"]),
           trifurcationDiseasedSegments:answers[p+"trifurcationSegments"]===undefined?undefined:Number(answers[p+"trifurcationSegments"]),
           trifurcationJunction:answers[p+"trifurcationJunction"]
         }
