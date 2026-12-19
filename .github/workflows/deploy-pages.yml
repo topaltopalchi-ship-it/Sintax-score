@@ -68,8 +68,10 @@ jobs:
           grep -Fq '"<pad>", "<bos>", "<eos>", "<sp>", "<unk>"' docs/tts/parisa-worker.js
           ! grep -qi 'mana' docs/tts/parisa-worker.js
           grep -Fq 'Powered by tiny-ava' docs/index.html
-          echo "4e387b2f28a6d65916ed7c33ecdac4428135e9adfc13e1734b77592e6993a340  docs/tts-model/tiny-ava-parisa.onnx" | sha256sum -c -
-          sha256sum docs/tts-model/g2p_encoder.onnx docs/tts-model/g2p_decoder.onnx
+          test "$(git hash-object docs/tts-model/g2p_encoder.onnx)" = "74359b2e0b485e6d6aa2d1d65c3043eb4b06f5f0"
+          test "$(git hash-object docs/tts-model/g2p_decoder.onnx)" = "40bdf1fad1ce2dad15bd39c624de360cac0d5aaa"
+          test "$(git hash-object docs/tts-model/tiny-ava-parisa.onnx)" = "92f29f7b1beb03b52ee149d6e9124375491f94d4"
+          test "$(git hash-object docs/tts-model/tiny-ava-parisa.json)" = "eafc082b6772cf83662afefa5866e0acf24021c0"
           du -sh docs/tts-model docs/tts/onnxruntime
 
       - name: Upload static site
