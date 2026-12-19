@@ -327,7 +327,15 @@
       .replace(/[،؛]/g,",");
     const segmentNumberWords={"شانزده":"16","پانزده":"15","چهارده":"14","سیزده":"13","دوازده":"12","یازده":"11","ده":"10","نه":"9","هشت":"8","هفت":"7","شش":"6","شیش":"6","پنج":"5","چهار":"4","سه":"3","دو":"2","یک":"1","اول":"1","دوم":"2"};
     const segmentRe=/(?:بخش(?:‌های)?|سگمنت(?:‌های)?|سگمان(?:‌های)?|segment|seg)\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|1[0-6]|[1-9]|شانزده|پانزده|چهارده|سیزده|دوازده|یازده|ده|نه|هشت|هفت|شش|شیش|پنج|چهار|سه|دو|یک|اول|دوم)/ig;
-    const segmentMatches=[...normalized.matchAll(segmentRe)];
+    const rawSegmentMatches=[...normalized.matchAll(segmentRe)];
+    // "first visible distal segment" is CTO anatomy metadata, not a second lesion.
+    // Exclude only the segment number explicitly attached to that phrase.
+    const firstVisibleSegmentMatches=[...normalized.matchAll(/(?:اولین|نخستین|اول)\s*(?:بخش|سگمنت|سگمان|segment)\s*(?:دیستال\s*)?(?:قابل\s*(?:مشاهده|رؤیت)|مشاهده\s*شده)\s*(?:،|:|-)?\s*(?:بخش|سگمنت|سگمان|segment)\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|1[0-6]|[1-9]|شانزده|پانزده|چهارده|سیزده|دوازده|یازده|ده|نه|هشت|هفت|شش|شیش|پنج|چهار|سه|دو|یک|اول|دوم)/ig)];
+    const firstVisibleSegmentRanges=firstVisibleSegmentMatches.map(m=>({start:m.index,end:m.index+m[0].length}));
+    const segmentMatches=rawSegmentMatches.filter(m=>!firstVisibleSegmentRanges.some(r=>m.index>=r.start&&m.index<r.end));
+    const firstVisibleSegment=firstVisibleSegmentMatches.length
+      ? (segmentNumberWords[firstVisibleSegmentMatches[0][1]] || firstVisibleSegmentMatches[0][1]).toLowerCase()
+      : null;
     const vesselRe=[
       ["LAD",/\bLAD\b|\bleft anterior descending\b|ال\s*ای\s*دی/ig],
       ["LCX",/\bLCX\b|\bCx\b|\bleft circumflex\b|ال\s*سی\s*ایکس/ig],
@@ -458,7 +466,7 @@
     const diffuseSegments = diffuseSegmentDetails
       .filter(d=>d.vessel && !totallyOccludedVessels.has(d.vessel)).map(d=>d.segment);
     const diffuseDiseaseNegative = /(?:بدون|فاقد)\s*(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)|(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)\s*(?:وجود\s*ندارد|ندارد|نیست|مشاهده\s*نمی\s*شود)|no\s+diffuse\s+disease|no\s+small\s+vessel\s+disease/i.test(normalized);
-    return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseDiseaseNegative,diffuseSegments:[...new Set(diffuseSegments)],diffuseSegmentsExcludedByTotalOcclusion:[...new Set(diffuseSegmentsExcludedByTotalOcclusion)],diffuseSegmentsUnmapped:[...new Set(diffuseSegmentsUnmapped)]};
+    return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),firstVisibleSegment,dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseDiseaseNegative,diffuseSegments:[...new Set(diffuseSegments)],diffuseSegmentsExcludedByTotalOcclusion:[...new Set(diffuseSegmentsExcludedByTotalOcclusion)],diffuseSegmentsUnmapped:[...new Set(diffuseSegmentsUnmapped)]};
   }
   function applyNarrativeExtraction(parsed,count) {
     const canMapToLesions = parsed.lesions.length === count && parsed.mappingAmbiguous !== true;
