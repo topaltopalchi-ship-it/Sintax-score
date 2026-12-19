@@ -117,3 +117,17 @@ test("vessels below 1.5 mm are excluded from the score", () => {
   assert.equal(result.score,0);
   assert.equal(result.excludedLesions,1);
 });
+
+test("stenosis below 50 percent is excluded without requiring vessel diameter", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:40, segments:["5"], isTotalOcclusion:false,
+      features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"prototype_calculation");
+  assert.equal(result.score,0);
+  assert.equal(result.excludedLesions,1);
+});
