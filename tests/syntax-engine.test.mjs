@@ -16,7 +16,7 @@ test("right-dominant left-main lesion uses weight 5 × 2", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
     lesions:[{
-      stenosisPercent:80, vesselDiameterMm:2.5, segments:["5"],
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
       isTotalOcclusion:false, features:noFeatures()
     }],
     diffuseDiseaseSegments:[]
@@ -29,7 +29,7 @@ test("left-dominant left-main lesion uses weight 6 × 2", () => {
   const result = calculateSyntaxScoreI({
     dominance:"left",
     lesions:[{
-      stenosisPercent:80, vesselDiameterMm:2.5, segments:["5"],
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
       isTotalOcclusion:false, features:noFeatures()
     }],
     diffuseDiseaseSegments:[]
@@ -42,7 +42,7 @@ test("total occlusion applies ×5 and documented CTO modifiers", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
     lesions:[{
-      stenosisPercent:100, vesselDiameterMm:2.5, segments:["1"],
+      stenosisPercent:100, vesselDiameterAtLeast15:true, segments:["1"],
       isTotalOcclusion:true, occlusionAge:"unknown", bluntStump:true,
       bridgingCollaterals:false, sideBranchAtOcclusion:"small", nonVisibleSegments:2,
       features:noFeatures()
@@ -63,7 +63,7 @@ test("bifurcation uses Medina class and angle modifier", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
     lesions:[{
-      stenosisPercent:70, vesselDiameterMm:2.0, segments:["7"],
+      stenosisPercent:70, vesselDiameterAtLeast15:true, segments:["7"],
       isTotalOcclusion:false, features
     }],
     diffuseDiseaseSegments:[]
@@ -81,7 +81,7 @@ test("trifurcation adds points based on diseased segment count", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
     lesions:[{
-      stenosisPercent:80, vesselDiameterMm:2.0, segments:["5"],
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["5"],
       isTotalOcclusion:false, features
     }],
     diffuseDiseaseSegments:[]
@@ -101,4 +101,19 @@ test("missing vessel diameter blocks score instead of assuming eligibility", () 
   assert.equal(result.status,"incomplete");
   assert.equal(result.score,null);
   assert.match(result.errors.join(" "),/قطر مرجع رگ/);
+});
+
+
+test("vessels below 1.5 mm are excluded from the score", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:false, segments:["5"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"prototype_calculation");
+  assert.equal(result.score,0);
+  assert.equal(result.excludedLesions,1);
 });
