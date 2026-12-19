@@ -699,6 +699,8 @@
     }
     if (q.type === "dictation") return heard.trim();
     if (q.type === "occlusionAge") {
+      // The on-screen choices submit canonical values directly; accept them before speech parsing.
+      if (["over3months","under3months","unknown"].includes(heard.trim())) return heard.trim();
       const normalized=normalizeSpeech(low).replace(/[،,؛.!؟?]/g," ").replace(/\s+/g," ").trim();
       if(normalized.includes("نامشخص")||normalized.includes("نمی دانم")||normalized.includes("نامعلوم")) return "unknown";
       if(normalized.includes("بیش از سه")||normalized.includes("بیشتر از سه")||normalized.includes("مزمن")||normalized.includes("قدیمی")) return "over3months";
