@@ -108,7 +108,14 @@
     if (worker) return workerReady;
     worker = new Worker("./tts/parisa-worker.js");
     workerReady = new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error("راه‌اندازی صدای پریسا بیش از حد طول کشید.")), 90000);
+      const timeout = setTimeout(() => {
+        if (!engineReady) {
+          if (worker) worker.terminate();
+          worker = null;
+          workerReady = null;
+          reject(new Error("راه‌اندازی صدای پریسا بیش از حد طول کشید."));
+        }
+      }, 90000);
       worker.onmessage = event => {
         const msg = event.data || {};
         if (msg.type === "status") {
@@ -135,7 +142,13 @@
           });
         } else if (msg.type === "error") {
           const error = new Error(msg.message || "خطای موتور گفتار پریسا");
-          if (!engineReady) { clearTimeout(timeout); reject(error); }
+          if (!engineReady) {
+            clearTimeout(timeout);
+            if (worker) worker.terminate();
+            worker = null;
+            workerReady = null;
+            reject(error);
+          }
           if (pending && (msg.id === undefined || msg.id === pending.id)) {
             pending.reject(error); pending = null;
           }
@@ -145,7 +158,12 @@
       worker.onerror = event => {
         clearTimeout(timeout);
         const error = new Error(event.message || "خطای اجرای Worker پریسا");
-        if (!engineReady) reject(error);
+        if (!engineReady) {
+          if (worker) worker.terminate();
+          worker = null;
+          workerReady = null;
+          reject(error);
+        }
         if (pending) { pending.reject(error); pending = null; }
       };
     });
