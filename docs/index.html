@@ -137,8 +137,8 @@
       .replace(/اَلْگوی/g, "اُلگوی");
   }
 
-  // Guided intake follows the official SYNTAX Score question structure.
-  // This prototype records answers only; it does not calculate a clinical score.
+  // Guided intake follows the SYNTAX Score I question structure.
+  // The linked engine returns a prototype calculation only; it is not clinically validated.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, lastHeard = "";
   let sessionActive = false, questionIndex = -1, questions = [], answers = {};
