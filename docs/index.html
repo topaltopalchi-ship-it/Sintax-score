@@ -214,15 +214,19 @@
     if(q.key==="lesionNarrative"){
       answers.narrativeParsed=parseNarrativeLesions(answer);
       answers.narrativeLesionCount=answers.narrativeParsed.explicitCount;
-      questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ» را اِنْتِخاب کُنید.",type:"dominance"});
+      if(answers.narrativeParsed.dominance) answers.dominance=answers.narrativeParsed.dominance;
+      questions=[];
+      if(!answers.dominance) questions.push({key:"dominance",prompt:"خون‌رَسانیِ غالِبِ قَلْب اَز کُدام طَرَف اَست؟ «راست» یا «چَپ»؟",type:"dominance"});
+      if(answers.narrativeLesionCount){
+        addLesionQuestions(Number(answers.narrativeLesionCount));
+        applyNarrativeExtraction(answers.narrativeParsed,Number(answers.narrativeLesionCount));
+      } else {
+        questions.push({key:"lesionCount",prompt:"تِعدادِ ضایِعاتِ واجِدِ شَرایط چَند تاست؟ فَقَط عَدَد را بِگویید.",type:"count"});
+      }
+      questionIndex=-1;
       askNext();return;
     }
     if(q.key==="dominance"){
-      if(answers.narrativeLesionCount){
-        questions.push({key:"confirmNarrativeLesionCount",prompt:"تِعدادِ ضایِعات " + answers.narrativeLesionCount + " تا اَست؛ دُرُست اَست؟ بَله یا خِیرْ؟",type:"yesno"});
-      } else {
-        questions.push({key:"lesionCount",prompt:"چَند ضایِعِه وُجود دارَد؟ فَقَط عَدَد را بِگویید.",type:"count"});
-      }
       askNext();return;
     }
     if(q.key==="confirmNarrativeLesionCount"){
@@ -355,7 +359,11 @@
         tortuosity:yesNo(/پیچ.?خوردگی شدید|تورتوزیتی شدید|severe tortuosity/,/بدون پیچ.?خوردگی شدید|تورتوزیتی شدید ندارد|پیچ.?خوردگی شدید ندارد/)
       };
     });
-    return {lesions,explicitCount:extractNarrativeLesionCount(normalized)};
+    const dominanceMatch=normalized.match(/(?:غالب(?:یت)?|dominance)[^،؛.]{0,35}?(راست|چپ)|\b(right|left)\s*(?:dominance|dominant)\b/i) ||
+      normalized.match(/(?:کرونرِ?\s*)?(راست|چپ)\s*غالب/i);
+    const dominanceWord=dominanceMatch ? (dominanceMatch[1] || dominanceMatch[2]) : null;
+    const dominance=dominanceWord ? (/^(راست|right)$/i.test(dominanceWord) ? "راست غالب" : "چپ غالب") : null;
+    return {lesions,explicitCount:extractNarrativeLesionCount(normalized),dominance};
   }
   function applyNarrativeExtraction(parsed,count) {
     const canMapToLesions = parsed.lesions.length === count;
