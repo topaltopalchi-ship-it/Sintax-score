@@ -752,13 +752,13 @@
             !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
       }
       if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
-      if(q.type==="stenosis" && /^lesion\\d+_stenosisPercent$/.test(q.key)){
-        const lesionNo=q.key.match(/^lesion(\\d+)_/)[1];
+      if(q.type==="stenosis" && /^lesion\d+_stenosisPercent$/.test(q.key)){
+        const lesionNo=q.key.match(/^lesion(\d+)_/)[1];
         const vessel=vesselNameForSegments(answers["lesion"+lesionNo+"_segments"]);
         q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ درصد تنگی؟";
       }
-      if(q.type==="yesno" && /^lesion\\d+_vesselDiameterAtLeast15$/.test(q.key)){
-        const lesionNo=q.key.match(/^lesion(\\d+)_/)[1];
+      if(q.type==="yesno" && /^lesion\d+_vesselDiameterAtLeast15$/.test(q.key)){
+        const lesionNo=q.key.match(/^lesion(\d+)_/)[1];
         const vessel=vesselNameForSegments(answers["lesion"+lesionNo+"_segments"]);
         q.prompt="ضایعه "+lesionNo+" در "+vessel+"؛ قُطر رگ حداقل ۱٫۵؟";
       }
