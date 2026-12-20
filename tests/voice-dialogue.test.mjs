@@ -324,7 +324,7 @@ assert.match(main, /if\(check\.group===\"report-check\"\)/,
 
 const parsedEchoFields = reportParseSectionFields("history", "اندازه بطن چپ در اکو: طبیعی؛ کسر جهشی اکو: ۵۵ درصد؛ فشار سیستولیک: ۱۲۰؛ فشار دیاستولیک: ۸۰");
 assert.deepEqual(parsedEchoFields.fields.map(field => [field.key, field.value]), [
-  ["lvSize", "طبیعی"], ["ef", "۵۵ درصد"], ["sys", "۱۲۰"], ["dias", "۸۰"]
+  ["lvSize", "طبیعی"], ["ef", "55 درصد"], ["sys", "120"], ["dias", "80"]
 ], "Persian Echo and hemodynamic labels map to their dedicated form fields without mixing Echo EF with Other Data LVEF.");
 
 const parsedRiskFields = reportParseSectionFields("history", "عوامل خطر: دیابت، فشار خون، بدون مصرف دخانیات");
