@@ -15,6 +15,8 @@ assert.match(main, /تا آن زمان به سؤال بعدی نمی‌روم/, 
 assert.match(main, /ثبت رگ ها\|ثبت رگها\|تمام\|تموم\|پایان\|ادامه/, "The app accepts a spoken finish command for multi-vessel selection.");
 assert.match(main, /\["کرونر راست","RCA"\][\s\S]*?\["نزولی قدامی چپ","LAD"\][\s\S]*?\["سیرکومفلکس","LCX"\][\s\S]*?\["تنهٔ اصلی چپ","Left Main"\]/,
   "All four major coronary arteries remain selectable regardless of dominance.");
+assert.doesNotMatch(main, /\["راموس","شاخه اینترمدیت"\]/, "Ramus is represented as SYNTAX segment 12, not as a fifth major vessel option.");
+assert.match(main, /\["LCX","Intermediate \/ anterolateral","12"\]/, "Intermediate/anterolateral artery remains available as segment 12.");
 
 assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
 assert.match(main, /کامِلاً قَطْعْ شُدِه اَست/, "Total occlusion prompt marks final ayn with sukun to prevent an added vowel.");
