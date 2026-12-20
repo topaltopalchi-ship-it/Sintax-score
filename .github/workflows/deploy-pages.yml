@@ -57,7 +57,7 @@ jobs:
           tar -xzf onnxruntime-web-1.20.1.tgz
           cp package/dist/ort.wasm.min.js "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
           cp package/dist/ort-wasm-simd-threaded.mjs "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
-          find package/dist -maxdepth 1 -type f -name 'ort*.wasm' -exec cp {} "$GITHUB_WORKSPACE/docs/tts/onnxruntime/" \\;
+          for wasm in package/dist/ort*.wasm; do cp "$wasm" "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"; done
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort.wasm.min.js"
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.mjs"
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.wasm"
