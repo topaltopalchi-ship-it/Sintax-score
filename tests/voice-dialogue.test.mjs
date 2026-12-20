@@ -23,6 +23,7 @@ assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is 
 assert.match(main, /کامِلاً قَطْعْ شُدِه اَست/, "Total occlusion prompt marks final ayn with sukun to prevent an added vowel.");
 assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions render an integrated segment picker.");
 assert.doesNotMatch(main, /syntax-segment-map|segment-diagram|dominance-diagram-groups|<svg viewBox=/, "The SYNTAX segment question no longer renders coronary diagrams.");
+assert.doesNotMatch(html, /segment-diagram|dominance-diagram-groups|<svg viewBox=/, "The published page contains no removed coronary diagram assets.");
 assert.match(main, /className="syntax-segment-table"/, "The segment picker retains the selectable segment list.");
 assert.match(main, /heading\.textContent="سگمنت‌های درگیر را از فهرست زیر انتخاب کنید/, "The segment picker uses a text-only instruction.");
 
