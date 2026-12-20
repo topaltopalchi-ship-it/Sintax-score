@@ -109,7 +109,7 @@ assert.match(main, /سِگْمِنْتْ/);
 assert.match(main, /replace\(\/\\s\+\/g, " "\)/, "Persian prompt whitespace normalization uses a real whitespace regex.");
 assert.doesNotMatch(main, /تایم‌آی‌اِم‌آی صِفْر/);
 
-assert.match(main, /reportSectionIndex===4\?\$\("reportDictation"\)\.value/, "Findings review analyzes the current unsaved findings dictation.");
+assert.match(main, /reportSectionIndex===3\?\$\("reportDictation"\)\.value/, "Findings review analyzes the current unsaved findings dictation while the findings section is active.");
 assert.match(html, /id="reportAnalyzeFindings"/, "The angiography findings review action is available.");
 assert.match(main, /function reportFindStenosisCandidates/, "Finding extraction uses a dedicated conservative parser.");
 assert.match(main, /آیا پزشک تأیید می‌کند/, "No stenosis suggestion is written without explicit physician confirmation.");
