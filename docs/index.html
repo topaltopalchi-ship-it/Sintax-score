@@ -201,7 +201,7 @@
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
     else if(q.type==="vessels"){
       const selected=new Set();
-      const options=[["کرونر راست","RCA"],["نزولی قدامی چپ","LAD"],["سیرکومفلکس","LCX"],["تنهٔ اصلی چپ","Left Main"],["راموس","شاخه اینترمدیت"]];
+      const options=[["کرونر راست","RCA"],["نزولی قدامی چپ","LAD"],["سیرکومفلکس","LCX"],["تنهٔ اصلی چپ","Left Main"]];
       options.forEach(([label,value])=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{if(selected.has(value)){selected.delete(value);b.setAttribute("aria-pressed","false");b.classList.remove("selected");}else{selected.add(value);b.setAttribute("aria-pressed","true");b.classList.add("selected");}});choices.appendChild(b);});
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت رگ‌های انتخاب‌شده";done.addEventListener("click",()=>{if(!selected.size){status("حداقل یک رگ دارای ضایعه را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
