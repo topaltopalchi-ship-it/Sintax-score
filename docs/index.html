@@ -102,7 +102,6 @@
   // Do not reload on service-worker controller changes: doing so can interrupt
   // the first model download and restart it from the beginning.
   const $ = id => document.getElementById(id);
-  const reportSink = { value: "" }; // No report/history UI or persistence.
   const status = (message) => { $("voiceStatus").textContent = correctPersianPrompt(message); };
   const speechDebug = (entry) => { const box=$("speechDebug"); if(!box)return; const lines=(box.value?box.value.split("\n"):[]); lines.push(JSON.stringify({time:new Date().toISOString().slice(11,23),...entry})); box.value=lines.slice(-35).join("\n"); box.scrollTop=box.scrollHeight; };
   document.addEventListener("click", event => { if(event.target && event.target.id==="clearSpeechDebug" && $("speechDebug")) $("speechDebug").value=""; });
@@ -170,12 +169,7 @@
     if(!q){panel.hidden=true;return;}
     // Hard guard: never show the retired one-shot lesion dictation prompt.
     // If an old question object survives in memory, restart the step-by-step interview.
-    if(q.type==="dictation" || q.key==="lesionNarrative"){
-      answers={};
-      buildQuestions(0);
-      askNext();
-      return;
-    }
+
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
@@ -196,7 +190,7 @@
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگمِنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگمِنت را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
-    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":q.type==="dictation"?"تمامِ ضایعات و تنگی‌ها را یک‌جا شرح دهید؛ نام رگ، بخش، درصد و ویژگی‌ها را بگویید. در پایان بگویید: پایان توضیحات.":"پاسخ را وارد کنید";$("submitAnswer").textContent=q.type==="dictation"?"پایان توضیحات و ادامه":"ثبت پاسخ";}
+    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":"پاسخ را وارد کنید";$("submitAnswer").textContent="ثبت پاسخ";}
   }
   function submitAnswer(q,raw){
     if(!sessionActive||questions[questionIndex]!==q)return;
@@ -225,12 +219,7 @@
   $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
   function acceptAnswer(q,answer){
     // Reject any retired dictation answer and return to the guided interview.
-    if(q.type==="dictation" || q.key==="lesionNarrative"){
-      answers={};
-      buildQuestions(0);
-      askNext();
-      return;
-    }
+
     answers[q.key]=answer;
     if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
       const sk=q.key.replace("_totalOcclusion","_segments");
@@ -240,26 +229,10 @@
     if(q.key==="dominance" || q.key==="leftMainStenosis"){
       askNext();return;
     }
-    if(q.key==="confirmNarrativeLesionCount"){
-      if(answer==="بله"){
-        const n=Number(answers.narrativeLesionCount);questions=questions.slice(0,4);addLesionQuestions(n);
-        applyNarrativeExtraction(answers.narrativeParsed || {lesions:[]},n);
-        questions.splice(3,0,{key:"confirmNarrativeExtraction",prompt:"اطلاعات درست است؟",type:"yesno"});
-        askNext();return;
-      }
-      questions.push({key:"lesionCount",prompt:"چند ضایعه؟",type:"count"});
-      askNext();return;
-    }
-    if(q.key==="confirmNarrativeExtraction"){
-      answers.narrativeExtractionConfirmed=answer==="بله";
-      if(answer!=="بله"){
-        Object.keys(answers).filter(k=>/^lesion\d+_/.test(k)).forEach(k=>delete answers[k]);
-      }
-      askNext();return;
-    }
+
+
     if(q.key==="lesionCount"){
       const n=Number(answer);questions=questions.slice(0,questions.findIndex(x=>x.key==="lesionCount"));addLesionQuestions(n);
-      applyNarrativeExtraction(answers.narrativeParsed || {lesions:[]},n);askNext();return;
     }
     askNext();
   }
@@ -346,245 +319,6 @@
   function normalizeSpeech(value) {
     return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
       .replace(/[\u064B-\u065F]/g, "").trim();
-  }
-  // Map common Persian, English and Persianized clinical terms to stable concepts.
-  // Keep the original dictation separately; this normalized text is only for extraction.
-  function canonicalizeClinicalSpeech(value) {
-    return normalizeSpeech(value)
-      // Lesion and stenosis terminology
-      .replace(/(?:لیژن(?:ها)?|لژن(?:ها)?|لیشن(?:ها)?|ضایعه(?:ها)?|\blesions?\b)/gi, "ضایعه")
-      .replace(/(?:استنوز|استنوسیس|استنوزیس|تنگی|\bstenosis\b|\bstenoses\b)/gi, "تنگی")
-      .replace(/\bchronic\s+total\s+occlusion\b/gi, "انسداد مزمن کامل")
-      .replace(/\btotal\s+occlusion\b/gi, "انسداد کامل")
-      .replace(/(?:اوکلوژن|اکلوژن|انسداد|\bocclusions?\b)/gi, "انسداد")
-      .replace(/\bCTO\b/gi, "انسداد مزمن کامل")
-      // Coronary vessel names and common Persian pronunciations
-      .replace(/(?:ال[\s‌-]*ا[\s‌-]*ی[\s‌-]*دی|اِل[\s‌-]*اِی[\s‌-]*دی|\bLAD\b|\bleft\s+anterior\s+descending\b)/gi, "LAD")
-      .replace(/(?:ال[\s‌-]*سی[\s‌-]*ایکس|اِل[\s‌-]*سی[\s‌-]*اِکس|\bLCX\b|\bCx\b|\bleft\s+circumflex\b)/gi, "LCX")
-      .replace(/(?:آر[\s‌-]*سی[\s‌-]*ای|\bRCA\b|\bright\s+coronary(?:\s+artery)?\b)/gi, "RCA")
-      .replace(/(?:ال[\s‌-]*ام|لفت[\s‌-]*مین|\bLM\b|\bleft\s+main\b)/gi, "LM")
-      // Lesion morphology
-      .replace(/(?:بایفورکیشن|بای فورکیشن|\bbifurcation\b)/gi, "دوشاخه")
-      .replace(/(?:تری.?فورکیشن|تری فورکیشن|\btrifurcation\b)/gi, "سه شاخه")
-      .replace(/(?:کلسیفیکیشن|کلسفیکیشن|\bcalcification\b)/gi, "کلسیفیکاسیون")
-      .replace(/(?:ترومبوس|\bthrombus\b)/gi, "ترومبوز")
-      .replace(/(?:تورتوزیتی|\btortuosity\b)/gi, "تورتوزیتی")
-      .replace(/(?:دیفیوز|\bdiffuse\b)/gi, "منتشر")
-      // Segment terminology
-      .replace(/(?:سگمان|سگمنت|\bsegments?\b)/gi, "بخش");
-  }
-  function extractNarrativeLesionCount(text) {
-    const value = canonicalizeClinicalSpeech(text).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-      .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    const words = {"یک":1,"یکی":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12};
-    const m = value.match(/(?:تعداد|ضایعات|ضایعه)\s*(?:برابر|:|،|،)?\s*(\d{1,2}|یک|یکی|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)\s*(?:ضایعه|ضایعات)?/);
-    const alt = value.match(/(\d{1,2}|یک|یکی|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|یازده|دوازده)\s*(?:تا\s*)?(?:ضایعه(?:ها)?|ضایعات)/);
-    const token = (m && m[1]) || (alt && alt[1]);
-    const n = token ? (words[token] || Number(token)) : 0;
-    return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
-  }
-  function parseNarrativeLesions(text) {
-    const normalized = canonicalizeClinicalSpeech(text)
-      .replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-      .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
-      .replace(/[،؛]/g,",");
-    const segmentNumberWords={"شانزده":"16","پانزده":"15","چهارده":"14","سیزده":"13","دوازده":"12","یازده":"11","ده":"10","نه":"9","هشت":"8","هفت":"7","شش":"6","شیش":"6","پنج":"5","چهار":"4","سه":"3","دو":"2","یک":"1","اول":"1","دوم":"2"};
-    const segmentRe=/(?:بخش(?:‌های)?|سگمنت(?:‌های)?|سگمان(?:‌های)?|segment|seg)\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|1[0-6]|[1-9]|شانزده|پانزده|چهارده|سیزده|دوازده|یازده|ده|نه|هشت|هفت|شش|شیش|پنج|چهار|سه|دو|یک|اول|دوم)/ig;
-    const rawSegmentMatches=[...normalized.matchAll(segmentRe)];
-    // "first visible distal segment" is CTO anatomy metadata, not a second lesion.
-    // Exclude only the segment number explicitly attached to that phrase.
-    const firstVisibleSegmentMatches=[...normalized.matchAll(/(?:اولین|نخستین|اول)\s*(?:بخش|سگمنت|سگمان|segment)\s*(?:دیستال\s*)?(?:قابل\s*(?:مشاهده|رؤیت)|مشاهده\s*شده)\s*(?:،|:|-)?\s*(?:بخش|سگمنت|سگمان|segment)\s*(9a|10a|12a|12b|14a|14b|16a|16b|16c|1[0-6]|[1-9]|شانزده|پانزده|چهارده|سیزده|دوازده|یازده|ده|نه|هشت|هفت|شش|شیش|پنج|چهار|سه|دو|یک|اول|دوم)/ig)];
-    const firstVisibleSegmentRanges=firstVisibleSegmentMatches.map(m=>({start:m.index,end:m.index+m[0].length}));
-    const segmentMatches=rawSegmentMatches.filter(m=>!firstVisibleSegmentRanges.some(r=>m.index>=r.start&&m.index<r.end));
-    const firstVisibleSegment=firstVisibleSegmentMatches.length
-      ? (segmentNumberWords[firstVisibleSegmentMatches[0][1]] || firstVisibleSegmentMatches[0][1]).toLowerCase()
-      : null;
-    const vesselRe=[
-      ["LAD",/\bLAD\b|\bleft anterior descending\b|ال\s*ای\s*دی/ig],
-      ["LCX",/\bLCX\b|\bCx\b|\bleft circumflex\b|ال\s*سی\s*ایکس/ig],
-      ["RCA",/\bRCA\b|\bright coronary(?: artery)?\b|آر\s*سی\s*ای/ig],
-      ["LM",/\bLM\b|\bleft main\b|ال\s*ام/ig]
-    ];
-    const vesselHits=[];
-    for(const [name,re] of vesselRe){
-      re.lastIndex=0; let m;
-      while((m=re.exec(normalized))!==null) vesselHits.push({name,index:m.index});
-    }
-    vesselHits.sort((a,b)=>a.index-b.index);
-    const numberWords={"صفر":0,"یک":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"بیست":20,"سی":30,"چهل":40,"پنجاه":50,"شصت":60,"هفتاد":70,"هشتاد":80,"نود":90,"صد":100};
-    const parseNumber=value=>{
-      if(!value) return null;
-      if(/^\d+(?:\.\d+)?$/.test(value)) return Number(value);
-      if(numberWords[value]!==undefined) return numberWords[value];
-      const parts=value.trim().split(/\s+/).filter(part=>part!=="و");
-      if(parts.length>=2 && parts.length<=3 && parts.every(part=>numberWords[part]!==undefined))
-        return parts.reduce((sum,part)=>sum+numberWords[part],0);
-      return null;
-    };
-    // Multiple adjacent segment mentions in one vessel may describe one bifurcation lesion.
-    // Do not automatically equate segment mentions with lesion count in that situation.
-    const serialLesionAmbiguous=/(?:ضایعات?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|تنگی(?:‌ها)?\s*(?:سریال|متوالی|پشت\s*سر\s*هم)|serial\s+lesions?|tandem\s+lesions?|فاصله\s*(?:کمتر|بیشتر|حدود|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:برابر\s*)?(?:قطر|قطرهای)\s*(?:مرجع\s*)?(?:رگ|عروق)|(?:کمتر|بیشتر|دقیقاً)\s*(?:از\s*)?(?:سه|۳|3)\s*(?:قطر\s*)?(?:مرجع\s*)?(?:رگ|عروق)\s*فاصله)/i.test(normalized);
-    const mappingAmbiguous=serialLesionAmbiguous || segmentMatches.some((m,i)=>{
-      const nextSegmentStart=i+1<segmentMatches.length?segmentMatches[i+1].index:normalized.length;
-      const hasVesselBeforeSegment=vesselHits.some(v=>v.index<=m.index);
-      const hasVesselAfterSegmentBeforeNext=vesselHits.some(v=>v.index>m.index && v.index<nextSegmentStart);
-      // If the segment is dictated before its vessel name, do not silently
-      // attach a later vessel (or its stenosis percentage) to that segment.
-      if(!hasVesselBeforeSegment && hasVesselAfterSegmentBeforeNext) return true;
-      if(i===0) return false;
-      const previous=segmentMatches[i-1];
-      const between=normalized.slice(previous.index+previous[0].length,m.index);
-      const prevVessel=vesselHits.filter(v=>v.index<=previous.index).at(-1)?.name || null;
-      const currentVessel=vesselHits.filter(v=>v.index<=m.index).at(-1)?.name || null;
-      const joinedSegmentList=/(?:^|[,،؛\s])(?:و|and)\s*(?:(?:بخش(?:‌های)?|سگمنت(?:‌های)?|سگمان(?:‌های)?|segment|seg)\s*)?$/i.test(between) ||
-        /(?:^|[,،؛\s])(?:و|and)\s*(?:بخش|سگمنت|سگمان|segment|seg)\s*$/i.test(between);
-      return prevVessel===currentVessel && joinedSegmentList;
-    });
-    const lesions=segmentMatches.map((m,i)=>{
-      const segIndex=m.index;
-      const prevEnd=i===0?0:segmentMatches[i-1].index+segmentMatches[i-1][0].length;
-      const nextSegmentStart=i+1<segmentMatches.length?segmentMatches[i+1].index:normalized.length;
-      // Keep findings within the current segment-to-segment / vessel-to-vessel window.
-      const nextVesselStart=vesselHits.find(v=>v.index>segIndex)?.index ?? normalized.length;
-      const nextStart=Math.min(nextSegmentStart,nextVesselStart);
-      const precedingVessels=vesselHits.filter(v=>v.index<=segIndex);
-      const currentVesselStart=precedingVessels.length?precedingVessels[precedingVessels.length-1].index:0;
-      const localStart=i===0?Math.max(prevEnd,currentVesselStart):segIndex;
-      // Include words immediately before the segment (e.g. "LAD 70% stenosis, segment 6")
-      // while never crossing the previous segment or current vessel declaration.
-      const local=normalized.slice(localStart,nextStart);
-      const vessel=precedingVessels.sort((a,b)=>b.index-a.index)[0]?.name || null;
-      const percentMatch=local.match(/(\d{1,3}|(?:صفر|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه|شصت|هفتاد|هشتاد|نود|صد)(?:\s*و?\s*(?:یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده))?)\s*(?:درصد|%)/i);
-      const lengthMatch=local.match(/(?:طول|به طول|length)\s*(?:حدود|تقریباً)?\s*(\d+(?:\.\d+)?|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده|بیست|سی|چهل|پنجاه)\s*(?:میلی\s*متر|mm)/i);
-      const pm=percentMatch?parseNumber(percentMatch[1]):null;
-      const lm=lengthMatch?parseNumber(lengthMatch[1]):null;
-      const yesNo=(positive,negative)=>{
-        if(negative.test(local)) return "خیر";
-        if(positive.test(local)) return "بله";
-        return null;
-      };
-      const numberIn = re => { const hit=local.match(re); const token=hit?.slice(1).find(value=>value!==undefined && value!==null); return token!==undefined?parseNumber(token):null; };
-      const medinaMatch=local.match(/(?:مدینا|medina)\s*[:：]?\s*([01])\s*[,،.\- ]\s*([01])\s*[,،.\- ]\s*([01])/i);
-      const bifurcationJunctionMatch=local.match(/(?:محلِ?\s*دوشاخه|دوشاخه(?: درگیری)?|bifurcation)[^0-9]{0,24}((?:\d{1,2}[a-z]?\/){2}\d{1,2}[a-z]?)/i);
-      const trifurcationJunctionMatch=local.match(/(?:محلِ?\s*سه.?شاخه|سه.?شاخه(?: درگیری)?|trifurcation)[^0-9]{0,24}((?:\d{1,2}[a-z]?\/){3}\d{1,2}[a-z]?)/i);
-      const angleValue=numberIn(/(?:زاویه|angle)\s*(?:حدود|تقریباً)?\s*(\d{1,3})\s*(?:درجه|درجه‌ای|°)/i);
-      const distalCount=numberIn(/(\d{1,2}|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)\s*(?:بخش|سگمنت|سگمان|segment)\s*(?:پنهان|نامشهود|قابل مشاهده نیست|قابل رؤیت نیست|دیده نمی‌شود)|(?:تعدادِ?\s*(?:بخش‌های|بخشها|سگمنت‌های|سگمان‌های)?\s*(?:پنهان|نامشهود|غیرقابل مشاهده)\s*(?:برابر|است|:)?\s*)(\d{1,2}|یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه|ده)/i);
-      const trifurcationCount=numberIn(/(?:سه.?شاخه|trifurcation)[^،؛.]{0,50}?(\d{1,2}|یک|دو|سه|چهار)\s*(?:سگمنت|segment)/i);
-      let sideBranch=null;
-      if(/(?:بدون شاخه|هیچ شاخه(?:ای)? وجود ندارد|no side branch)/i.test(local)) sideBranch="بدون شاخه";
-      else if(/(?:فقط شاخه کوچک|small side branch)/i.test(local)) sideBranch="فقط شاخه کوچک";
-      else if(/(?:فقط شاخه بزرگ|large side branch)/i.test(local)) sideBranch="فقط شاخه بزرگ";
-      else if(/(?:هر دو اندازه|شاخه کوچک و بزرگ|both small and large)/i.test(local)) sideBranch="هر دو اندازه";
-      return {
-        segment:(segmentNumberWords[m[1]] || m[1]).toLowerCase(),vessel,stenosisPercent:pm!==null&&pm>=0&&pm<=100?pm:null,lengthMm:lm!==null&&lm>0?lm:null,
-        vesselDiameterAtLeast15:yesNo(/قطر(?: مرجع)?(?: رگ)?\s*(?:حداقل|بیشتر یا مساوی|بیش از)\s*۱?\.?۵|قطر(?: مرجع)?(?: رگ)?\s*(?:یک و نیم|یک‌ونیم)\s*(?:میلی)?/i,/قطر(?: مرجع)?(?: رگ)?\s*(?:کمتر از|زیر)\s*۱?\.?۵|قطر(?: مرجع)?(?: رگ)?\s*(?:کمتر از)?\s*(?:یک و نیم|یک‌ونیم)/i),
-        totalOcclusion:yesNo(/انسداد مزمن کامل|انسداد کامل|کاملاً مسدود|جریان(?: خون)?\s*(?:برقرار نیست|عبور نمی‌کند)|صد درصد|100\s*%/,/بدون\s*(?:انسداد(?: مزمن کامل| کامل)?|CTO)|(?:انسداد(?: مزمن کامل| کامل)?|CTO)\s*(?:ندارد|نیست|وجود ندارد|مشاهده نمی‌شود|مشاهده نشد|دیده نمی‌شود|دیده نشد)|(?:عدم وجود|عدم مشاهده|فاقد)\s*(?:انسداد(?: مزمن کامل| کامل)?|CTO)|صد درصد نیست|۱۰۰\s*درصد نیست|انسداد کامل نیست|انسداد مزمن کامل نیست|کاملاً مسدود نیست|جریان برقرار(?: است)?(?!\s*نیست)|جریان(?: خون)?\s*(?:عبور می‌کند|برقرار است)|no\s+(?:CTO|occlusion|انسداد(?: مزمن کامل| کامل)?)|without\s+(?:CTO|occlusion|انسداد(?: مزمن کامل| کامل)?)|not\s+(?:totally\s+)?occluded/),
-        occlusionAge:yesNo(/انسداد مزمن کامل|انسداد کامل|کاملاً مسدود|صد درصد|100\s*%/,/بدون\s*(?:انسداد(?: مزمن کامل| کامل)?|CTO)|(?:انسداد(?: مزمن کامل| کامل)?|CTO)\s*(?:ندارد|نیست|وجود ندارد)|(?:عدم وجود|فاقد)\s*(?:انسداد(?: مزمن کامل| کامل)?|CTO)|کاملاً مسدود نیست|no\s+(?:CTO|occlusion|انسداد(?: مزمن کامل| کامل)?)|without\s+(?:CTO|occlusion|انسداد(?: مزمن کامل| کامل)?)|not\s+(?:totally\s+)?occluded/)!=="بله"?null:/زمان نامشخص|مدت نامشخص|نامعلوم|unknown duration/i.test(local)?"unknown":/انسداد مزمن کامل/.test(local)||/بیش از سه ماه|بیشتر از سه ماه|قدیمی(?:ت)?/i.test(local)?"over3months":/کمتر از سه ماه|زیر سه ماه|حاد|acute/i.test(local)?"under3months":null,
-        bluntStump:yesNo(/استامپ صاف|استامپ blunt|blunt stump|کنده صاف/,/استامپ صاف نیست|استامپ blunt نیست|کنده صاف نیست|استامپ نوک.?تیز|استامپ مخروطی|tapered stump/),
-        bridging:yesNo(/بریجینگ|کولاترال پل.?زن|bridging collateral|bridge collateral/,/بدون\s*(?:بریجینگ|کولاترال پل.?زن)|بریجینگ\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود)|فاقد\s*(?:بریجینگ|کولاترال پل.?زن)|no bridging collateral/),
-        distalVisibility:distalCount,
-        sideBranch,
-        trifurcationSegments:trifurcationCount,
-        medina:medinaMatch?medinaMatch.slice(1).join(","):null,
-        bifurcationJunction:bifurcationJunctionMatch?bifurcationJunctionMatch[1]:null,
-        trifurcationJunction:trifurcationJunctionMatch?trifurcationJunctionMatch[1]:null,
-        aortoOstialDoubleOstium:yesNo(/دو دهانه|دهانه(?:های)? مستقل|double ostium/i,/دو دهانه ندارد|دو دهانه نیست|دهانه مستقل ندارد|تک.?دهانه|single ostium/i),
-        bifurcationAngle:angleValue!==null?(angleValue<70?"بله":"خیر"):yesNo(/زاویه(?: بین شاخه‌ها)? کم|زاویه حاد|acute angle/,/زاویه باز|زاویه بزرگ|obtuse angle/),
-        calcification:yesNo(/کلسیفیکاسیون|کلسیفیه|کلسیم/,/بدون(?:ِ)?\s*کلسیفیکاسیون|کلسیفیکاسیون\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود|مشاهده نمی‌شود)|فاقد\s*(?:کلسیفیکاسیون|کلسیم)|کلسیم\s*(?:ندارد|نیست|دیده نمی‌شود)|no calcification|without calcification|not calcified/),
-        thrombus:yesNo(/ترومبوز|لخته/,/بدون\s*(?:ترومبوز|لخته)|(?:ترومبوز|لخته)\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود|مشاهده نمی‌شود)|فاقد\s*(?:ترومبوز|لخته)|no thrombus|without thrombus/),
-        bifurcation:yesNo(/دوشاخه|bifurcation/,/بدون\s*(?:درگیری\s*)?دوشاخه|دوشاخه\s*(?:درگیر نیست|درگیری ندارد)|درگیری دوشاخه\s*(?:ندارد|نیست)|no bifurcation|without bifurcation/),
-        trifurcation:yesNo(/سه شاخه|سه‌شاخه|trifurcation/,/بدون\s*(?:درگیری\s*)?سه.?شاخه|سه.?شاخه\s*(?:درگیر نیست|درگیری ندارد)|درگیری سه.?شاخه\s*(?:ندارد|نیست)|no trifurcation|without trifurcation/),
-        aortoOstial:yesNo(/آئورتوستئال|آئورتواوستیال|aorto.?ostial/,/غیرآئورتوستئال|آئورتوستئال نیست/),
-        tortuosity:yesNo(/پیچ.?خوردگی شدید|تورتوزیتی شدید|severe tortuosity/,/بدون\s*(?:پیچ.?خوردگی شدید|تورتوزیتی شدید)|تورتوزیتی شدید\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود)|پیچ.?خوردگی شدید\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود)|no severe tortuosity|without severe tortuosity/)
-      };
-    });
-    const leftMainPercentMatch=normalized.match(/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,90}?(\d{1,3})\s*(?:درصد|%)/i);
-    const leftMainNegative=/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,70}(?:سالم|بدونِ?\s*(?:تنگی|درگیری|ضایعه)|(?:تنگی|درگیری|ضایعه(?:‌ای)?)\s*(?:ندارد|نیست|وجود ندارد|دیده نمی‌شود|مشاهده نمی‌شود)|فاقدِ?\s*(?:تنگی|درگیری|ضایعه)|نرمال|طبیعی)/i.test(normalized);
-    const leftMainPositive=!!leftMainPercentMatch || /(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,55}(?:تنگی|درگیری|ضایعه)/i.test(normalized);
-    const leftMainStenosis=leftMainNegative?"خیر":leftMainPositive?"بله":null;
-    const leftMainPercent=leftMainPercentMatch?Number(leftMainPercentMatch[1]):null;
-    const leftMainDiameter=/(?:لفت\s*مین|left\s*main|\bLM\b)[^،؛.]{0,90}(?:قطر[^،؛.]{0,25}(?:حداقل|بیشتر از|یک و نیم|۱٫۵)|قطر مناسب)/i.test(normalized)?"بله":null;
-    const dominanceMatch=normalized.match(/(?:غالب(?:یت)?|dominance)[^،؛.]{0,35}?(راست|چپ)|\b(right|left)\s*(?:dominance|dominant)\b/i) ||
-      normalized.match(/(?:کرونرِ?\s*)?(راست|چپ)\s*غالب/i);
-    const dominanceWord=dominanceMatch ? (dominanceMatch[1] || dominanceMatch[2]) : null;
-    const dominance=dominanceWord ? (/^(راست|right)$/i.test(dominanceWord) ? "راست غالب" : "چپ غالب") : null;
-    // Diffuse disease is extracted only when the dictation explicitly contains
-    // both the >=75% length criterion and the <2 mm vessel-diameter criterion.
-    // The word "diffuse" alone must never create a scored segment.
-    const diffuseSegmentDetails = segmentMatches.filter((m,i) => {
-      const previousEnd = i===0 ? 0 : segmentMatches[i-1].index+segmentMatches[i-1][0].length;
-      const nextSegment = i+1<segmentMatches.length ? segmentMatches[i+1].index : normalized.length;
-      const nextVessel = vesselHits.find(v=>v.index>m.index)?.index ?? normalized.length;
-      const start = Math.max(previousEnd, Math.max(0,m.index-95));
-      const end = Math.min(nextSegment,nextVessel,Math.min(normalized.length,m.index+150));
-      const local = normalized.slice(start,end);
-      const diffuseMention = /بیماری منتشر|درگیری منتشر|دیفیوز|diffuse disease|small vessel/i.test(local);
-      const lengthEvidence = /(?:75|هفتاد\s*و\s*پنج)\s*(?:درصد|٪|%)/i.test(local);
-      const diameterEvidence = /(?:(?:قطر|diameter)(?:\s*(?:رگ|عروق|بخش|vessel|segment))?\s*(?:کمتر از|زیر|کوچک.?تر از|<|less than)\s*(?:2|دو)|(?:کمتر از|زیر|less than)\s*(?:2|دو))\s*(?:میلی\s*متر|mm)?/i.test(local);
-      return diffuseMention && lengthEvidence && diameterEvidence;
-    }).map(m => ({
-      segment:(segmentNumberWords[m[1]] || m[1]).toLowerCase(),
-      vessel:vesselHits.filter(v=>v.index<=m.index).at(-1)?.name || null
-    }));
-    // Official SYNTAX guidance says not to score diffuse narrowing in a vessel
-    // with total occlusion: its true distal anatomy is uncertain before opening.
-    const totallyOccludedVessels = new Set(lesions.filter(l=>l.totalOcclusion==="بله" && l.vessel).map(l=>l.vessel));
-    const diffuseSegmentsExcludedByTotalOcclusion = diffuseSegmentDetails
-      .filter(d=>d.vessel && totallyOccludedVessels.has(d.vessel)).map(d=>d.segment);
-    const diffuseSegmentsUnmapped = diffuseSegmentDetails.filter(d=>!d.vessel).map(d=>d.segment);
-    const diffuseSegments = diffuseSegmentDetails
-      .filter(d=>d.vessel && !totallyOccludedVessels.has(d.vessel)).map(d=>d.segment);
-    const diffuseDiseaseNegative = /(?:بدون|فاقد)\s*(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)|(?:(?:بیماری|درگیری)\s*)?(?:منتشر|دیفیوز)\s*(?:وجود\s*ندارد|ندارد|نیست|مشاهده\s*نمی\s*شود)|no\s+diffuse\s+disease|no\s+small\s+vessel\s+disease/i.test(normalized);
-    return {lesions,mappingAmbiguous,explicitCount:extractNarrativeLesionCount(normalized),firstVisibleSegment,dominance,leftMainStenosis,leftMainPercent:leftMainPercent!==null&&leftMainPercent>=0&&leftMainPercent<=100?leftMainPercent:null,leftMainDiameter,diffuseDiseaseNegative,diffuseSegments:[...new Set(diffuseSegments)],diffuseSegmentsExcludedByTotalOcclusion:[...new Set(diffuseSegmentsExcludedByTotalOcclusion)],diffuseSegmentsUnmapped:[...new Set(diffuseSegmentsUnmapped)]};
-  }
-  function applyNarrativeExtraction(parsed,count) {
-    const canMapToLesions = parsed.lesions.length === count && parsed.mappingAmbiguous !== true;
-    if(parsed.diffuseDiseaseNegative) answers.diffuseDiseaseSegments="هیچ‌کدام";
-    else if(Array.isArray(parsed.diffuseSegments) && parsed.diffuseSegments.length)
-      answers.diffuseDiseaseSegments=parsed.diffuseSegments.join(",");
-    if(parsed.firstVisibleSegment)
-      reportSink.value += (reportSink.value?"\n":"")+"اولین بخش دیستال قابل مشاهده پس از انسداد: "+parsed.firstVisibleSegment+" (این بخش به‌عنوان ضایعهٔ جداگانه ثبت نشد).";
-    if(parsed.diffuseSegmentsExcludedByTotalOcclusion?.length)
-      reportSink.value += (reportSink.value?"\n":"")+"هشدار SYNTAX: سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsExcludedByTotalOcclusion.join("، ")+" به‌علت وجود انسداد کامل در همان رگ، طبق تعریف رسمی امتیازدهی نشدند.";
-    if(parsed.diffuseSegmentsUnmapped?.length)
-      reportSink.value += (reportSink.value?"\n":"")+"نیازمند بازبینی پزشک: رگِ مربوط به سگمنت‌های بیماری منتشر "+parsed.diffuseSegmentsUnmapped.join("، ")+" از گفتار مشخص نشد؛ این سگمنت‌ها خودکار امتیاز نگرفتند.";
-    if(!canMapToLesions){
-    answers.narrativeLesionDetails=parsed.lesions;
-      const candidates=parsed.lesions.map(l=>"بخش "+l.segment+(l.vessel?" از "+l.vessel:"")+(l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+(l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-      reportSink.value += (reportSink.value?"\n":"")+"بخش‌های شنیده‌شده (هنوز به ضایعهٔ مشخصی نسبت داده نشده‌اند؛ نیازمند تأیید):\n"+(candidates||"بخش مشخصی استخراج نشد.")+(parsed.mappingAmbiguous?"\nتوجه: رابطهٔ تعداد ضایعات و بخش‌های درگیر قطعی نیست؛ ممکن است ضایعات سریال، متوالی یا دوشاخه باشند. نرم‌افزار آن‌ها را خودکار ادغام یا تفکیک نکرده است؛ تعداد و محل هر ضایعه باید تأیید شود.":"");
-      return;
-    }
-    for(let i=0;i<count;i++){
-      const l=parsed.lesions[i]; if(!l) continue;
-      const p="lesion"+(i+1)+"_";
-      answers[p+"segments"]=l.segment;
-      if(l.stenosisPercent!==null) answers[p+"stenosisPercent"]=String(l.stenosisPercent);
-      if(l.vesselDiameterAtLeast15!==null) answers[p+"vesselDiameterAtLeast15"]=l.vesselDiameterAtLeast15;
-      if(l.totalOcclusion!==null) answers[p+"totalOcclusion"]=l.totalOcclusion;
-      if(l.occlusionAge!==null) answers[p+"occlusionAge"]=l.occlusionAge;
-      if(l.bluntStump!==null) answers[p+"bluntStump"]=l.bluntStump;
-      if(l.bridging!==null) answers[p+"bridging"]=l.bridging;
-      if(l.distalVisibility!==null) answers[p+"distalVisibility"]=String(l.distalVisibility);
-      if(l.sideBranch!==null) answers[p+"sideBranch"]=l.sideBranch;
-      if(l.trifurcationSegments!==null) answers[p+"trifurcationSegments"]=String(l.trifurcationSegments);
-      if(l.medina!==null) answers[p+"medina"]=l.medina;
-      if(l.bifurcationJunction!==null) answers[p+"bifurcationJunction"]=l.bifurcationJunction;
-      if(l.trifurcationJunction!==null) answers[p+"trifurcationJunction"]=l.trifurcationJunction;
-      if(l.aortoOstialDoubleOstium!==null) answers[p+"aortoOstialDoubleOstium"]=l.aortoOstialDoubleOstium;
-      if(l.bifurcationAngle!==null) answers[p+"bifurcationAngle"]=l.bifurcationAngle;
-      if(l.lengthMm!==null) answers[p+"length20"]=l.lengthMm>20?"بله":"خیر";
-      if(l.calcification!==null) answers[p+"calcification"]=l.calcification;
-      if(l.thrombus!==null) answers[p+"thrombus"]=l.thrombus;
-      if(l.bifurcation!==null) answers[p+"bifurcation"]=l.bifurcation;
-      if(l.trifurcation!==null) answers[p+"trifurcation"]=l.trifurcation;
-      if(l.aortoOstial!==null) answers[p+"aortoOstial"]=l.aortoOstial;
-      if(l.tortuosity!==null) answers[p+"tortuosity"]=l.tortuosity;
-    }
-    answers.narrativeLesionDetails=parsed.lesions;
-    const preview=parsed.lesions.map((l,i)=>"ضایعه "+(i+1)+": "+(l.vessel||"رگ نامشخص")+"، بخش "+l.segment+
-      (l.stenosisPercent!==null?"، تنگی "+l.stenosisPercent+" درصد":"")+
-      (l.lengthMm!==null?"، طول "+l.lengthMm+" میلی‌متر":"")).join("\n");
-    reportSink.value += (reportSink.value?"\n":"")+"استخراج اولیه از شرح پزشک (نیازمند تأیید):\n"+(preview||"بخش مشخصی با اطمینان استخراج نشد.");
   }
   function addLeftMainQuestions() {
     // Ask only for left-main fields not already extracted from the physician's dictation.
@@ -729,10 +463,6 @@
       if (questionIndex >= questions.length) {
         sessionActive = false;
         renderQuestion(null);
-        const summary = questions.filter(q => answers[q.key] !== undefined)
-          .map(q => q.key + ": " + answers[q.key]).join("\n");
-        reportSink.value += (reportSink.value ? "\n\n" : "") +
-          "داده‌های ورودی SYNTAX (صرفاً ثبت اولیه و نیازمند بازبینی پزشک):\n" + summary;
         finishScoring();
         return;
       }
@@ -905,95 +635,8 @@
     }
     if(speaking)return;
     const q=questions[questionIndex];if(!q)return;
-    if(q.type==="dictation" || q.key==="lesionNarrative"){
-      // Fail closed: do not collect free-form case dictation in SYNTAX mode.
-      answers={};
-      buildQuestions(0);
-      askNext();
-      return;
-    }
-    if(false){
-      const input=$("answerInput");
-      const normalized=heard.toLowerCase();
-      const endPattern=/(پایان\s*(توضیحات|شرح)|تمام\s*شد|پایان)$/;
-      const isEnd=endPattern.test(normalized);
-      const chunk=heard.replace(endPattern,"").trim();
-      if(chunk){
-        // Android may emit the same adjacent word or phrase repeatedly as separate finals.
-        const collapseRepeatedPhrases = value => {
-          const tokens=String(value||"").trim().split(/\s+/).filter(Boolean);
-          const norm=token=>normalizeSpeech(token).toLowerCase().replace(/[،؛.!؟?,]/g,"").trim();
-          let changed=true;
-          while(changed){
-            changed=false;
-            for(let size=Math.min(8,Math.floor(tokens.length/2));size>=1;size--){
-              let found=false;
-              for(let i=0;i+2*size<=tokens.length;i++){
-                const a=tokens.slice(i,i+size).map(norm);
-                const b=tokens.slice(i+size,i+2*size).map(norm);
-                if(a.every((word,j)=>word && word===b[j])){
-                  tokens.splice(i+size,size);changed=true;found=true;break;
-                }
-              }
-              if(found)break;
-            }
-          }
-          return tokens.join(" ");
-        };
-        const cleanedChunk=collapseRepeatedPhrases(chunk);
-        const chunkKey=normalizeSpeech(cleanedChunk).toLowerCase().replace(/[،؛.!؟?,]/g," ").replace(/\s+/g," ").trim();
-        const now=Date.now();
-        // Some Android speech services resend the same short final phrase as a new result.
-        // Ignore an identical chunk repeated immediately, but allow it again after a pause.
-        const repeatedImmediately=chunkKey && chunkKey===lastDictationChunkKey && now-lastDictationChunkAt<2500;
-        if(repeatedImmediately){
-          if(isEnd && input.value.trim()) submitAnswer(q,input.value.trim());
-          else status("گفتار تکراری نادیده گرفته شد.");
-          return;
-        }
-        // SpeechRecognition may resend a finalized phrase or include the tail
-        // of the previous result. Remove only the overlapping word boundary.
-        const existingTokens=input.value.trim()?input.value.trim().split(/\s+/):[];
-        const incomingTokens=cleanedChunk.split(/\s+/);
-        const key=token=>normalizeSpeech(token).toLowerCase().replace(/[،؛.!؟?,]/g,"").trim();
-        // Android may resend a cumulative transcript: the new result can start
-        // with the entire text already in the field, followed by newly recognized words.
-        // In that case append only the unseen suffix. If the incoming result is
-        // already fully contained at the start of the field, ignore it.
-        const existingKeys=existingTokens.map(key);
-        const incomingKeys=incomingTokens.map(key);
-        const existingIsPrefix=existingKeys.length>0 && existingKeys.length<=incomingKeys.length &&
-          existingKeys.every((word,index)=>word && word===incomingKeys[index]);
-        const incomingIsPrefix=incomingKeys.length>0 && incomingKeys.length<=existingKeys.length &&
-          incomingKeys.every((word,index)=>word && word===existingKeys[index]);
-        let overlap=0;
-        if(existingIsPrefix){
-          overlap=existingTokens.length;
-        } else if(incomingIsPrefix){
-          overlap=incomingTokens.length;
-        } else {
-          const maxOverlap=Math.min(existingTokens.length,incomingTokens.length,24);
-          for(let size=maxOverlap;size>0;size--){
-            const left=existingKeys.slice(-size);
-            const right=incomingKeys.slice(0,size);
-            if(left.every((word,index)=>word && word===right[index])){overlap=size;break;}
-          }
-        }
-        const fresh=collapseRepeatedPhrases(incomingTokens.slice(overlap)).trim();
-        if(fresh){
-          input.value+=(input.value?" ":"")+fresh;
-          lastDictationChunkKey=chunkKey;
-          lastDictationChunkAt=now;
-        }
-      }
-      if(isEnd){
-        if(!input.value.trim()){status("هنوز توضیحی ثبت نشده است؛ ابتدا ضایعات را شرح دهید.");return;}
-        submitAnswer(q,input.value.trim());
-      } else {
-        status("توضیحات ثبت شد؛ ادامه دهید. برای پایان بگویید «پایان توضیحات» یا دکمهٔ پایان را لمس کنید.");
-      }
-      return;
-    }
+
+
     queueSpeechAnswer(q,heard);
   }
 
@@ -1037,7 +680,7 @@
       if(!finalParts.length)return;
       // Keep Android final results separate. Joining them can concatenate
       // overlapping/cumulative recognition fragments before dictation dedupe runs.
-      if(sessionActive && questions[questionIndex]?.type==="dictation"){
+      if(false){
         for(const part of finalParts){
           lastHeard=part;
           handleSpeech(part);
