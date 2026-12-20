@@ -33,7 +33,7 @@ assert.match(main, /class="segment-checkbox"/, "The selectable segment list disp
 assert.match(main, /mapImage\.src=dominance==="چپ غالب"\?"https:\/\/syntaxscore\.org\/images\/lefth\.png":"https:\/\/syntaxscore\.org\/images\/righth\.png"/, "The image follows the selected left/right dominance.");
 assert.match(main, /setAttribute\("class","segment-map-hotspot"\)/, "Every applicable diagram segment has a touch hotspot.");
 assert.match(main, /panel\.querySelectorAll\("\[data-segment\]"\)/, "A shared selection sync updates both map hotspots and list rows.");
-assert.match(main, /heading\.textContent="سگمنت‌های درگیر را از فهرست زیر انتخاب کنید/, "The segment picker uses a text-only instruction.");
+assert.match(main, /heading\.textContent="سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید/, "The segment picker explains voice, diagram touch, and checkbox selection.");
 
 assert.match(main, /className="syntax-segment-map"/, "The picker includes the coronary segment map.");
 assert.match(main, /سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید/, "The segment question explicitly offers voice, diagram touch, and checkbox-list selection.");
