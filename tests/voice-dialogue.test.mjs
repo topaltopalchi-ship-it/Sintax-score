@@ -69,7 +69,7 @@ assert.deepEqual(diagramSegments("leftLeft"), ["5","6","7","8","9","9a","10","10
 function diagramPathTopology(name) {
   const start = main.indexOf(`const ${name}=diagram(`);
   assert.ok(start >= 0, `The ${name} diagram exists.`);
-  const end = main.indexOf("\\n      const ", start + 1);
+  const end = main.indexOf("\n      const ", start + 1);
   const source = main.slice(start, end < 0 ? undefined : end);
   return [...source.matchAll(/<path data-segment="([^"]+)" data-from="([^"]+)" data-to="([^"]+)"/g)]
     .map(match => [match[1], match[2], match[3]]);
