@@ -964,7 +964,7 @@
     return found;
   }
   function reportRenderFindingsReview(){
-    const review=$("reportFindingsReview"),raw=reportTranscripts.findings||$("reportDictation").value;
+    const review=$("reportFindingsReview"),raw=reportSectionIndex===4?$("reportDictation").value:(reportTranscripts.findings||"");
     const candidates=reportFindStenosisCandidates(raw);
     review.hidden=false;review.replaceChildren();
     const heading=document.createElement("p");heading.textContent=candidates.length?"پیشنهادهای قابل بررسی (هیچ موردی هنوز در فرم ثبت نشده است):":"از این متن مورد قطعی با نام رگ و درصد صریح پیدا نشد. لطفاً نام رگ و درصد را واضح‌تر بیان کنید یا دستی وارد کنید.";review.appendChild(heading);
