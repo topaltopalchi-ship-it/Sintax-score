@@ -135,7 +135,7 @@
       .replace(/سِه رَقَم/g, "سَه رَقَم")
       .replace(/بَینِ?/g, "بین")
       .replace(/شاخِه/g, "شاخه")
-      .replace(/سگمنت/g, "سِگْمِنْتْ")
+      .replace(/سِگْمِنْتْ|سگمنت/gi, "segment")
       .replace(/اَلْگوی/g, "اُلگوی");
   }
 
@@ -287,7 +287,7 @@
       lesionCount: "چَند ضایِعه؟",
       leftMainStenosis: "آیا تَنهٔ اَصلیِ چَپ تَنگی دارد؟",
       leftMainPercent: "دَرَصَدِ تَنگیِ تَنهٔ اَصلیِ چَپ چَند اَست؟",
-      leftMainDiameter: "قُطرِ تَنهٔ اَصلیِ چَپ، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟",
+      leftMainDiameter: "قُطرِ تَنهٔ اَصلیِ چَپ، یک و نیم میلی‌متر یا بیشتر است؟",
       diffuseDiseasePresent: "قُطرِ رَگ کَمْتَر اَز دو میلی‌مِتر، در هَفْتاد و پَنْج دَرْصَدِ طولِ سِگْمِنْتْ یا بیشتَر اَست؟",
       diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگْمِنْتْ‌ها؟"
     };
@@ -297,7 +297,7 @@
     const vesselName = vesselNames[vesselCode] || "رَگِ اِنْتِخاب‌شُده";
     if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + " دَر " + vesselName + "؛ کُدام سِگْمِنْتْ‌ها؟";
     if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + " دَر " + vesselName + " چَند اَست؟";
-    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ " + vesselName + "، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟";
+    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ " + vesselName + "، یک و نیم میلی‌متر یا بیشتر است؟";
     if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون دَر ضایِعهٔ " + n + " دَر " + vesselName + " کامِلاً قَطْع شُدِه اَست؟";
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
     if (/^lesion\d+_bluntStump$/.test(key)) return "اِنْتِهایِ اِنْسِداد، گِرد و گُرد‌شُدِه اَست؟";
@@ -384,7 +384,7 @@
       questions.push({ key: k + "totalOcclusion", prompt: "آیا جریان خون در این رگ کاملاً قطع شده است؟", type: "yesno" });
       questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی ضایعه " + i + "؟", type: "stenosis" });
       questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
-      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ، ۱٫۵ میلی‌متر یا بیشتر است؟", type: "yesno" });
+      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ، یک و نیم میلی‌متر یا بیشتر است؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "آیا سرِ بستهٔ انسداد، گرد و صاف است؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "آیا رگ‌های جانبی باریک از روی محل انسداد عبور می‌کنند؟", type: "yesno", parent: k + "totalOcclusion" });
