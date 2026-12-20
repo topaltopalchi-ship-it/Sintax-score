@@ -260,8 +260,8 @@
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
     if (/^lesion\d+_bluntStump$/.test(key)) return "اِستامپِ بِلانت وجود دارد؟";
     if (/^lesion\d+_bridging$/.test(key)) return "کُلاتِرالِ بِریجینگ وجود دارد؟";
-    if (/^lesion\d+_distalSegmentVisible$/.test(key)) return "اَوَّلین سِگمِنتِ پَس اَز اِنْسِداد، با تزریقِ آنتِگرِید یا رِترُگرِید دیده می‌شود؟";
-    if (/^lesion\d+_distalVisibility$/.test(key)) return "چَند سِگمِنتِ دیستال نامَشْهود اَست؟";
+
+    if (/^lesion\d+_distalVisibility$/.test(key)) return "بینِ مَحَلِ اِنْسِداد و اَوَّلین سِگمِنتِ قابِلِ مُشاهِدِه، چَند سِگمِنت نامَشْهود اَست؟";
     if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی با قُطرِ کَمْتَر یا بیشتَر اَز یِک و نُیم میلی‌مِتر وجود دارد؟";
     if (/^lesion\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
     if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
@@ -338,8 +338,8 @@
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "کولاترال bridging وجود دارد؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "distalSegmentVisible", prompt: "اولین سگمنت بعد از انسداد دیده می‌شود؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "distalVisibility", prompt: "چند سگمنت دیستال پنهان؟", type: "number", parent: k + "totalOcclusion" });
+
+      questions.push({ key: k + "distalVisibility", prompt: "بین محل انسداد و اولین سگمنت قابل مشاهده، چند سگمنت نامشهود است؟", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "شاخه در محل انسداد؟", type: "text", parent: k + "totalOcclusion" });
       questions.push({ key: k + "trifurcation", prompt: "سه‌شاخه؟", type: "yesno" });
       questions.push({ key: k + "trifurcationJunction", prompt: "محل سه‌شاخه؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
@@ -400,7 +400,7 @@
         bluntStump:answers[p+"bluntStump"]===undefined?undefined:yes(answers[p+"bluntStump"]),
         bridgingCollaterals:answers[p+"bridging"]===undefined?undefined:yes(answers[p+"bridging"]),
         sideBranchAtOcclusion:side==="فقط شاخه کوچک"?"small":side==="هر دو اندازه"?"both":side==="فقط شاخه بزرگ"?"large":side==="بدون شاخه"?"none":undefined,
-        nonVisibleSegments:answers[p+"distalSegmentVisible"]==="بله"?0:(answers[p+"distalVisibility"]===undefined?undefined:Number(answers[p+"distalVisibility"])),
+        nonVisibleSegments:answers[p+"distalVisibility"]===undefined?undefined:Number(answers[p+"distalVisibility"]),
         features:{
           aortoOstial:answers[p+"aortoOstial"]===undefined?undefined:yes(answers[p+"aortoOstial"]),
           aortoOstialDoubleOstium:answers[p+"aortoOstialDoubleOstium"]===undefined?undefined:yes(answers[p+"aortoOstialDoubleOstium"]),
@@ -466,7 +466,7 @@
         return;
       }
       const q = questions[questionIndex];
-      if (q.key.endsWith("_distalVisibility") && answers[q.key.replace("_distalVisibility","_distalSegmentVisible")] === "بله") { answers[q.key] = "0"; continue; }
+
       if (q.key.startsWith("lesion") && answers[q.key] !== undefined && !q.key.endsWith("_segments")) continue;
       if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
       if (q.key === "leftMainPercent" && answers.leftMainPercent !== undefined) continue;
