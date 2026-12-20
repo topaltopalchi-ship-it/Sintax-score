@@ -167,3 +167,37 @@ assert.match(html, /id="submitAnswer"/, "The physician can submit a typed answer
 assert.match(main, /entry\.hidden=false/, "Free-text question types expose the answer input.");
 assert.ok(main.includes('recognition.lang = "fa-IR"'), "The main questionnaire accepts Persian speech input.");
 assert.ok(main.includes("async function finishScoring()") && main.includes("status(message"), "The score summary is delivered in the main interview status, not a second dashboard card.");
+
+// PCI speech parser: exercise the actual parser independently of the browser UI.
+const pciAliasesStart = main.indexOf("const reportVesselAliases=");
+const pciAliasesEnd = main.indexOf("function reportRenderFindingsReview", pciAliasesStart);
+const pciParserStart = main.indexOf("function reportParsePciUtterance");
+const pciParserEnd = main.indexOf("function reportRenderPciReview", pciParserStart);
+assert.ok(pciAliasesStart >= 0 && pciAliasesEnd > pciAliasesStart, "PCI parser vessel aliases and normalization helpers exist.");
+assert.ok(pciParserStart >= 0 && pciParserEnd > pciParserStart, "PCI speech parser exists.");
+const pciParserSource = main.slice(pciAliasesStart, pciAliasesEnd) + main.slice(pciParserStart, pciParserEnd);
+const reportParsePciUtterance = new Function(pciParserSource + "; return reportParsePciUtterance;")();
+const pciVesselOptionsStart = main.indexOf("const pciVesselOptions=");
+const pciVesselOptionsEnd = main.indexOf(";", pciVesselOptionsStart);
+assert.ok(pciVesselOptionsStart >= 0 && pciVesselOptionsEnd > pciVesselOptionsStart, "PCI vessel dropdown options exist.");
+const pciVesselOptions = new Function(main.slice(pciVesselOptionsStart, pciVesselOptionsEnd) + "; return pciVesselOptions;")();
+const pciAliases = new Function(main.slice(pciAliasesStart, pciAliasesEnd) + "; return reportVesselAliases;")();
+assert.deepEqual(pciVesselOptions, pciAliases.map(item => item.name), "Every parsed PCI vessel name exactly matches a selectable dropdown option.");
+
+const parsedPersianPci = reportParsePciUtterance("Proximal LAD بالن ۳ در ۱۵ میلی‌متر، فشار بالن ۱۲ اتمسفر، تعداد بادکردن ۲، استنت ۳ در ۱۸، فشار استنت ۱۴");
+assert.equal(parsedPersianPci.ok, true, "A clearly labeled Persian PCI dictation is accepted.");
+assert.deepEqual(parsedPersianPci.values, {
+  vessel: "Proximal LAD", balloonDiameter: "3", balloonLength: "15",
+  stentDiameter: "3", stentLength: "18", balloonPressure: "12",
+  stentPressure: "14", inflations: "2"
+}, "Persian digits and labeled PCI dimensions, pressures and inflation count are extracted.");
+assert.deepEqual(reportParsePciUtterance("Proximal LAD balloon 3 x 15 and stent 3 x 18").values, {
+  vessel: "Proximal LAD", balloonDiameter: "3", balloonLength: "15",
+  stentDiameter: "3", stentLength: "18"
+}, "Clearly labeled English balloon and stent dimensions are extracted.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 3 x 15, Mid RCA stent 3 x 18").ok, false,
+  "PCI dictation mentioning multiple vessels is rejected as ambiguous.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2 x 15 and balloon 2.5 x 12").ok, false,
+  "Multiple balloon sizes in one utterance are rejected instead of silently choosing one.");
+assert.equal(reportParsePciUtterance("Proximal LAD without any device measurements").ok, false,
+  "A vessel name without a labeled PCI measurement is not accepted.");
