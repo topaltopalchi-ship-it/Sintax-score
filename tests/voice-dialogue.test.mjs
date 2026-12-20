@@ -191,3 +191,17 @@ assert.doesNotMatch(main, /تایم‌آی‌اِم‌آی صِفْر/);
 console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
+
+assert.match(html, /\.segment-diagram-grid\{grid-template-columns:1fr\}/,
+  "The four coronary diagrams use a readable single-column layout on mobile.");
+assert.match(html, /map\.innerHTML='<div class="segment-diagram-grid">'\+rcaRight\+leftRight\+rcaLeft\+leftLeft\+'<\/div>'/,
+  "The right-dominant RCA and left-system diagrams are paired before the left-dominant pair.");
+assert.match(html, /۲\. نتایج محاسبه و جمع‌بندی/,
+  "Section two is presented as calculation results, not a questionnaire.");
+assert.match(html, /پزشک هیچ فرم یا متن دستی در این قسمت پُر نمی‌کند/,
+  "Section two explicitly states that no manual text entry is required.");
+const resultsStart = html.indexOf('۲. نتایج محاسبه و جمع‌بندی');
+const resultsEnd = html.indexOf('<footer', resultsStart);
+const resultsSection = html.slice(resultsStart, resultsEnd);
+assert.doesNotMatch(resultsSection, /<(?:input|textarea|select)\b/,
+  "The results section contains no physician text-entry controls.");
