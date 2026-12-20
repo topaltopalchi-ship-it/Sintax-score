@@ -169,7 +169,7 @@
   </div></div>
   <section class="report-ptca" aria-label="PCI procedure details">
     <h4>PTCA / PCI Details</h4>
-    <p class="report-ptca-note">هر ردیف مربوط به یک مداخله روی یک رگ/ضایعه است. فقط اطلاعات اعلام‌شده توسط پزشک ثبت شود؛ موارد نامعلوم خالی بمانند.</p>
+    <p class="report-ptca-note">هر ردیف مربوط به یک مداخله روی یک رگ/ضایعه است. پزشک می‌تواند جزئیات را صوتی بیان کند؛ متن گفتار ذخیره می‌شود اما تا زمان ثبت و بازبینی پزشک، خانه‌های جدول خودکار پر نمی‌شوند. موارد نامعلوم خالی بمانند.</p>
     <div class="report-ptca-actions"><button class="btn secondary" id="reportAddPciRow" type="button">افزودن ردیف مداخله</button></div>
     <div style="overflow-x:auto"><table><thead><tr><th>Vessel / Segment</th><th>Balloon Ø (mm)</th><th>Balloon Length (mm)</th><th>Pressure (atm)</th><th>Inflations</th><th>Stent Ø (mm)</th><th>Stent Length (mm)</th><th>Deployment (atm)</th><th>Post-dilation</th><th>Other devices / actions</th><th>Final result / complications</th><th></th></tr></thead><tbody id="reportPciRows"></tbody></table></div>
   </section>
@@ -178,7 +178,7 @@
     <div class="report-notes"><b>Recommendation / Orders</b><textarea data-report="recommendation"></textarea></div>
   </div>
   <div class="report-dialogue">
-    <h3 class="section-title">گفت‌وگوی صوتی و متنی گزارش آنژیوگرافی</h3>
+    <h3 class="section-title">گفت‌وگوی صوتی و متنی گزارش</h3>
     <p id="reportPrompt" class="current-question">برای شروع، بخش مشخصات بیمار را انتخاب کنید.</p>
     <div class="report-section-status" id="reportSectionStatus">پاسخ می‌تواند صوتی یا متنی باشد؛ متن خام هر بخش نگهداری می‌شود و بدون تأیید پزشک به فیلدهای پزشکی منتقل نمی‌شود.</div>
     <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
@@ -871,7 +871,7 @@
     return heard;
   }
 
-  // Angiography report mode: five free-dictation sections with a matching printable hospital sheet.
+  // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportSectionIndex=0;
   const reportTranscripts={};
   let reportDetailPending=null, reportDetailBuffer="";
