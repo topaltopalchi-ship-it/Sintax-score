@@ -215,11 +215,15 @@
     }
     if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
     status("پاسخ شنیده شد: «" + part + "»؛ در حال بررسی…");
+    const answerWindow=q.type==="vessels"?5000:1800;
+    if(q.type==="vessels"){
+      status("رگ ثبت شد؛ نام رگ بعدی را هم بگویید. برای پایان، دکمهٔ «ثبت رگ‌های انتخاب‌شده» را لمس کنید؛ در غیر این صورت پس از پنج ثانیه مکث پاسخ ثبت می‌شود.");
+    }
     pendingAnswerTimer=window.setTimeout(()=>{
       const text=pendingAnswerText, target=pendingAnswerQuestion;
       pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
       if(target && questions[questionIndex]===target) submitAnswer(target,text);
-    },1100);
+    },answerWindow);
   }
   $("submitAnswer").addEventListener("click",()=>{const q=questions[questionIndex];if(q)submitAnswer(q,$("answerInput").value.trim());});
   $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
