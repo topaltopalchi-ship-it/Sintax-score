@@ -601,12 +601,16 @@
       return null;
     }
     if (q.type === "vessels") {
-      const normalized=normalizeSpeech(heard).toLowerCase();
+      const normalized=normalizeSpeech(heard).toLowerCase()
+        .replace(/[\u200c\u200fـ]/g," ")
+        .replace(/[،,؛.!؟?]/g," ")
+        .replace(/\s+/g," ").trim();
+      const compact=normalized.replace(/\s/g,"");
       const selected=[];
-      if(/کرونر راست|رگ راست|راست کرونر|\brca\b|آر سی ای/.test(normalized)) selected.push("RCA");
-      if(/نزولی قدامی|قدامی چپ|\blad\b|ال ای دی/.test(normalized)) selected.push("LAD");
-      if(/سیرکومفلکس|\blcx\b|ال سی ایکس/.test(normalized)) selected.push("LCX");
-      if(/تنه اصلی چپ|تنهٔ اصلی چپ|لفت مین|\blm\b/.test(normalized)) selected.push("Left Main");
+      if(/کرونر\s*راست|رگ\s*راست|راست\s*کرونر|آر\s*سی\s*ای/.test(normalized) || compact.includes("rca")) selected.push("RCA");
+      if(/نزولی\s*قدامی|قدامی\s*چپ|ال\s*ای\s*دی/.test(normalized) || compact.includes("lad")) selected.push("LAD");
+      if(/سیرکومفلکس|سیرکوم\s*فلکس|ال\s*سی\s*ایکس/.test(normalized) || compact.includes("lcx")) selected.push("LCX");
+      if(/تنه\s*اصلی\s*چپ|لفت\s*مین|ال\s*ام/.test(normalized) || compact.includes("leftmain") || compact==="lm") selected.push("Left Main");
       if(/راموس|اینترمدیت/.test(normalized)) selected.push("شاخه اینترمدیت");
       return selected.length?[...new Set(selected)].join(", "):null;
     }
