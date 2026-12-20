@@ -128,7 +128,7 @@ assertDiagramGeometryConnected("leftRight");
 assertDiagramGeometryConnected("leftLeft");
 
 function sampleSvgPath(d) {
-  const tokens = d.match(/[MC]|-?\\d+(?:\\.\\d+)?/g) || [];
+  const tokens = d.match(/[MC]|-?\d+(?:\.\d+)?/g) || [];
   const points = [];
   let i = 0, current = [0, 0];
   while (i < tokens.length) {
