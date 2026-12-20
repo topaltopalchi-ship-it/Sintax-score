@@ -925,7 +925,7 @@
   function reportSpeakPrompt(){
     const section=reportSections[reportSectionIndex];
     $("reportPrompt").textContent=section.prompt;
-    $("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از ۵: "+section.title+" — پاسخ خام ذخیره می‌شود؛ ثبت ساختاریافته نیازمند بازبینی پزشک است.";
+    $("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+section.title+" — پاسخ خام ذخیره می‌شود؛ ثبت ساختاریافته نیازمند بازبینی پزشک است.";
     $("reportTranscriptPreview").textContent=reportTranscripts[section.key]?"متن ثبت‌شده قبلی: "+reportTranscripts[section.key]:"هنوز پاسخی برای این بخش ثبت نشده است.";
     speakPrompt(section.prompt);
   }
@@ -1053,10 +1053,10 @@
   function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));$("reportDictation").value="";reportSpeakPrompt();}
   $("reportStart").addEventListener("click",reportStart);
   $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
-  $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent="پنج بخش تکمیل شد؛ متن‌ها و تمام خانه‌های گزارش را پزشک باید بازبینی کند.";});
+  $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ متن‌ها و تمام خانه‌های گزارش را پزشک باید بازبینی کند.";});
   $("reportFinish").addEventListener("click",()=>{reportSaveSection();reportActive=false;$("reportSectionStatus").textContent="دیکته پایان یافت. همه مقادیر را با فرم اصلی تطبیق دهید و سپس چاپ کنید.";speakPrompt("دیکته گزارش پایان یافت. لطفاً گزارش را بازبینی و تأیید کنید.");});
   $("reportPrint").addEventListener("click",()=>{if(confirm("آیا گزارش را بازبینی و برای چاپ تأیید کرده‌اید؟"))window.print();});
-  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;}});
+  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;}});
   const vesselNames=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
   $("reportVesselRows").innerHTML=vesselNames.map((name,i)=>'<tr><td>'+name+'</td><td><input aria-label="'+name+' percent stenosis" data-vessel="'+i+'-stenosis"></td><td><input aria-label="'+name+' lesion specifications" data-vessel="'+i+'-spec"></td><td><input aria-label="'+name+' lesion length" data-vessel="'+i+'-length"></td><td><input aria-label="'+name+' runoff" data-vessel="'+i+'-runoff"></td><td><input aria-label="'+name+' TIMI" data-vessel="'+i+'-timi"></td></tr>').join("");
   
