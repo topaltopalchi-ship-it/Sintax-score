@@ -227,7 +227,7 @@
   function acceptAnswer(q,answer){
 
     answers[q.key]=answer;
-    if(/^lesion\\d+_segments$/.test(q.key)){
+    if(/^lesion\d+_segments$/.test(q.key)){
       const prefix=q.key.replace("_segments","");
       const chosen=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
       if(answers[prefix+"_totalOcclusion"]==="بله" && chosen.length>1){
