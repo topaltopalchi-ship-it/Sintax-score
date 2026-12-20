@@ -214,8 +214,14 @@ assert.match(html, /@media\(max-width:760px\)\{\.segment-diagram-grid\{grid-temp
   "Coronary diagrams stack at the 709-pixel phone screenshot viewport as well.");
 assert.match(html, /<svg viewBox="0 0 250 230" role="img"/,
   "The SVG viewport leaves room for distal PDA and apical vessel endings without clipping.");
-assert.match(html, /map\.innerHTML='<div class="segment-diagram-grid">'\+rcaRight\+leftRight\+rcaLeft\+leftLeft\+'<\/div>'/,
-  "The right-dominant RCA and left-system diagrams are paired before the left-dominant pair.");
+assert.match(html, /dominance-diagram-groups/, "The four maps are organized into dominance groups.");
+assert.match(html, /غلبهٔ راست/, "The right-dominance group has an explicit heading.");
+assert.match(html, /غلبهٔ چپ/, "The left-dominance group has an explicit heading.");
+assert.match(html, /rcaRight\+leftRight/, "Right-dominance RCA and left-system diagrams are grouped together.");
+assert.match(html, /rcaLeft\+leftLeft/, "Left-dominance RCA and left-system diagrams are grouped together.");
+assert.match(html, /\.dominance-diagram-groups\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, "Dominance groups use two columns on wide screens.");
+assert.match(html, /\.segment-diagram-grid\{display:grid;grid-template-columns:1fr\}/, "Each dominance group stacks its two maps vertically.");
+
 assert.match(html, /۲\. نتایج محاسبه و جمع‌بندی/,
   "Section two is presented as calculation results, not a questionnaire.");
 assert.match(html, /پزشک هیچ فرم یا متن دستی در این قسمت پُر نمی‌کند/,
