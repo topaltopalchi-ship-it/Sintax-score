@@ -52,7 +52,19 @@ assert.match(main, /replace\(\/\(\?:نه\|نُه\)\\s\*\(\?:آ\|اِی\|ای\)\/
 
 
 
-const mapMarkerIds = [...main.matchAll(/data-segment="([^"]+)"/g)].map(match => match[1]);
+function diagramSegments(name) {
+  const match = main.match(new RegExp(`const ${name}=diagram\\([\\s\\S]*?,\\s*(\\[\\[.*?\\]\\])\\);`));
+  assert.ok(match, `The ${name} diagram defines a segment marker list.`);
+  return [...match[1].matchAll(/\["([^"]+)",\d+,\d+\]/g)].map(item => item[1]);
+}
+assert.deepEqual(diagramSegments("rcaRight"), ["1","2","3","4","16","16a","16b","16c"],
+  "Right-dominant RCA diagram contains only its expected SYNTAX segments.");
+assert.deepEqual(diagramSegments("rcaLeft"), ["1","2","3"],
+  "Left-dominant RCA diagram contains only its expected SYNTAX segments.");
+assert.deepEqual(diagramSegments("leftRight"), ["5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b"],
+  "Right-dominant left coronary diagram contains its expected segments and excludes left PDA.");
+assert.deepEqual(diagramSegments("leftLeft"), ["5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15"],
+  "Left-dominant left coronary diagram includes left PDA segment 15.");
 
 
 assert.match(main, /\["RCA","Posterior descending \(PDA\)","4"\]/, "The table includes right PDA segment 4.");
