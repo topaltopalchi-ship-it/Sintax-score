@@ -34,9 +34,18 @@ assert.match(main, /یا روی شماره‌ها در جدول و نقشه لم
 assert.match(main, /replace\(\/\(\?:نه\|نُه\)\\s\*\(\?:آ\|اِی\|ای\)\/g, "9a"\)/, "Speech input recognizes the spoken 9a segment.");
 
 assert.match(main, /data-segment="15"/, "The map includes left-dominant PDA segment 15.");
-for (const segment of ["4", "16", "16a", "16b", "16c"]) {
-  assert.match(main, new RegExp(`data-segment="${segment.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\assert.match(main, /data-segment="15"/, "The map includes segment 15.");
-assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");")}"`), `The coronary map includes segment ${segment}.`);
+assert.match(main, /data-segment="4"/, "The map includes right PDA segment 4.");
+assert.match(main, /data-segment="16"/, "The map includes right posterolateral segment 16.");
+assert.match(main, /data-segment="16a"/, "The map includes right posterolateral branch 16a.");
+assert.match(main, /data-segment="16b"/, "The map includes right posterolateral branch 16b.");
+assert.match(main, /data-segment="16c"/, "The map includes right posterolateral branch 16c.");
+assert.match(main, /\["RCA","Posterior descending \(PDA\)","4"\]/, "The table includes right PDA segment 4.");
+assert.match(main, /\["RCA","Posterolateral from RCA","16"\]/, "The table includes right PL segment 16.");
+assert.match(main, /\["RCA","Posterolateral branch 1","16a"\]/, "The table includes segment 16a.");
+assert.match(main, /\["RCA","Posterolateral branch 2","16b"\]/, "The table includes segment 16b.");
+assert.match(main, /\["RCA","Posterolateral branch 3","16c"\]/, "The table includes segment 16c.");
+assert.match(main, /سگمنت‌های ۴ و ۱۶ تا ۱۶c/, "The picker explains dominance-dependent PDA and posterolateral anatomy.");
+assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
   assert.match(main, new RegExp(`\\["RCA"[^\\]]*"${segment}"\\]`), `The segment table includes right-coronary branch ${segment}.`);
 }
 assert.match(main, /سگمنت‌های ۴ و ۱۶ تا ۱۶c/, "The picker explains dominance-dependent PDA and posterolateral anatomy.");
