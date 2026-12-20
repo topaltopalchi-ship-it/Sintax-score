@@ -37,8 +37,9 @@ assert.match(main, /className="syntax-segment-map"/, "The picker includes a coro
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
 assert.match(main, /picker\.selected\.add\(x\)/, "Spoken segment answers are merged into the visible selection.");
-assert.match(main, /Keep every segment selectable regardless of dominance/, "Dominance does not filter selectable segments.");
-assert.doesNotMatch(main, /allowed\.delete\("15"\)|allowed\.delete\("16c"\)/, "No coronary segment is removed from the voice choices by dominance.");
+assert.match(main, /if \(\/^lesion\\\\d\+_segments\$\/\.test\(q\.key \|\| ""\)\)/, "Spoken lesion segment parsing applies the selected dominance.");
+assert.match(main, /const notApplicable = dominance === "چپ غالب"/, "Spoken segment choices exclude left-inapplicable right PDA/PL branches.");
+assert.match(main, /dominance === "راست غالب" \? new Set\(\["15"\]\)/, "Spoken segment choices exclude left PDA in right dominance.");
 assert.match(main, /ثبت سگمنت‌ها/, "The doctor can confirm combined voice and touch segment selections by voice.");
 
 assert.match(main, /یا روی نشانگرها لمس کنید/, "The four coronary diagrams explicitly offer touch selection.");
