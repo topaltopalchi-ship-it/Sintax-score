@@ -38,6 +38,11 @@ assert.ok(rcaLeftStart >= 0 && leftRightStart > rcaLeftStart && leftLeftStart > 
 const rcaLeftSource = main.slice(rcaLeftStart, leftRightStart);
 const leftRightSource = main.slice(leftRightStart, leftLeftStart);
 const leftLeftSource = main.slice(leftLeftStart, diagramRenderStart);
+
+for (const [segment, origin] of [["12a","M52 76"],["12b","M46 94"],["14","M48 145"],["14a","M62 177"],["14b","M82 198"]]) {
+  assert.match(leftLeftSource, new RegExp('data-segment="' + segment + '"[^>]+d="' + origin.replace(/ /g, " ") ),
+    "Left-dominant diagram uses the corrected LCX branch origin for segment " + segment + ".");
+}
 assert.doesNotMatch(rcaLeftSource, /data-segment="(?:4|16|16a|16b|16c)"/,
   "Left-dominant RCA diagram does not display right-dominant PDA or posterolateral segments.");
 assert.doesNotMatch(leftRightSource, /data-segment="15"/,
