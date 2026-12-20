@@ -1101,7 +1101,7 @@
     }
     const result=reportParseSectionFields(section.key,raw);
     if(!result.ok){const message=document.createElement("p");message.textContent=result.reason;review.appendChild(message);return;}
-    if(!result.fields.length){const message=document.createElement("p");message.textContent="فیلد دارای برچسب روشن پیدا نشد. برای جلوگیری از ثبت اشتباه، چیزی به فرم منتقل نشد.";review.appendChild(message);return;}
+    if(!result.fields.length&&!result.checks.length){const message=document.createElement("p");message.textContent="فیلد دارای برچسب روشن یا عامل خطرِ صریح پیدا نشد. برای جلوگیری از ثبت اشتباه، چیزی به فرم منتقل نشد.";review.appendChild(message);return;}
     const heading=document.createElement("p");heading.textContent="پیش‌نمایش فیلدهای استخراج‌شده؛ هنوز در فرم ثبت نشده‌اند.";review.appendChild(heading);
     result.fields.forEach(field=>{const line=document.createElement("p");line.textContent=field.label+": "+field.value;review.appendChild(line);});
     result.checks.forEach(check=>{const line=document.createElement("p");line.textContent="عامل خطر برای تأیید: "+check.label;review.appendChild(line);});
