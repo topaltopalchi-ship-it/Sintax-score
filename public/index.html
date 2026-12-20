@@ -1027,6 +1027,15 @@
       {key:"otherCath",label:"کاتترهای دیگر",aliases:["کاتترهای دیگر","سایر کاتترها","other catheter","other cath"]},
       {key:"contrast",label:"ماده حاجب",aliases:["ماده حاجب","کنتراست","contrast media","contrast"]}
     ],
+    findings:[
+      {key:"dominancy",label:"غَلَبهٔ عُروق",aliases:["dominancy","dominance","غلبه","غالب بودن"]},
+      {key:"lvef",label:"کِسْرِ جَهشیِ بُطْنِ چَپ (LVEF)",aliases:["LVEF","left ventricular ejection fraction","کسر جهشی بطن چپ"]},
+      {key:"lvSizeOther",label:"اَندازهٔ بُطْنِ چَپ",aliases:["LV Size","left ventricular size","اندازه بطن چپ"]},
+      {key:"mrSeverity",label:"شِدَّتِ نارساییِ دَریچهٔ میترال (MR)",aliases:["MR Severity","mitral regurgitation severity","شدت نارسایی میترال"]},
+      {key:"rwma",label:"اِختِلالِ حَرَکَتِ ناحیه‌ایِ دیوارهٔ بُطْن",aliases:["Regional Wall motion abnormality","regional wall motion","اختلال حرکتی ناحیه‌ای دیواره"]},
+      {key:"lvPreangio",label:"فِشارِ بُطْنِ چَپ قَبل اَز آنژیوگرافی",aliases:["LV (preangio)","LV preangio","left ventricular preangiography"]},
+      {key:"aorta",label:"وَضعیَّتِ آئورت",aliases:["Aorta","aortic finding","آئورت"]}
+    ],
     recommendation:[
       {key:"result",label:"نتیجه و توضیحات",aliases:["نتیجه و توضیحات","نتیجه","result and comments","result"]},
       {key:"recommendation",label:"توصیه و دستورات",aliases:["توصیه و دستورات","توصیه","دستورات پزشک","recommendation","orders"]}
@@ -1218,6 +1227,7 @@
   function reportRenderFindingsReview(){
     const review=$("reportFindingsReview"),raw=reportSectionIndex===3?$("reportDictation").value:(reportTranscripts.findings||"");
     const candidates=reportFindStenosisCandidates(raw);
+    const otherData=reportParseSectionFields("findings",raw);
     review.hidden=false;review.replaceChildren();
     const heading=document.createElement("p");heading.textContent=candidates.length?"پیشنهادهای قابل بررسی (هیچ موردی هنوز در فرم ثبت نشده است):":"از این متن مورد قطعی با نام رگ و درصد صریح پیدا نشد. لطفاً نام رگ و درصد را واضح‌تر بیان کنید یا دستی وارد کنید.";review.appendChild(heading);
     candidates.forEach(candidate=>{
@@ -1251,6 +1261,23 @@
       });
       row.appendChild(button);review.appendChild(row);
     });
+    if(!otherData.ok){
+      const warning=document.createElement("p");warning.textContent="فیلدهای Other Data بررسی نشدند: "+otherData.reason;review.appendChild(warning);
+    }else if(otherData.fields.length){
+      const subheading=document.createElement("p");subheading.textContent="پیش‌نمایش Other Data؛ مقادیر هنوز ثبت نشده‌اند:";review.appendChild(subheading);
+      otherData.fields.forEach(field=>{const line=document.createElement("p");line.textContent=field.label+": "+field.value;review.appendChild(line);});
+      const apply=document.createElement("button");apply.type="button";apply.className="btn secondary";apply.textContent="تأیید پزشک و انتقال Other Data";
+      apply.addEventListener("click",()=>{
+        const conflicts=otherData.fields.filter(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');return input&&input.value.trim();});
+        if(conflicts.length&&!confirm("برای "+conflicts.map(field=>field.label).join("، ")+" مقدار قبلی وجود دارد. جایگزین شوند؟"))return;
+        if(!confirm("آیا مقادیر نمایش‌داده‌شده در بخش Other Data را تأیید می‌کنید؟"))return;
+        otherData.fields.forEach(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');if(input)input.value=field.value;});
+        apply.disabled=true;apply.textContent="با تأیید پزشک ثبت شد";
+        reportSaveSection();
+        reportStartMissingSectionFields("findings");
+      });
+      review.appendChild(apply);
+    }
   }
   $("reportAnalyzeFindings").addEventListener("click",reportRenderFindingsReview);
   $("reportSubmitDetail").addEventListener("click",reportSubmitDetailFromBox);
