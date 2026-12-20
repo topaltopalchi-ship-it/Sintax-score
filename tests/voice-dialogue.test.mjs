@@ -60,7 +60,7 @@ assert.match(main, /\["RCA","Posterolateral branch 1","16a"\]/, "The table inclu
 assert.match(main, /\["RCA","Posterolateral branch 2","16b"\]/, "The table includes segment 16b.");
 assert.match(main, /\["RCA","Posterolateral branch 3","16c"\]/, "The table includes segment 16c.");
 assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
-assert.match(main, /const isLesionSegmentQuestion=\/\^lesion\\\\d\+_segments\$\//, "Dominance-specific filtering is limited to lesion segment questions.");
+assert.match(main, /const isLesionSegmentQuestion=\/\^lesion\\d\+_segments\$\//, "Dominance-specific filtering is limited to lesion segment questions.");
 assert.match(main, /if\(dominance==="چپ غالب"\)return !\["4","16","16a","16b","16c"\]\.includes\(seg\)/, "Left dominance excludes right PDA and right posterolateral segments.");
 assert.match(main, /if\(dominance==="راست غالب"\)return seg!=="15"/, "Right dominance excludes the left PDA segment.");
 assert.match(main, /map\.querySelectorAll\("\[data-segment\]"\)/, "The coronary map hides segments not applicable to the selected dominance.");
