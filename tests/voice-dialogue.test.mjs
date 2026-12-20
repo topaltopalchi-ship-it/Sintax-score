@@ -126,6 +126,14 @@ assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 120%"), [], "Out-of-
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% except"), [], "Exception wording suppresses suggestions.");
 assert.deepEqual(reportFindStenosisCandidates("LAD lesion without a stated percentage"), [], "Missing percentages are never inferred.");
 
+
+assert.deepEqual(reportFindStenosisCandidates("قسمت ابتدایی رگ نزولی قدامی چپ ۷۰ درصد تنگی دارد").map(x => [x.name, x.percent]), [["Proximal LAD", 70]], "Persian proximal LAD wording maps to its matching form row.");
+assert.deepEqual(reportFindStenosisCandidates("قسمت میانی رگ نزولی قدامی چپ ۶۰ درصد").map(x => [x.name, x.percent]), [["Mid LAD", 60]], "Persian mid LAD wording maps to its matching form row.");
+assert.deepEqual(reportFindStenosisCandidates("قسمت انتهایی RCA ۸۰ درصد").map(x => [x.name, x.percent]), [["Distal RCA", 80]], "Persian/English mixed distal RCA wording is recognized.");
+assert.deepEqual(reportFindStenosisCandidates("ابتدای شریان سیرکومفلکس چپ ۷۵ درصد").map(x => [x.name, x.percent]), [["Proximal LCX", 75]], "Persian circumflex wording maps conservatively.");
+assert.deepEqual(reportFindStenosisCandidates("رگ نزولی قدامی چپ ۷۰ درصد"), [], "A vessel without a specified segment is not assigned to proximal, mid, or distal.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD normal 70%"), [], "Normal/stenosis contradictions are not proposed.");
+
 console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
