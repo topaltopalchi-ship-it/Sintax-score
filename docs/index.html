@@ -520,7 +520,7 @@
         ? String(trifurcationJunction).split("/").filter(segment=>lesionSegments.includes(segment)).length
         : undefined;
       lesions.push({
-        stenosisPercent:answers[p+"stenosisPercent"]===undefined?null:Number(answers[p+"stenosisPercent"]),
+        stenosisPercent:answers[p+"totalOcclusion"]==="بله"?100:answers[p+"stenosisPercent"]===undefined?null:Number(answers[p+"stenosisPercent"]),
         vesselDiameterAtLeast15:answers[p+"vesselDiameterAtLeast15"]===undefined?undefined:yes(answers[p+"vesselDiameterAtLeast15"]),
         segments:segments(answers[p+"segments"]),
         isTotalOcclusion:answers[p+"totalOcclusion"]===undefined?undefined:yes(answers[p+"totalOcclusion"]),
