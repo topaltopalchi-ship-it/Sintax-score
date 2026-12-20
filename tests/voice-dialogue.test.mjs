@@ -18,5 +18,6 @@ assert.ok(totalOcclusion >= 0 && totalOcclusion < stenosis && stenosis < segment
   "Each lesion asks total occlusion, then stenosis, then involved segments.");
 
 assert.match(main, /سِگْمِنْتْ/);
+assert.match(main, /replace\(\/\\s\+\/g, " "\)/, "Persian prompt whitespace normalization uses a real whitespace regex.");
 assert.doesNotMatch(main, /تایم‌آی‌اِم‌آی صِفْر/);
 console.log("Adaptive vessel-first voice dialogue checks passed.");
