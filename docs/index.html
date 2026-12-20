@@ -546,7 +546,7 @@
     }
     if (q.type === "dominance") {
       const normalized = normalizeSpeech(heard).toLowerCase()
-        .replace(/[،,؛.!؟?]/g, " ").replace(/\\s+/g, " ").trim();
+        .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
       if (/\\bRCA\\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(normalized) ||
           /^(راست|راسته)$/.test(normalized)) return "راست غالب";
       if (/\\bLCX\\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ|چپ غالب/i.test(normalized) ||
