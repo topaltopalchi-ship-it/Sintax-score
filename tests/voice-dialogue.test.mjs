@@ -268,7 +268,7 @@ const sectionParserEnd = main.indexOf("function reportRenderSectionReview", sect
 assert.ok(sectionNormalizerStart >= 0 && sectionSpecsStart > sectionNormalizerStart && sectionParserEnd > sectionSpecsStart,
   "General report sections have a separate labeled-field parser.");
 const sectionParserSource = main.slice(sectionNormalizerStart, sectionParserEnd);
-const reportParseSectionFields = new Function(sectionParserSource + "; return reportParseSectionFields;")();
+const reportParseSectionFields = new Function("const $=()=>({addEventListener(){}});\n" + sectionParserSource + "; return reportParseSectionFields;")();
 const parsedPatientFields = reportParseSectionFields("patient", "نام بیمار: علی رضایی، سن: ۶۵ سال، شماره پرونده: ۰۰۴۲، تاریخ: ۱۴۰۴/۰۹/۲۹");
 assert.equal(parsedPatientFields.ok, true, "Explicitly labeled patient demographics are parsed.");
 assert.deepEqual(parsedPatientFields.fields.map(field => [field.key, field.value]), [
