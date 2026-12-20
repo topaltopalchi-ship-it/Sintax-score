@@ -46,12 +46,12 @@ assert.match(leftLeftSource, /data-segment="15"/,
   "Left-dominant left coronary diagram displays PDA segment 15.");
 assert.match(main, /\["4",166,199\]/, "The right-dominant RCA diagram includes PDA segment 4.");
 assert.match(main, /\["16",186,129\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
-assert.match(main, /\["16a",217,145\]/, "The right-dominant RCA diagram includes segment 16a.");
-assert.match(main, /\["16b",225,124\]/, "The right-dominant RCA diagram includes segment 16b.");
-assert.match(main, /\["16c",222,94\]/, "The right-dominant RCA diagram includes segment 16c.");
+assert.match(main, /\["16a",200,156\]/, "The right-dominant RCA diagram includes segment 16a.");
+assert.match(main, /\["16b",216,139\]/, "The right-dominant RCA diagram includes segment 16b.");
+assert.match(main, /\["16c",219,94\]/, "The right-dominant RCA diagram includes segment 16c.");
 assert.match(main, /\["1",75,29\]/, "RCA segment 1 marker is placed on its proximal vessel path.");
 assert.match(main, /\["16",186,129\]/, "RCA segment 16 marker is placed on its posterolateral path.");
-assert.match(main, /\["16b",225,124\]/, "RCA segment 16b marker is placed on its branch path.");
+assert.match(main, /\["16b",216,139\]/, "RCA segment 16b marker is placed on its branch path.");
 assert.match(main, /\["5",31,21\]/, "Left main segment 5 marker is placed on its vessel path.");
 assert.match(main, /\["6",105,60\]/, "LAD segment 6 marker is placed on its vessel path.");
 assert.match(main, /\["12b",82,119\]/, "OM segment 12b marker is placed on its vessel path.");
@@ -124,8 +124,8 @@ assertDiagramGeometryConnected("leftLeft");
 
 assert.deepEqual(diagramPathTopology("rcaRight"), [
   ["1","ostium","rca-mid-1"],["2","rca-mid-1","rca-mid-2"],["3","rca-mid-2","crux"],
-  ["4","crux","right-pda"],["16","crux","right-pl"],["16a","right-pl","right-pl-a"],
-  ["16b","right-pl","right-pl-b"],["16c","right-pl","right-pl-c"]
+  ["4","crux","right-pda"],["16","crux","right-pl"],["16a","right-pl-a-origin","right-pl-a"],
+  ["16b","right-pl-b-origin","right-pl-b"],["16c","right-pl-c-origin","right-pl-c"]
 ], "Right-dominant RCA paths preserve the official PDA and posterolateral branch topology.");
 assert.deepEqual(diagramPathTopology("rcaLeft"), [
   ["1","ostium","rca-mid-1"],["2","rca-mid-1","rca-mid-2"],["3","rca-mid-2","crux"]
