@@ -1,7 +1,7 @@
 const APP_BASE = new URL(".", self.location.href).pathname;
-const APP_CACHE = "cardio-voice-app-v9";
-const TTS_CACHE = "cardio-voice-tts-sherpa-v2";
-const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest"];
+const APP_CACHE = "cardio-voice-app-v111";
+const TTS_CACHE = "cardio-voice-tts-parisa-v1";
+const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest", APP_BASE + "syntax-engine.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(APP_CACHE).then(cache => cache.addAll(APP_FILES)));
@@ -26,10 +26,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith(APP_BASE + "tts-source/") ||
-      url.pathname.startsWith(APP_BASE + "tts-model/")) {
-    event.respondWith(fetch(event.request, { cache: "no-store" }));
-    return;
-  }
+      url.pathname.startsWith(APP_BASE + "tts-model/")) return;
 
   if (url.pathname.startsWith(APP_BASE + "tts-cache/")) {
     event.respondWith(
@@ -43,14 +40,29 @@ self.addEventListener("fetch", event => {
   }
 
   if (!url.pathname.startsWith(APP_BASE)) return;
+  const isDocument = event.request.mode === "navigate" ||
+    url.pathname === APP_BASE || url.pathname.endsWith(".html");
   event.respondWith(
-    caches.open(APP_CACHE).then(cache =>
-      cache.match(event.request).then(cached =>
-        cached || fetch(event.request).then(response => {
-          if (response.ok) cache.put(event.request, response.clone());
+    caches.open(APP_CACHE).then(async cache => {
+      if (isDocument) {
+        try {
+          const response = await fetch(event.request, { cache: "no-store" });
+          if (response.ok) {
+            cache.put(event.request, response.clone());
+            cache.put(APP_BASE + "index.html", response.clone());
+          }
           return response;
-        }).catch(() => cache.match(APP_BASE + "index.html"))
-      )
-    )
+        } catch {
+          return (await cache.match(event.request)) ||
+            (await cache.match(APP_BASE + "index.html")) ||
+            new Response("صفحه در دسترس نیست؛ اتصال اینترنت را بررسی کنید.", { status: 503 });
+        }
+      }
+      const cached = await cache.match(event.request);
+      if (cached) return cached;
+      const response = await fetch(event.request);
+      if (response.ok) cache.put(event.request, response.clone());
+      return response;
+    })
   );
 });
