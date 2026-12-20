@@ -32,6 +32,8 @@ assert.match(main, /className="syntax-segment-table"/, "The segment picker retai
 assert.match(main, /class="segment-checkbox"/, "The selectable segment list displays visible checkboxes.");
 assert.match(main, /mapImage\.src=dominance==="چپ غالب"\?"https:\/\/syntaxscore\.org\/images\/lefth\.png":"https:\/\/syntaxscore\.org\/images\/righth\.png"/, "The image follows the selected left/right dominance.");
 assert.match(main, /setAttribute\("class","segment-map-hotspot"\)/, "Every applicable diagram segment has a touch hotspot.");
+assert.match(main, /"13":\[211,118\].*"14":\[237,132\].*"15":\[291,192\]/, "Left coronary diagram hotspots align with official segment marker positions.");
+assert.match(main, /"16c":\[166,116\]/, "Right-dominance RCA branch hotspot aligns with the official diagram.");
 assert.match(main, /panel\.querySelectorAll\("\[data-segment\]"\)/, "A shared selection sync updates both map hotspots and list rows.");
 assert.match(main, /heading\.textContent="سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید/, "The segment picker explains voice, diagram touch, and checkbox selection.");
 
