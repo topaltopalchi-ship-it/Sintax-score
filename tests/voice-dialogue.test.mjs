@@ -157,13 +157,13 @@ function sampleSvgPath(d) {
 }
 function assertBranchesStartOnParent(name, parentSegment, branchSegments) {
   const start = main.indexOf(`const ${name}=diagram(`);
-  const end = main.indexOf("\\n      const ", start + 1);
+  const end = main.indexOf("\n      const ", start + 1);
   const source = main.slice(start, end < 0 ? undefined : end);
   const parent = source.match(new RegExp(`data-segment="${parentSegment}"[^>]+d="([^"]+)"`));
   assert.ok(parent, `${name}: parent segment ${parentSegment} exists.`);
   const parentPoints = sampleSvgPath(parent[1]);
   for (const segment of branchSegments) {
-    const branch = source.match(new RegExp(`data-segment="${segment}"[^>]+d="M(-?\\\\d+(?:\\\\.\\\\d+)?) (-?\\\\d+(?:\\\\.\\\\d+)?)`));
+    const branch = source.match(new RegExp(`data-segment="${segment}"[^>]+d="M(-?\\d+(?:\\.\\d+)?) (-?\\d+(?:\\.\\d+)?)`));
     assert.ok(branch, `${name}: branch segment ${segment} exists.`);
     const point = [Number(branch[1]), Number(branch[2])];
     const distance = Math.min(...parentPoints.map(p => Math.hypot(p[0]-point[0], p[1]-point[1])));
