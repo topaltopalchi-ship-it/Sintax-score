@@ -218,6 +218,7 @@
       const panel=document.createElement("div");panel.className="syntax-segment-picker";
       const table=document.createElement("div");table.className="syntax-segment-table";
       const map=document.createElement("div");map.className="syntax-segment-map";
+      const heading=document.createElement("div");heading.className="segment-picker-heading";heading.textContent="چهار نمای جداگانه را می‌بینید: کرونر راست و سیستم کرونری چپ در راست‌غالب و چپ‌غالب. شمارهٔ سگمنت‌ها را با صدا اعلام کنید یا روی نشانگرها لمس کنید؛ انتخاب صوتی و لمسی با هم کار می‌کنند.";
       const diagram=(title,paths,markers)=>'<section class="segment-diagram"><h4>'+title+'</h4><svg viewBox="0 0 250 210" role="img" aria-label="'+title+'"><g class="artery">'+paths+'</g><g class="segment-markers">'+markers.map(([seg,x,y])=>'<g data-segment="'+seg+'" transform="translate('+x+' '+y+')"><circle r="10"/><text y="3.5">'+seg+'</text></g>').join('')+'</g></svg></section>';
       const rcaRight=diagram("کرونر راست ـ راست‌غالب",
         '<path d="M75 12 C60 45 68 75 82 105 C94 132 108 150 126 165"/><path d="M126 165 C133 177 138 190 140 202"/><path d="M126 165 C155 151 178 148 208 151"/><path d="M175 151 C186 132 201 120 222 112"/><path d="M178 151 C195 169 210 184 224 198"/><path d="M190 151 C210 143 226 142 242 145"/>',
