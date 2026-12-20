@@ -174,7 +174,7 @@ assert.ok(main.includes("async function finishScoring()") && main.includes("stat
 
 // PCI speech parser: exercise the actual parser independently of the browser UI.
 const pciAliasesStart = main.indexOf("const reportVesselAliases=");
-const pciAliasesEnd = main.indexOf("function reportRenderFindingsReview", pciAliasesStart);
+const pciAliasesEnd = main.indexOf("const reportSectionFieldSpecs", pciAliasesStart);
 const pciParserStart = main.indexOf("function reportParsePciUtterance");
 const pciParserEnd = main.indexOf("function reportRenderPciReview", pciParserStart);
 assert.ok(pciAliasesStart >= 0 && pciAliasesEnd > pciAliasesStart, "PCI parser vessel aliases and normalization helpers exist.");
