@@ -322,6 +322,11 @@ assert.deepEqual(parsedIndicationFields.checks.map(check => [check.group, check.
 assert.match(main, /if\(check\.group===\"report-check\"\)/,
   "The physician-confirmed review transfers the angulated checkbox through its dedicated form selector.");
 
+const parsedEchoFields = reportParseSectionFields("history", "اندازه بطن چپ در اکو: طبیعی؛ کسر جهشی اکو: ۵۵ درصد؛ فشار سیستولیک: ۱۲۰؛ فشار دیاستولیک: ۸۰");
+assert.deepEqual(parsedEchoFields.fields.map(field => [field.key, field.value]), [
+  ["lvSize", "طبیعی"], ["ef", "۵۵ درصد"], ["sys", "۱۲۰"], ["dias", "۸۰"]
+], "Persian Echo and hemodynamic labels map to their dedicated form fields without mixing Echo EF with Other Data LVEF.");
+
 const parsedRiskFields = reportParseSectionFields("history", "عوامل خطر: دیابت، فشار خون، بدون مصرف دخانیات");
 assert.deepEqual(parsedRiskFields.checks.map(check => check.value), ["DM", "HTN"],
   "Positive diabetes and hypertension are suggested for physician review, while explicitly denied smoking is not checked.");
