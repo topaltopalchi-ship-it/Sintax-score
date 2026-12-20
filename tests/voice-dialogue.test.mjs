@@ -135,6 +135,12 @@ assert.deepEqual(reportFindStenosisCandidates("ابتدای شریان سیرک�
 assert.deepEqual(reportFindStenosisCandidates("رگ نزولی قدامی چپ ۷۰ درصد"), [], "A vessel without a specified segment is not assigned to proximal, mid, or distal.");
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD normal 70%"), [], "Normal/stenosis contradictions are not proposed.");
 
+
+assert.match(main, /const detailFields=\[/, "After a stenosis is confirmed, the app checks the related lesion-detail fields.");
+assert.match(main, /field\.suffix\)\]'/, "Missing detail checks are scoped to the confirmed vessel row.");
+assert.match(main, /missing\.map\(field=>field\.label\)\.join\("، "\)/, "Only missing fields are included in the follow-up question.");
+assert.match(main, /مواردی را که قابل تعیین نیستند، نامشخص بگویید؛ حدس نزنید/, "The follow-up explicitly asks the physician not to guess unknown details.");
+
 console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
