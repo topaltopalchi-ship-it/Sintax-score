@@ -29,6 +29,11 @@ assert.match(main, /یِک خَمِ نَوَد دَرَجِه یا بیشتَر[
   "Tortuosity prompt states the full SYNTAX angle criteria.");
 assert.match(main, /\.replace\(\/سَه\/g,"سِ"\)/, "Only the spoken TTS string changes سه to سِ.");
 assert.match(main, /answers\[k\+"vessel"\]=group\.vessel/);
+assert.match(main, /replace\(\/سِگْمِنْتْ\|سگمنت\/gi, "segment"\)/,
+  "Speech normalizes the Persian segment transliteration to English segment.");
+assert.match(main, /یک و نیم میلی‌متر یا بیشتر است/,
+  "The 1.5 mm spoken prompt uses Persian words, not digits.");
+
 assert.match(main, /ضایِعهٔ " \+ n \+ " دَر " \+ vesselName/,
   "Spoken lesion prompts identify the selected coronary vessel.");
 assert.match(main, /قُطرِ " \+ vesselName/,
