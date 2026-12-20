@@ -392,3 +392,29 @@ const preserveTranscriptPosition = main.indexOf("reportSaveSection();", approved
 const beginMissingFollowupPosition = main.indexOf("reportStartMissingSectionFields(section.key)", approvedReviewStart);
 assert.ok(approvedReviewStart >= 0 && preserveTranscriptPosition > approvedReviewStart && beginMissingFollowupPosition > preserveTranscriptPosition,
   "The original dictated section is saved before the follow-up question clears the dictation box.");
+
+
+// Angiography all-normal declaration must be explicit and physician-confirmed.
+const allNormalStart = main.indexOf("function reportIsExplicitAllNormal");
+const allNormalEnd = main.indexOf("function reportSaveSection", allNormalStart);
+assert.ok(allNormalStart >= 0 && allNormalEnd > allNormalStart,
+  "The all-normal angiography statement has a dedicated conservative detector.");
+const reportIsExplicitAllNormal = new Function(
+  main.slice(allNormalStart, allNormalEnd) + "; return reportIsExplicitAllNormal;"
+)();
+assert.equal(reportIsExplicitAllNormal("تمام عروق طبیعی هستند"), true,
+  "A clear statement that all coronary vessels are normal is recognized.");
+assert.equal(reportIsExplicitAllNormal("همه رگ‌ها کاملاً نرمال هستند"), true,
+  "A common Persian all-normal wording is recognized.");
+assert.equal(reportIsExplicitAllNormal("all coronary arteries are normal"), true,
+  "An explicit English all-normal statement is recognized.");
+assert.equal(reportIsExplicitAllNormal("تمام عروق طبیعی هستند به جز LAD"), false,
+  "An exception to the all-normal statement must not mark all vessels normal.");
+assert.equal(reportIsExplicitAllNormal("LAD دارای 70 درصد تنگی است"), false,
+  "A stenosis statement must not be mistaken for an all-normal report.");
+assert.match(main, /const conflicts=stenosisInputs\.filter/,
+  "Existing non-empty stenosis values are detected before an all-normal update.");
+const allNormalConfirm = main.indexOf("if(confirm(question))", allNormalStart);
+const allNormalWrite = main.indexOf('stenosisInputs.forEach(input=>input.value="NL")', allNormalStart);
+assert.ok(allNormalConfirm >= 0 && allNormalWrite > allNormalConfirm,
+  "No NL values are written unless the physician confirms the all-normal statement.");
