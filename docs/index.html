@@ -148,7 +148,7 @@
   // Deduplicate identical final transcripts even when Android restarts recognition
   // and reuses a different result index.
   const recentFinalTranscripts = new Map();
-  let sessionActive = false, questionIndex = -1, questions = [], answers = {};
+  let sessionActive = false, modeSelectionPending = false, questionIndex = -1, questions = [], answers = {};
   let pendingAnswerTimer = null, pendingAnswerQuestion = null, pendingAnswerText = "";
   let ttsReadyPromise = null;
   const yesWords = ["بله", "آره", "بلی", "yes"];
@@ -693,16 +693,44 @@
     if(!sessionActive){
       const wakeWord=heard.toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
       if(wakeWord.includes("کاردیو")||wakeWord.includes("cardio")){
-        sessionActive=true;answers={};
-        buildQuestions(0);askNext();
+        sessionActive=true;modeSelectionPending=true;answers={};questions=[];questionIndex=-1;
+        renderModeChoice();
+        speakPrompt("بفرمایید؛ سینتاکس یا گزارش؟");
       }
       return;
     }
     if(speaking)return;
+    if(modeSelectionPending){
+      const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
+      if(choice.includes("سینتاکس")||choice.includes("syntax")){selectMode("syntax");return;}
+      if(choice.includes("گزارش")){selectMode("report");return;}
+      status("لطفاً بگویید سینتاکس یا گزارش.");
+      speakPrompt("سینتاکس یا گزارش؟");
+      return;
+    }
     const q=questions[questionIndex];if(!q)return;
-
-
     queueSpeechAnswer(q,heard);
+  }
+
+  function renderModeChoice(){
+    const panel=$("questionPanel"),choices=$("answerChoices"),entry=$("answerEntry");
+    panel.hidden=false;entry.hidden=true;choices.replaceChildren();
+    $("currentQuestion").textContent="بفرمایید؛ سینتاکس یا گزارش؟";
+    [["سینتاکس","syntax"],["گزارش","report"]].forEach(([label,value])=>{
+      const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;
+      b.addEventListener("click",()=>selectMode(value));choices.appendChild(b);
+    });
+    status("کاردیو فعال شد؛ سینتاکس یا گزارش را انتخاب کنید.");
+  }
+  function selectMode(mode){
+    if(!modeSelectionPending)return;
+    modeSelectionPending=false;
+    if(mode==="syntax"){
+      answers={};buildQuestions(0);askNext();return;
+    }
+    sessionActive=false;renderQuestion(null);
+    status("مسیر گزارش پزشکی هنوز در این نسخه پیاده‌سازی نشده است؛ فعلاً فقط مسیر سینتاکس فعال است.");
+    speakPrompt("مسیر گزارش هنوز آماده نیست. برای ادامه، دوباره بگویید کاردیو و سینتاکس را انتخاب کنید.");
   }
 
   if (!SpeechRecognition) {
