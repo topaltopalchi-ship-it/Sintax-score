@@ -101,5 +101,5 @@ assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|۲\. نت�
 assert.match(html, /id="answerInput"/, "The physician can type an answer in the active question.");
 assert.match(html, /id="submitAnswer"/, "The physician can submit a typed answer.");
 assert.match(main, /entry\.hidden=false/, "Free-text question types expose the answer input.");
-assert.match(main, /recognition\.lang="fa-IR"/, "The main questionnaire accepts Persian speech input.");
+assert.ok(main.includes('recognition.lang = "fa-IR"'), "The main questionnaire accepts Persian speech input.");
 assert.match(main, /async function finishScoring\(\)[\s\S]*?status\(message/, "The score summary is delivered in the main interview status, not a second dashboard card.");
