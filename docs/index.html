@@ -136,7 +136,7 @@
       .replace(/سِه رَقَم/g, "سَه رَقَم")
       .replace(/بَینِ?/g, "بین")
       .replace(/شاخِه/g, "شاخه")
-      .replace(/سگمنت/g, "سِگمِنت")
+      .replace(/سگمنت/g, "سِگْمِنْتْ")
       .replace(/اَلْگوی/g, "اُلگوی");
   }
 
@@ -180,7 +180,12 @@
     else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
     else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
-    else if(q.type==="vessel"){["RCA","LAD","LCX","Left Main","شاخه اینترمدیت"].forEach(value=>add(value,value));}
+    else if(q.type==="vessels"){
+      const selected=new Set();
+      const options=[["کرونر راست","RCA"],["نزولی قدامی چپ","LAD"],["سیرکومفلکس","LCX"],["تنهٔ اصلی چپ","Left Main"],["راموس","شاخه اینترمدیت"]];
+      options.forEach(([label,value])=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{if(selected.has(value)){selected.delete(value);b.setAttribute("aria-pressed","false");b.classList.remove("selected");}else{selected.add(value);b.setAttribute("aria-pressed","true");b.classList.add("selected");}});choices.appendChild(b);});
+      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت رگ‌های انتخاب‌شده";done.addEventListener("click",()=>{if(!selected.size){status("حداقل یک رگ دارای ضایعه را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
+    }
     else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
     else if(q.type==="segments"){
       const selected=new Set();
@@ -227,14 +232,25 @@
       const segs=(answers[sk]||"").split(",").map(x=>x.trim()).filter(Boolean);
       if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگمِنتِ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگمِنت‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
     }
-    if(q.key==="dominance" || q.key==="leftMainStenosis"){
+    if(q.key==="dominance"){
+      questions.push({key:"affectedVessels",prompt:"کدام رگ‌های کرونری ضایعه دارند؟",type:"vessels"});
       askNext();return;
     }
-
-
-    if(q.key==="lesionCount"){
-      const n=Number(answer);questions=questions.slice(0,questions.findIndex(x=>x.key==="lesionCount"));addLesionQuestions(n);
+    if(q.key==="affectedVessels"){
+      const selected=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
+      answers.selectedVessels=selected;
+      selected.forEach(vessel=>questions.push({key:"vesselCount_"+vessel,prompt:"در "+vessel+" چند ضایعه وجود دارد؟",type:"count"}));
+      askNext();return;
     }
+    if(/^vesselCount_/.test(q.key)){
+      if((answers.selectedVessels||[]).every(v=>answers["vesselCount_"+v]!==undefined)){
+        const groups=answers.selectedVessels.map(v=>({vessel:v,count:Number(answers["vesselCount_"+v]||0)}));
+        answers.lesionCount=String(groups.reduce((sum,g)=>sum+g.count,0));
+        addLesionQuestions(groups);
+      }
+      askNext();return;
+    }
+    if(q.key==="leftMainStenosis"){askNext();return;}
     askNext();
   }
   let speechPromptInFlight = false;
@@ -332,14 +348,16 @@
       questions.push({key:"leftMainDiameter",prompt:"قطر LM حداقل ۱٫۵؟",type:"yesno",parent:"leftMainStenosis"});
     }
   }
-  function addLesionQuestions(n) {
-    for (let i = 1; i <= n; i++) {
+  function addLesionQuestions(groups) {
+    let i=0;
+    for(const group of groups) for(let j=0;j<group.count;j++) {
+      i++;
       const k = "lesion" + i + "_";
-      questions.push({ key: k + "vessel", prompt: "رگِ ضایعه " + i + "؟", type: "vessel" });
+      answers[k+"vessel"]=group.vessel;
       questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا جریان خون در این رگ کاملاً قطع شده است؟", type: "yesno" });
       questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی ضایعه " + i + "؟", type: "stenosis" });
-      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ ضایعه " + i + " حداقل ۱٫۵؟", type: "yesno" });
-      questions.push({ key: k + "totalOcclusion", prompt: "انسداد کامل است (TIMI 0)؟", type: "yesno" });
+      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ، ۱٫۵ میلی‌متر یا بیشتر است؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bridging", prompt: "کولاترال bridging وجود دارد؟", type: "yesno", parent: k + "totalOcclusion" });
@@ -374,16 +392,12 @@
   }
   function buildQuestions(lesionCount) {
     questions = [
-      { key: "dominance", prompt: "غلبهٔ سیستم کرونری راست است یا چپ؟", type: "dominance" },
-      { key: "serialLesionsPresent", prompt: "ضایعات سریال وجود دارد؟", type: "yesno" },
-      { key: "serialLesionsGrouped", prompt: "فاصله ضایعات سریال کمتر از ۳ قطر مرجع است؟", type: "yesno", parent: "serialLesionsPresent" },
-      { key: "lesionCount", prompt: "چند ضایعه؟", type: "count" }
+      { key: "dominance", prompt: "غلبهٔ سیستم کرونری راست است یا چپ؟", type: "dominance" }
     ];
-    addLesionQuestions(lesionCount);
     questionIndex = -1;
   }
   function buildSyntaxCase() {
-    const count=Number(answers.narrativeLesionCount || answers.lesionCount || 0);
+    const count=Number(answers.lesionCount || 0);
     const dominance=answers.dominance==="راست غالب"?"right":answers.dominance==="چپ غالب"?"left":null;
     const yes=value=>value==="بله";
     const segments=value=>value==="هیچ‌کدام"||!value?[]:String(value).split(",").map(x=>x.trim()).filter(Boolean);
@@ -472,12 +486,13 @@
       }
       const q = questions[questionIndex];
 
-      if (q.key.startsWith("lesion") && answers[q.key] !== undefined && !q.key.endsWith("_segments")) continue;
+      if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;
       if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
       if (q.key === "leftMainPercent" && answers.leftMainPercent !== undefined) continue;
       if (q.key === "leftMainStenosis" && answers.leftMainStenosis !== undefined) continue;
       if (q.key === "leftMainDiameter" && answers.leftMainDiameter !== undefined) continue;
       const lesionPrefix = q.key.match(/^(lesion\d+_)/)?.[1];
+      if (lesionPrefix && q.key.endsWith("_stenosisPercent") && answers[lesionPrefix+"totalOcclusion"]==="بله") continue;
       if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
       if (q.parent && answers[q.parent] !== "بله") continue;
       const junctionSets = {
@@ -553,13 +568,15 @@
           /^(چپ|چپه)$/.test(normalized)) return "چپ غالب";
       return null;
     }
-    if (q.type === "vessel") {
-      if (/\bRCA\b|کرونر راست|رگ راست|right coronary/i.test(heard)) return "RCA";
-      if (/\bLAD\b|ال ای دی|ال‌ای‌دی|نزولی قدامی|left anterior/i.test(heard)) return "LAD";
-      if (/\bLCX\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|circumflex/i.test(heard)) return "LCX";
-      if (/\bLM\b|left main|لفت مین|تنه اصلی چپ/i.test(heard)) return "Left Main";
-      if (/راموس|اینترمدیت|ramus|intermediate/i.test(heard)) return "شاخه اینترمدیت";
-      return null;
+    if (q.type === "vessels") {
+      const normalized=normalizeSpeech(heard).toLowerCase();
+      const selected=[];
+      if(/کرونر راست|رگ راست|راست کرونر|\\brca\\b|آر سی ای/.test(normalized)) selected.push("RCA");
+      if(/نزولی قدامی|قدامی چپ|\\blad\\b|ال ای دی/.test(normalized)) selected.push("LAD");
+      if(/سیرکومفلکس|\\blcx\\b|ال سی ایکس/.test(normalized)) selected.push("LCX");
+      if(/تنه اصلی چپ|تنهٔ اصلی چپ|لفت مین|\\blm\\b/.test(normalized)) selected.push("Left Main");
+      if(/راموس|اینترمدیت/.test(normalized)) selected.push("شاخه اینترمدیت");
+      return selected.length?[...new Set(selected)].join(", "):null;
     }
     if (q.type === "text" && q.key.endsWith("_sideBranch")) {
       if (low.includes("بدون شاخه") || low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
