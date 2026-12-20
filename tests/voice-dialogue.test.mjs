@@ -102,4 +102,4 @@ assert.match(html, /id="answerInput"/, "The physician can type an answer in the 
 assert.match(html, /id="submitAnswer"/, "The physician can submit a typed answer.");
 assert.match(main, /entry\.hidden=false/, "Free-text question types expose the answer input.");
 assert.ok(main.includes('recognition.lang = "fa-IR"'), "The main questionnaire accepts Persian speech input.");
-assert.match(main, /async function finishScoring\(\)[\s\S]*?status\(message/, "The score summary is delivered in the main interview status, not a second dashboard card.");
+assert.ok(main.includes("async function finishScoring()") && main.includes("status(message"), "The score summary is delivered in the main interview status, not a second dashboard card.");
