@@ -121,6 +121,30 @@ test("trifurcation adds points based on diseased segment count", () => {
   assert.equal(result.score,13);
 });
 
+test("left-dominant PDA bifurcation junction 13/14/15 is rejected in right dominance", () => {
+  const makeCase = dominance => {
+    const features = noFeatures();
+    Object.assign(features, {
+      bifurcation:true,
+      medina:"0,1,0",
+      bifurcationAngleLess70:false,
+      bifurcationJunction:"13/14/15"
+    });
+    return calculateSyntaxScoreI({
+      dominance,
+      lesions:[{
+        stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["13"],
+        isTotalOcclusion:false, features
+      }],
+      diffuseDiseaseSegments:[]
+    });
+  };
+
+  assert.equal(makeCase("left").status,"prototype_calculation");
+  assert.equal(makeCase("right").status,"incomplete");
+  assert.match(makeCase("right").errors.join(" "),/محل دوشاخه با سگمنت درگیر تطبیق ندارد/);
+});
+
 test("missing vessel diameter blocks score instead of assuming eligibility", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
