@@ -194,7 +194,7 @@
       if(answers.dominance==="راست غالب") allowed.splice(allowed.indexOf("15"),1);
       allowed.forEach(seg=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=seg;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{if(selected.has(seg)){selected.delete(seg);b.setAttribute("aria-pressed","false");b.classList.remove("selected");}else{selected.add(seg);b.setAttribute("aria-pressed","true");b.classList.add("selected");}});choices.appendChild(b);});
       if(q.key==="diffuseDiseaseSegments") add("هیچ‌کُدام","هیچ‌کُدام");
-      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگمِنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگمِنت را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
+      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثَبْتِ سِگْمِنْتْ‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لُطْفاً حَدّاقَل یِک سِگْمِنْتْ را اِنْتِخاب کُنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
     else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":"پاسخ را وارد کنید";$("submitAnswer").textContent="ثبت پاسخ";}
@@ -230,7 +230,7 @@
     if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
       const sk=q.key.replace("_totalOcclusion","_segments");
       const segs=(answers[sk]||"").split(",").map(x=>x.trim()).filter(Boolean);
-      if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگمِنتِ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگمِنت‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
+      if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگْمِنْتِْ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگْمِنْتْ‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
     }
     if(q.key==="dominance"){
       questions.push({key:"affectedVessels",prompt:"کدام رگ‌های کرونری ضایعه دارند؟",type:"vessels"});
@@ -263,38 +263,38 @@
     const n = lesion ? lesion[1] : "";
     const spoken = {
       dominance: "سیستِمِ کُرونِری، راست‌غالِب اَست یا چَپ‌غالِب؟",
-      serialLesionsPresent: "ضایِعاتِ سِریال وجود دارد؟",
-      serialLesionsGrouped: "فاصِلِهٔ ضایِعاتِ سِریال کَمْتَر اَز سَه قُطرِ مَرْجَع اَست؟",
+      serialLesionsPresent: "آیا در یک رَگ، چَند ضایِعهٔ پُشتِ سَرِ هَم وجود دارد؟",
+      serialLesionsGrouped: "آیا فاصِلِهٔ دو ضایِعه کَمْتَر اَز سَه بَرابَرِ قُطرِ رَگ اَست؟",
       lesionCount: "چَند ضایِعه؟",
-      leftMainStenosis: "لِفت مِین تَنگی دارد؟",
-      leftMainPercent: "دَرْصَدِ تَنگیِ لِفت مِین؟",
-      leftMainDiameter: "قُطرِ اِل‌اِم، یِک و نُیم میلی‌مِتر یا بیشتَر؟",
-      diffuseDiseasePresent: "قُطرِ رَگ کَمْتَر اَز دو میلی‌مِتر، در هَفْتاد و پَنْج دَرْصَدِ طولِ سِگمِنت یا بیشتَر اَست؟",
-      diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگمِنت‌ها؟"
+      leftMainStenosis: "آیا تَنهٔ اَصلیِ چَپ تَنگی دارد؟",
+      leftMainPercent: "دَرَصَدِ تَنگیِ تَنهٔ اَصلیِ چَپ چَند اَست؟",
+      leftMainDiameter: "قُطرِ تَنهٔ اَصلیِ چَپ، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟",
+      diffuseDiseasePresent: "قُطرِ رَگ کَمْتَر اَز دو میلی‌مِتر، در هَفْتاد و پَنْج دَرْصَدِ طولِ سِگْمِنْتْ یا بیشتَر اَست؟",
+      diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگْمِنْتْ‌ها؟"
     };
     if (spoken[key]) return spoken[key];
-    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت‌ها؟";
+    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگْمِنْتْ‌ها؟";
     if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
     if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگ، یِک و نُیم میلی‌مِتر یا بیشتَر؟";
-    if (/^lesion\\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون در این رَگ کامِلاً قَطْع شُدِه اَست؟";
+    if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون در این رَگ کامِلاً قَطْع شُدِه اَست؟";
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
-    if (/^lesion\\d+_bluntStump$/.test(key)) return "اِنْتِهایِ اِنْسِداد، گِرد و گُرد‌شُدِه اَست؟";
-    if (/^lesion\\d+_bridging$/.test(key)) return "رَگ‌هایِ جانِبیِ باریک، از رویِ مَحَلِ اِنْسِداد عُبور می‌کُنَند؟";
+    if (/^lesion\d+_bluntStump$/.test(key)) return "اِنْتِهایِ اِنْسِداد، گِرد و گُرد‌شُدِه اَست؟";
+    if (/^lesion\d+_bridging$/.test(key)) return "رَگ‌هایِ جانِبیِ باریک، از رویِ مَحَلِ اِنْسِداد عُبور می‌کُنَند؟";
 
-    if (/^lesion\d+_distalVisibility$/.test(key)) return "بینِ مَحَلِ اِنْسِداد و اَوَّلین سِگمِنتِ قابِلِ مُشاهِدِه، چَند سِگمِنت نامَشْهود اَست؟";
+    if (/^lesion\d+_distalVisibility$/.test(key)) return "بینِ مَحَلِ اِنْسِداد و اَوَّلین سِگْمِنْتِْ قابِلِ مُشاهِدِه، چَند سِگْمِنْتْ نامَشْهود اَست؟";
     if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی با قُطرِ کَمْتَر یا بیشتَر اَز یِک و نُیم میلی‌مِتر وجود دارد؟";
     if (/^lesion\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
     if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
     if (/^lesion\d+_bifurcation$/.test(key)) return "دوشاخِگی وجود دارد؟";
-    if (/^lesion\\d+_medina$/.test(key)) return "اَلْگویِ سَه‌رَقَمیِ تَنگیِ دوشاخِگی چیست؟";
+    if (/^lesion\d+_medina$/.test(key)) return "اَلْگویِ سَه‌رَقَمیِ تَنگیِ دوشاخِگی چیست؟";
     if (/^lesion\d+_bifurcationAngle$/.test(key)) return "زاوِیِهٔ دوشاخِگی کَمْتَر اَز هَفْتاد دَرَجِه اَست؟";
     if (/^lesion\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
-    if (/^lesion\\d+_aortoOstial$/.test(key)) return "آیا ضایِعه نَزْدیکِ مَنشَأِ رَگ از آئورْت اَست؟";
+    if (/^lesion\d+_aortoOstial$/.test(key)) return "آیا ضایِعه نَزْدیکِ مَنشَأِ رَگ از آئورْت اَست؟";
     if (/^lesion\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
-    if (/^lesion\\d+_tortuosity$/.test(key)) return "آیا رَگ پیش اَز ضایِعه، خَم‌خوردِگیِ شَدید دارد؟";
+    if (/^lesion\d+_tortuosity$/.test(key)) return "آیا رَگ پیش اَز ضایِعه، خَم‌خوردِگیِ شَدید دارد؟";
     if (/^lesion\d+_length20$/.test(key)) return "طولِ تَنگی بیش اَز بیسْت میلی‌مِتر؟";
-    if (/^lesion\\d+_calcification$/.test(key)) return "آیا دَر چَند نَما، رَسوبِ کَلسیمِ شَدید دَر دیوارِهٔ رَگ دیده می‌شَوَد؟";
-    if (/^lesion\\d+_thrombus$/.test(key)) return "آیا داخِلِ رَگ لَختِهٔ خون وجود دارد؟";
+    if (/^lesion\d+_calcification$/.test(key)) return "آیا دَر چَند نَما، رَسوبِ کَلسیمِ شَدید دَر دیوارِهٔ رَگ دیده می‌شَوَد؟";
+    if (/^lesion\d+_thrombus$/.test(key)) return "آیا داخِلِ رَگ لَختِهٔ خون وجود دارد؟";
     return q.prompt || "";
   }
   async function speakPrompt(message) {
@@ -354,8 +354,8 @@
       const k = "lesion" + i + "_";
       answers[k+"vessel"]=group.vessel;
       questions.push({ key: k + "totalOcclusion", prompt: "آیا جریان خون در این رگ کاملاً قطع شده است؟", type: "yesno" });
-      questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
       questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی ضایعه " + i + "؟", type: "stenosis" });
+      questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
       questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ، ۱٫۵ میلی‌متر یا بیشتر است؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
       questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
@@ -561,19 +561,19 @@
     if (q.type === "dominance") {
       const normalized = normalizeSpeech(heard).toLowerCase()
         .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
-      if (/\\bRCA\\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(normalized) ||
+      if (/\bRCA\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(normalized) ||
           /^(راست|راسته)$/.test(normalized)) return "راست غالب";
-      if (/\\bLCX\\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ|چپ غالب/i.test(normalized) ||
+      if (/\bLCX\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ|چپ غالب/i.test(normalized) ||
           /^(چپ|چپه)$/.test(normalized)) return "چپ غالب";
       return null;
     }
     if (q.type === "vessels") {
       const normalized=normalizeSpeech(heard).toLowerCase();
       const selected=[];
-      if(/کرونر راست|رگ راست|راست کرونر|\\brca\\b|آر سی ای/.test(normalized)) selected.push("RCA");
-      if(/نزولی قدامی|قدامی چپ|\\blad\\b|ال ای دی/.test(normalized)) selected.push("LAD");
-      if(/سیرکومفلکس|\\blcx\\b|ال سی ایکس/.test(normalized)) selected.push("LCX");
-      if(/تنه اصلی چپ|تنهٔ اصلی چپ|لفت مین|\\blm\\b/.test(normalized)) selected.push("Left Main");
+      if(/کرونر راست|رگ راست|راست کرونر|\brca\b|آر سی ای/.test(normalized)) selected.push("RCA");
+      if(/نزولی قدامی|قدامی چپ|\blad\b|ال ای دی/.test(normalized)) selected.push("LAD");
+      if(/سیرکومفلکس|\blcx\b|ال سی ایکس/.test(normalized)) selected.push("LCX");
+      if(/تنه اصلی چپ|تنهٔ اصلی چپ|لفت مین|\blm\b/.test(normalized)) selected.push("Left Main");
       if(/راموس|اینترمدیت/.test(normalized)) selected.push("شاخه اینترمدیت");
       return selected.length?[...new Set(selected)].join(", "):null;
     }
