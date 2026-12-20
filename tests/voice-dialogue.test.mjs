@@ -12,7 +12,7 @@ assert.match(main, /const first=selected\[0\]/, "Ask only the first selected ves
 assert.match(main, /addLesionQuestions\(\[\{vessel,count\}\],priorCount,isLast\)/,
   "Complete lesions for the current vessel before asking the next vessel.");
 assert.match(main, /const next=selected\[currentIndex\+1\]/, "Next vessel is queued after current vessel lesions.");
-assert.match(main, /یک خَمِ نَوَد دَرَجِه یا بیشتَر[\s\S]*?سِ خَم[\s\S]*?چِهِل و پَنج تا نَوَد دَرَجِه/,
+assert.match(main, /یِک خَمِ نَوَد دَرَجِه یا بیشتَر[\s\S]*?سِ خَم[\s\S]*?چِهِل و پَنج تا نَوَد دَرَجِه/,
   "Tortuosity prompt states the full SYNTAX angle criteria.");
 assert.match(main, /\.replace\(\/سَه\/g,"سِ"\)/, "Only the spoken TTS string changes سه to سِ.");
 assert.match(main, /answers\[k\+"vessel"\]=group\.vessel/);
