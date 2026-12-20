@@ -1276,6 +1276,7 @@
       const label=document.createElement("span");label.textContent=candidate.name+" — "+candidate.percent+"% تنگی";row.appendChild(label);
       const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید و ثبت";
       button.addEventListener("click",()=>{
+        if(reportDetailPending){$("reportSectionStatus").textContent="ابتدا جزئیات ضایعهٔ قبلی را تکمیل کنید؛ سپس ضایعهٔ بعدی را تأیید کنید.";return;}
         const input=document.querySelector('[data-vessel="'+candidate.index+'-stenosis"]');
         if(!input)return;
         if(input.value.trim()&&!confirm("برای "+candidate.name+" مقدار فعلی وجود دارد. آیا با "+candidate.percent+"% جایگزین شود؟"))return;
