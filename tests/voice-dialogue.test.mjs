@@ -21,6 +21,12 @@ assert.match(main, /کامِلاً قَطْعْ شُدِه اَست/, "Total occ
 assert.match(html, /name="lesionSegment" value="16c"/, "The manual lesion editor exposes numbered SYNTAX segments.");
 assert.match(html, /value="15"> 15 شاخهٔ PDA چپ‌غالب/, "The left-dominant PDA segment is selectable.");
 assert.match(main, /function selectedLesionSegments\(\)/, "A lesion can select multiple segments.");
+assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions render an integrated segment picker.");
+assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
+assert.match(main, /data-segment="15"/, "The map includes segment 15.");
+assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
+assert.doesNotMatch(main, /answers\.dominance==="چپ غالب"\) \["4","16"/, "Dominance does not hide unrelated segment choices.");
+
 assert.match(main, /item\.segments\.join\("، "\)/, "The lesion summary lists every selected segment.");
 assert.match(main, /editingLesionIndex>=0\)\{lesions\[editingLesionIndex\]=item/, "Existing lesions can be edited without duplicating them.");
 assert.match(main, /remove\.addEventListener\("click"/, "Each lesion can be deleted independently.");
