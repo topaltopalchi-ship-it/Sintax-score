@@ -293,10 +293,13 @@
       diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگْمِنْتْ‌ها؟"
     };
     if (spoken[key]) return spoken[key];
-    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگْمِنْتْ‌ها؟";
-    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
-    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگ، یِک و نُیم میلی‌مِتر یا بیشتَر؟";
-    if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون در این رَگ کامِلاً قَطْع شُدِه اَست؟";
+    const vesselCode = lesion ? answers["lesion" + n + "_vessel"] : "";
+    const vesselNames = {"RCA":"کُرونَرِ راست","LAD":"نَزولیِ قُدامیِ چَپ","LCX":"سیرکومفْلِکس","Left Main":"تَنهٔ اَصلیِ چَپ","شاخه اینترمدیت":"راموس"};
+    const vesselName = vesselNames[vesselCode] || "رَگِ اِنْتِخاب‌شُده";
+    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + " دَر " + vesselName + "؛ کُدام سِگْمِنْتْ‌ها؟";
+    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + " دَر " + vesselName + چَند اَست؟";
+    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ " + vesselName + "، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟";
+    if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون دَر ضایِعهٔ " + n + " دَر " + vesselName + " کامِلاً قَطْع شُدِه اَست؟";
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
     if (/^lesion\d+_bluntStump$/.test(key)) return "اِنْتِهایِ اِنْسِداد، گِرد و گُرد‌شُدِه اَست؟";
     if (/^lesion\d+_bridging$/.test(key)) return "رَگ‌هایِ جانِبیِ باریک، از رویِ مَحَلِ اِنْسِداد عُبور می‌کُنَند؟";
