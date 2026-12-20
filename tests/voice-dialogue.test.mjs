@@ -194,6 +194,8 @@ assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesi
 
 assert.match(html, /\.segment-diagram-grid\{grid-template-columns:1fr\}/,
   "The four coronary diagrams use a readable single-column layout on mobile.");
+assert.match(html, /<svg viewBox="0 0 250 230" role="img"/,
+  "The SVG viewport leaves room for distal PDA and apical vessel endings without clipping.");
 assert.match(html, /map\.innerHTML='<div class="segment-diagram-grid">'\+rcaRight\+leftRight\+rcaLeft\+leftLeft\+'<\/div>'/,
   "The right-dominant RCA and left-system diagrams are paired before the left-dominant pair.");
 assert.match(html, /۲\. نتایج محاسبه و جمع‌بندی/,
