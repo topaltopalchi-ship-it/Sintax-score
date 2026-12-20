@@ -1032,6 +1032,15 @@
       {key:"recommendation",label:"توصیه و دستورات",aliases:["توصیه و دستورات","توصیه","دستورات پزشک","recommendation","orders"]}
     ]
   };
+  const reportSectionCheckSpecs={
+    history:[
+      {group:"risk",value:"Smoking",label:"مصرف دخانیات",aliases:["مصرف دخانیات","سیگار","smoking"]},
+      {group:"risk",value:"DM",label:"دیابت",aliases:["دیابت","diabetes","DM"]},
+      {group:"risk",value:"HTN",label:"فشار خون",aliases:["فشار خون","پرفشاری خون","hypertension","HTN"]},
+      {group:"risk",value:"HLP",label:"چربی خون",aliases:["چربی خون","دیس لیپیدمی","hyperlipidemia","HLP"]},
+      {group:"risk",value:"Familial CAD",label:"سابقه خانوادگی CAD",aliases:["سابقه خانوادگی بیماری کرونر","سابقه خانوادگی CAD","familial CAD"]}
+    ]
+  };
   function reportParseSectionFields(sectionKey,raw){
     const specs=reportSectionFieldSpecs[sectionKey]||[];
     const text=reportNormalizeDigits(raw),hits=[];
@@ -1067,7 +1076,22 @@
       if(numbers.length!==1||!Number.isInteger(numbers[0])||numbers[0]<0||numbers[0]>120)return {ok:false,reason:"سن باید به صورت یک عدد صحیح از صفر تا ۱۲۰ اعلام شود."};
       age.value=String(numbers[0]);
     }
-    return {ok:true,fields};
+    const checks=[];
+    (reportSectionCheckSpecs[sectionKey]||[]).forEach(check=>{
+      for(const aliasRaw of check.aliases){
+        const alias=reportNormalizeDigits(aliasRaw),latin=/^[A-Za-z]/.test(alias);
+        const re=latin?new RegExp("(^|[^A-Za-z0-9])("+reportEscapeRegExp(alias)+")(?=$|[^A-Za-z0-9])","gi"):new RegExp(reportEscapeRegExp(alias),"g");
+        let found=false;
+        for(const match of text.matchAll(re)){
+          const start=match.index+(latin?match[1].length:0),end=start+(latin?match[2].length:match[0].length);
+          const context=text.slice(Math.max(0,start-14),Math.min(text.length,end+14));
+          if(/بدون|ندارد|فاقد|منفی|no\\s|negative|absent/i.test(context))continue;
+          found=true;break;
+        }
+        if(found){checks.push(check);break;}
+      }
+    });
+    return {ok:true,fields,checks};
   }
   function reportRenderSectionReview(){
     const review=$("reportGeneralReview"),section=reportSections[reportSectionIndex],raw=$("reportDictation").value.trim();
@@ -1080,12 +1104,14 @@
     if(!result.fields.length){const message=document.createElement("p");message.textContent="فیلد دارای برچسب روشن پیدا نشد. برای جلوگیری از ثبت اشتباه، چیزی به فرم منتقل نشد.";review.appendChild(message);return;}
     const heading=document.createElement("p");heading.textContent="پیش‌نمایش فیلدهای استخراج‌شده؛ هنوز در فرم ثبت نشده‌اند.";review.appendChild(heading);
     result.fields.forEach(field=>{const line=document.createElement("p");line.textContent=field.label+": "+field.value;review.appendChild(line);});
+    result.checks.forEach(check=>{const line=document.createElement("p");line.textContent="عامل خطر برای تأیید: "+check.label;review.appendChild(line);});
     const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید پزشک و انتقال به فرم";
     button.addEventListener("click",()=>{
       const conflicts=result.fields.filter(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');return input&&input.value.trim();});
       if(conflicts.length&&!confirm("برای "+conflicts.map(field=>field.label).join("، ")+" مقدار قبلی وجود دارد. جایگزین شوند؟"))return;
       if(!confirm("آیا مقادیر نمایش‌داده‌شده را تأیید و به فرم منتقل می‌کنید؟"))return;
       result.fields.forEach(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');if(input)input.value=field.value;});
+      result.checks.forEach(check=>{const group=document.querySelector('[data-checkgroup="'+check.group+'"]');const input=group&&[...group.querySelectorAll("input[type=checkbox]")].find(item=>item.value===check.value);if(input)input.checked=true;});
       button.disabled=true;button.textContent="با تأیید پزشک به فرم منتقل شد";
       $("reportSectionStatus").textContent="فیلدهای تأییدشده منتقل شدند؛ لطفاً فرم را بازبینی کنید.";
     });
