@@ -954,10 +954,10 @@
     reportSpeakPrompt();$("reportDictation").focus();
   }
   function reportIsExplicitAllNormal(raw){
-    const normalized=String(raw||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200cـ]/g," ").replace(/[.!؟،؛]/g," ").replace(/\s+/g," ").trim();
+    const normalized=String(raw||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064b-\u065f\u0670]/g,"").replace(/[\u200cـ]/g," ").replace(/[.!؟،؛]/g," ").replace(/\s+/g," ").trim();
     const exclusion=/(به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|except for|other than)/i.test(normalized);
     const lesionMention=/(تنگی|ضایعه|استنوز|stenosis|lesion|occlusion|انسداد|درگیری)/i.test(normalized);
-    const explicitAllNormal=/^(?:(?:تمام|همه|کلیه)\s+(?:عروق|رگ(?:ها)?)(?:\s+کرونری)?\s+(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|(?:عروق|رگ(?:ها)?)\s+(?:کرونری\s+)?(?:همگی\s+)?(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|all\s+(?:coronary\s+)?(?:arteries|vessels)\s+(?:are\s+)?normal)$/i.test(normalized);
+    const explicitAllNormal=/^(?:(?:تمام|همه|کلیه)\s+(?:عروق|رگ(?:\s*ها)?)(?:\s+کرونری)?\s+(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|(?:عروق|رگ(?:\s*ها)?)\s+(?:کرونری\s+)?(?:همگی\s+)?(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|all\s+(?:coronary\s+)?(?:arteries|vessels)\s+(?:are\s+)?normal)$/i.test(normalized);
     return explicitAllNormal&&!exclusion&&!lesionMention;
   }
   function reportSaveSection(){
