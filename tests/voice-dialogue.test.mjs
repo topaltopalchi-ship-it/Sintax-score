@@ -261,3 +261,25 @@ assert.equal(reportParseDetailValue("TIMI 4", "-timi").ok, false,
   "TIMI grades outside zero through three are rejected.");
 assert.deepEqual(reportParseDetailValue("نامشخص", "-timi"), {ok:true,value:"نامشخص"},
   "The physician can explicitly mark an unknown TIMI grade.");
+
+const sectionNormalizerStart = main.indexOf("function reportNormalizeDigits");
+const sectionSpecsStart = main.indexOf("const reportSectionFieldSpecs", sectionNormalizerStart);
+const sectionParserEnd = main.indexOf("function reportRenderSectionReview", sectionSpecsStart);
+assert.ok(sectionNormalizerStart >= 0 && sectionSpecsStart > sectionNormalizerStart && sectionParserEnd > sectionSpecsStart,
+  "General report sections have a separate labeled-field parser.");
+const sectionParserSource = main.slice(sectionNormalizerStart, sectionParserEnd);
+const reportParseSectionFields = new Function(sectionParserSource + "; return reportParseSectionFields;")();
+const parsedPatientFields = reportParseSectionFields("patient", "نام بیمار: علی رضایی، سن: ۶۵ سال، شماره پرونده: ۰۰۴۲، تاریخ: ۱۴۰۴/۰۹/۲۹");
+assert.equal(parsedPatientFields.ok, true, "Explicitly labeled patient demographics are parsed.");
+assert.deepEqual(parsedPatientFields.fields.map(field => [field.key, field.value]), [
+  ["patientName", "علی رضایی"], ["age", "65"], ["fileNumber", "0042"], ["date", "۱۴۰۴/۰۹/۲۹"]
+], "Persian patient labels and digits are mapped to the matching form fields while preserving file-number leading zeros.");
+assert.equal(reportParseSectionFields("patient", "نام بیمار: علی، سن: ۶۵، سن: ۶۶").ok, false,
+  "Conflicting duplicate patient fields are rejected instead of silently choosing one.");
+assert.equal(reportParseSectionFields("patient", "نام بیمار: علی، سن: صد و پنجاه").ok, false,
+  "Invalid or non-numeric patient age is not transferred.");
+const parsedEquipmentFields = reportParseSectionFields("equipment", "مسیر ورود: رادیال، JL: 6F، JR: 6F، ماده حاجب: Omnipaque");
+assert.equal(parsedEquipmentFields.ok, true, "Explicitly labeled catheter and contrast details are parsed.");
+assert.deepEqual(parsedEquipmentFields.fields.map(field => [field.key, field.value]), [
+  ["approach", "رادیال"], ["jl", "6F"], ["jr", "6F"], ["contrast", "Omnipaque"]
+], "Equipment details map to their corresponding report form fields.");
