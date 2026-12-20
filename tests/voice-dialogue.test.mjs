@@ -44,14 +44,14 @@ assert.doesNotMatch(leftRightSource, /data-segment="15"/,
   "Right-dominant left coronary diagram does not display left-dominant PDA segment 15.");
 assert.match(leftLeftSource, /data-segment="15"/,
   "Left-dominant left coronary diagram displays PDA segment 15.");
-assert.match(main, /\["4",126,199\]/, "The right-dominant RCA diagram includes PDA segment 4.");
-assert.match(main, /\["16",158,128\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
-assert.match(main, /\["16a",192,167\]/, "The right-dominant RCA diagram includes segment 16a.");
-assert.match(main, /\["16b",220,139\]/, "The right-dominant RCA diagram includes segment 16b.");
-assert.match(main, /\["16c",210,93\]/, "The right-dominant RCA diagram includes segment 16c.");
-assert.match(main, /\["1",46,16\]/, "RCA segment 1 marker is placed on its proximal vessel path.");
-assert.match(main, /\["16",158,128\]/, "RCA segment 16 marker is placed on its posterolateral path.");
-assert.match(main, /\["16b",220,139\]/, "RCA segment 16b marker is placed on its branch path.");
+assert.match(main, /\["4",166,199\]/, "The right-dominant RCA diagram includes PDA segment 4.");
+assert.match(main, /\["16",186,129\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
+assert.match(main, /\["16a",217,145\]/, "The right-dominant RCA diagram includes segment 16a.");
+assert.match(main, /\["16b",225,124\]/, "The right-dominant RCA diagram includes segment 16b.");
+assert.match(main, /\["16c",222,94\]/, "The right-dominant RCA diagram includes segment 16c.");
+assert.match(main, /\["1",75,29\]/, "RCA segment 1 marker is placed on its proximal vessel path.");
+assert.match(main, /\["16",186,129\]/, "RCA segment 16 marker is placed on its posterolateral path.");
+assert.match(main, /\["16b",225,124\]/, "RCA segment 16b marker is placed on its branch path.");
 assert.match(main, /\["5",31,21\]/, "Left main segment 5 marker is placed on its vessel path.");
 assert.match(main, /\["6",105,60\]/, "LAD segment 6 marker is placed on its vessel path.");
 assert.match(main, /\["12b",82,119\]/, "OM segment 12b marker is placed on its vessel path.");
