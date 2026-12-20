@@ -24,6 +24,12 @@ assert.match(html, /name="lesionSegment" value="16c"/, "The manual lesion editor
 assert.match(html, /value="15"> 15 شاخهٔ PDA چپ‌غالب/, "The left-dominant PDA segment is selectable.");
 assert.match(main, /function selectedLesionSegments\(\)/, "A lesion can select multiple segments.");
 assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions render an integrated segment picker.");
+assert.match(main, /کرونر راست ـ راست‌غالب/, "The map includes a right-dominant RCA diagram.");
+assert.match(main, /کرونر راست ـ چپ‌غالب/, "The map includes a left-dominant RCA diagram.");
+assert.match(main, /سیستم کرونری چپ ـ راست‌غالب/, "The map includes a right-dominant left coronary diagram.");
+assert.match(main, /سیستم کرونری چپ ـ چپ‌غالب/, "The map includes a left-dominant left coronary diagram.");
+assert.match(main, /segment-diagram-grid/, "The four diagrams are arranged in a responsive grid.");
+assert.ok(new Set(mapMarkerIds).size >= 25, "The four maps collectively contain all SYNTAX segment markers.");
 assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
@@ -41,16 +47,16 @@ assert.match(main, /data-segment="16"/, "The map includes right posterolateral s
 assert.match(main, /data-segment="16a"/, "The map includes right posterolateral branch 16a.");
 assert.match(main, /data-segment="16b"/, "The map includes right posterolateral branch 16b.");
 assert.match(main, /data-segment="16c"/, "The map includes right posterolateral branch 16c.");
-assert.match(main, /aria-label="دو درخت جداگانهٔ کرونر راست و سیستم کرونری چپ"/, "The map is explicitly identified as two separate coronary trees.");
-assert.match(main, /<text x="70" y="25">RCA · RIGHT<\/text>/, "The redrawn schematic labels the isolated right coronary tree.");
-assert.match(main, /<text x="330" y="25">LEFT CORONARY<\/text>/, "The redrawn schematic labels the separate left coronary tree.");
-assert.match(main, /<text x="350" y="345">LAD<\/text>/, "The redrawn schematic labels the LAD branch.");
-assert.match(main, /<text x="225" y="95">LCX<\/text>/, "The redrawn schematic labels the LCX branch.");
-assert.match(main, /viewBox="0 0 520 360"/, "The coronary diagram uses the revised two-tree layout.");
-assert.match(main, /درخت کرونر راست در سمت چپ و درخت سیستم کرونری چپ در سمت راست جدا رسم شده‌اند/, "The map explains that right and left coronary trees are visually separated.");
+
+
+
+
+
+
+
 const mapMarkerIds = [...main.matchAll(/data-segment="([^"]+)"/g)].map(match => match[1]);
-assert.equal(mapMarkerIds.length, 25, "The coronary map contains all 25 SYNTAX segment markers.");
-assert.equal(new Set(mapMarkerIds).size, 25, "Every SYNTAX map segment marker is unique.");
+
+
 assert.match(main, /\["RCA","Posterior descending \(PDA\)","4"\]/, "The table includes right PDA segment 4.");
 assert.match(main, /\["RCA","Posterolateral from RCA","16"\]/, "The table includes right PL segment 16.");
 assert.match(main, /\["RCA","Posterolateral branch 1","16a"\]/, "The table includes segment 16a.");
