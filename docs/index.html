@@ -118,9 +118,9 @@
     // Strip Persian diacritics first: older prompts contain vocalization marks
     // between letters, which made the previous short-prompt matcher miss them.
     const plain = source.replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "").replace(/\\s+/g, " ");
-    if ((plain.includes("غالب") && plain.includes("قلب")) ||
+    if ((plain.includes("غالب") && (plain.includes("قلب") || plain.includes("کرونر"))) ||
         (plain.includes("خون") && plain.includes("رسان")) ||
-        /dominance/i.test(plain)) return "کرونر چپ غالب است یا راست؟";
+        /dominance/i.test(plain)) return "غلبهٔ سیستم کرونری راست است یا چپ؟";
     return source
       .replace(/کُرونَر/g, "کُرونِر")
       .replace(/کُرونَری/g, "کُرونِری")
@@ -545,8 +545,12 @@
       return null;
     }
     if (q.type === "dominance") {
-      if (/\bRCA\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(heard)) return "راست غالب";
-      if (/\bLCX\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ|چپ غالب/i.test(heard)) return "چپ غالب";
+      const normalized = normalizeSpeech(heard).toLowerCase()
+        .replace(/[،,؛.!؟?]/g, " ").replace(/\\s+/g, " ").trim();
+      if (/\\bRCA\\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(normalized) ||
+          /^(راست|راسته)$/.test(normalized)) return "راست غالب";
+      if (/\\bLCX\\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ|چپ غالب/i.test(normalized) ||
+          /^(چپ|چپه)$/.test(normalized)) return "چپ غالب";
       return null;
     }
     if (q.type === "vessel") {
