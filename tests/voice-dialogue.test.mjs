@@ -16,6 +16,11 @@ assert.match(main, /یک خَمِ نَوَد دَرَجِه یا بیشتَر[\s
   "Tortuosity prompt states the full SYNTAX angle criteria.");
 assert.match(main, /\.replace\(\/سَه\/g,"سِ"\)/, "Only the spoken TTS string changes سه to سِ.");
 assert.match(main, /answers\[k\+"vessel"\]=group\.vessel/);
+assert.match(main, /ضایِعهٔ " \+ n \+ " دَر " \+ vesselName/,
+  "Spoken lesion prompts identify the selected coronary vessel.");
+assert.match(main, /قُطرِ " \+ vesselName/,
+  "Spoken vessel diameter prompt identifies the selected vessel.");
+
 assert.match(main, /answers\[lesionPrefix\+"totalOcclusion"\]==="بله"/);
 assert.match(main, /if\(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\)\)/, "A CTO may only select its starting segment.");
 
