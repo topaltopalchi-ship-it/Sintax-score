@@ -1083,6 +1083,28 @@
     if(balloonPressure.length===1)values.balloonPressure=balloonPressure[0][1];
     if(stentPressure.length===1)values.stentPressure=stentPressure[0][1];
     if(inflations.length===1)values.inflations=inflations[0][1]||inflations[0][2];
+    const capturePciNote=(patterns)=>{
+      const matches=[];
+      for(const pattern of patterns){
+        for(const match of text.matchAll(pattern))if(match[1]&&match[1].trim())matches.push(match[1].trim());
+      }
+      const unique=[...new Set(matches)];
+      return unique.length===1?{value:unique[0]}:unique.length>1?{ambiguous:true}:{};
+    };
+    const noteBoundary="(?=\\s*(?:؛|;|،|,|\\.|$)|\\s+(?:پس.?اتساع|post.?dilat|ابزار(?:های)?(?:\\s+دیگر)?|additional devices?|other devices?|نتیجه(?:\\s+نهایی)?|عوارض|final result|complications)\\s*[:：-]?)";
+    const postDilation=capturePciNote([
+      new RegExp("(?:پس.?اتساع|post.?dilat(?:ation|ion)?)\\s*[:：-]?\\s*(.+?)"+noteBoundary,"i")
+    ]);
+    const otherDevices=capturePciNote([
+      new RegExp("(?:ابزار(?:های)?(?:\\s+دیگر)?|additional devices?|other devices?)\\s*[:：-]?\\s*(.+?)"+noteBoundary,"i")
+    ]);
+    const outcome=capturePciNote([
+      new RegExp("(?:نتیجه(?:\\s+نهایی)?|عوارض|final result|complications)\\s*[:：-]?\\s*(.+?)"+noteBoundary,"i")
+    ]);
+    if(postDilation.ambiguous||otherDevices.ambiguous||outcome.ambiguous)return {ok:false,reason:"توضیحات پس‌اتساع، ابزار یا نتیجه بیش از یک مقدار مبهم دارند؛ هر مورد را جداگانه و با برچسب روشن بیان کنید."};
+    if(postDilation.value)values.postDilation=postDilation.value;
+    if(otherDevices.value)values.otherDevices=otherDevices.value;
+    if(outcome.value)values.outcome=outcome.value;
     if(!balloon.length&&!stent.length&&!balloonPressure.length&&!stentPressure.length&&!inflations.length)return {ok:false,reason:"اندازه یا فشار مشخص و برچسب‌دار بالن/استنت پیدا نشد."};
     return {ok:true,values};
   }
@@ -1091,7 +1113,7 @@
     const result=reportParsePciUtterance(raw);review.hidden=false;review.replaceChildren();
     const message=document.createElement("p");message.textContent=result.ok?"پیش‌نمایش پیشنهادی؛ هنوز در جدول ثبت نشده است.":result.reason;review.appendChild(message);
     if(!result.ok)return;
-    const labels={vessel:"رگ",balloonDiameter:"قطر بالن (mm)",balloonLength:"طول بالن (mm)",balloonPressure:"فشار بالن (atm)",inflations:"تعداد بادکردن",stentDiameter:"قطر استنت (mm)",stentLength:"طول استنت (mm)",stentPressure:"فشار بازکردن استنت (atm)"};
+    const labels={vessel:"رگ",balloonDiameter:"قطر بالن (mm)",balloonLength:"طول بالن (mm)",balloonPressure:"فشار بالن (atm)",inflations:"تعداد بادکردن",stentDiameter:"قطر استنت (mm)",stentLength:"طول استنت (mm)",stentPressure:"فشار بازکردن استنت (atm)",postDilation:"پس‌اتساع",otherDevices:"ابزارهای دیگر",outcome:"نتیجه نهایی و عوارض"};
     Object.keys(result.values).forEach(key=>{const p=document.createElement("p");p.textContent=labels[key]+": "+result.values[key];review.appendChild(p);});
     const confirmButton=document.createElement("button");confirmButton.type="button";confirmButton.className="btn";confirmButton.textContent="تأیید پزشک و افزودن ردیف PCI";
     confirmButton.addEventListener("click",()=>{
