@@ -41,12 +41,12 @@ assert.match(main, /ثبت سگمنت‌ها/, "The doctor can confirm combined 
 assert.match(main, /یا روی نشانگرها لمس کنید/, "The four coronary diagrams explicitly offer touch selection.");
 assert.match(main, /replace\(\/\(\?:نه\|نُه\)\\s\*\(\?:آ\|اِی\|ای\)\/g, "9a"\)/, "Speech input recognizes the spoken 9a segment.");
 
-assert.match(main, /data-segment="15"/, "The map includes left-dominant PDA segment 15.");
-assert.match(main, /data-segment="4"/, "The map includes right PDA segment 4.");
-assert.match(main, /data-segment="16"/, "The map includes right posterolateral segment 16.");
-assert.match(main, /data-segment="16a"/, "The map includes right posterolateral branch 16a.");
-assert.match(main, /data-segment="16b"/, "The map includes right posterolateral branch 16b.");
-assert.match(main, /data-segment="16c"/, "The map includes right posterolateral branch 16c.");
+assert.match(main, /\["15",\d+,\d+\]/,
+assert.match(main, /\["4",\d+,\d+\]/,
+assert.match(main, /\["16",\d+,\d+\]/,
+assert.match(main, /\["16a",\d+,\d+\]/,
+assert.match(main, /\["16b",\d+,\d+\]/,
+assert.match(main, /\["16c",\d+,\d+\]/,
 
 
 
