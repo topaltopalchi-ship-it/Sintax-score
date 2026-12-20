@@ -1141,7 +1141,7 @@
       $("reportSectionStatus").textContent="پاسخ دریافت شد؛ برای ثبت بگویید «ثبت پاسخ» یا دکمه ثبت پاسخ را لمس کنید.";
       return;
     }
-    if(reportActive){const command=normalizeSpeech(heard).toLowerCase();if(command.includes("بخش بعدی")||command==="بعدی"){reportSaveSection();if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
+    if(reportActive){const command=normalizeSpeech(heard).toLowerCase();if(command.includes("تحلیل pci")||command.includes("بررسی pci")||command.includes("تحلیل آنژیوپلاستی")){$("reportAnalyzePci").click();return;}if(command.includes("تحلیل نتایج")||command.includes("بررسی نتایج")){$("reportAnalyzeFindings").click();return;}if(command.includes("پرینت کن")||command.includes("چاپ کن")||command.includes("چاپ گزارش")){$("reportPrint").click();return;}if(command.includes("بخش بعدی")||command==="بعدی"){reportSaveSection();if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
     if(modeSelectionPending){
       const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
       if(choice.includes("سینتاکس")||choice.includes("syntax")){selectMode("syntax");return;}
