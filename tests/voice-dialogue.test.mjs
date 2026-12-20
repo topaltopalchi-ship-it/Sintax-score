@@ -220,7 +220,7 @@ assert.match(html, /غلبهٔ چپ/, "The left-dominance group has an explicit 
 assert.match(html, /rcaRight\+leftRight/, "Right-dominance RCA and left-system diagrams are grouped together.");
 assert.match(html, /rcaLeft\+leftLeft/, "Left-dominance RCA and left-system diagrams are grouped together.");
 assert.match(html, /\.dominance-diagram-groups\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, "Dominance groups use two columns on wide screens.");
-assert.match(html, /\.segment-diagram-grid\{display:grid;grid-template-columns:1fr\}/, "Each dominance group stacks its two maps vertically.");
+assert.match(html, /\.segment-diagram-grid\{display:grid;grid-template-columns:1fr;gap:8px\}/, "Each dominance group stacks its two maps vertically.");
 
 assert.match(html, /۲\. نتایج محاسبه و جمع‌بندی/,
   "Section two is presented as calculation results, not a questionnaire.");
