@@ -249,14 +249,24 @@
       const selected=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
       answers.selectedVessels=selected;
       const labels={"RCA":"کرونر راست","LAD":"نزولی قدامی چپ","LCX":"سیرکومفلکس","Left Main":"تنهٔ اصلی چپ","شاخه اینترمدیت":"راموس"};
-      selected.forEach(vessel=>questions.push({key:"vesselCount_"+vessel,prompt:"در "+labels[vessel]+" چند ضایعه وجود دارد؟",type:"count"}));
+      answers.vesselOrderIndex=0;
+      const first=selected[0];
+      questions.push({key:"vesselCount_"+first,prompt:"در "+labels[first]+" چند ضایعه وجود دارد؟",type:"count"});
       askNext();return;
     }
     if(/^vesselCount_/.test(q.key)){
-      if((answers.selectedVessels||[]).every(v=>answers["vesselCount_"+v]!==undefined)){
-        const groups=answers.selectedVessels.map(v=>({vessel:v,count:Number(answers["vesselCount_"+v]||0)}));
-        answers.lesionCount=String(groups.reduce((sum,g)=>sum+g.count,0));
-        addLesionQuestions(groups);
+      const vessel=q.key.slice("vesselCount_".length);
+      const selected=answers.selectedVessels||[];
+      const currentIndex=selected.indexOf(vessel);
+      const count=Number(answer);
+      const priorCount=selected.slice(0,currentIndex).reduce((sum,name)=>sum+Number(answers["vesselCount_"+name]||0),0);
+      const isLast=currentIndex===selected.length-1;
+      addLesionQuestions([{vessel,count}],priorCount,!isLast);
+      answers.lesionCount=String(priorCount+count+(isLast?0:selected.slice(currentIndex+1).reduce((sum,name)=>sum+Number(answers["vesselCount_"+name]||0),0)));
+      if(!isLast){
+        const next=selected[currentIndex+1];
+        const labels={"RCA":"کرونر راست","LAD":"نزولی قدامی چپ","LCX":"سیرکومفلکس","Left Main":"تنهٔ اصلی چپ","شاخه اینترمدیت":"راموس"};
+        questions.push({key:"vesselCount_"+next,prompt:"در "+labels[next]+" چند ضایعه وجود دارد؟",type:"count"});
       }
       askNext();return;
     }
@@ -301,7 +311,7 @@
     if (/^lesion\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
     if (/^lesion\d+_aortoOstial$/.test(key)) return "آیا ضایِعه نَزْدیکِ مَنشَأِ رَگ از آئورْت اَست؟";
     if (/^lesion\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
-    if (/^lesion\d+_tortuosity$/.test(key)) return "آیا رَگ پیش اَز ضایِعه، خَم‌خوردِگیِ شَدید دارد؟";
+    if (/^lesion\d+_tortuosity$/.test(key)) return "پیش اَز ضایِعه، آیا رَگ یِک خَمِ نَوَد دَرَجِه یا بیشتَر دارد، یا دست‌کَم سِ خَم، هَرکُدام بینِ چِهِل و پَنج تا نَوَد دَرَجِه؟";
     if (/^lesion\d+_length20$/.test(key)) return "طولِ تَنگی بیش اَز بیسْت میلی‌مِتر؟";
     if (/^lesion\d+_calcification$/.test(key)) return "آیا دَر چَند نَما، رَسوبِ کَلسیمِ شَدید دَر دیوارِهٔ رَگ دیده می‌شَوَد؟";
     if (/^lesion\d+_thrombus$/.test(key)) return "آیا داخِلِ رَگ لَختِهٔ خون وجود دارد؟";
@@ -330,7 +340,13 @@
       }
       speaking = true;
       stopListening();
-      await window.PersianTTS.speak(message);
+      const spokenMessage=message
+        .replace(/سَه/g,"سِ")
+        .replace(/سه(?=\s|‌|-|،|؛|؟|\.|$)/g,"سِ")
+        .replace(/سه‌شاخه/g,"سِ‌شاخه")
+        .replace(/سه ماه/g,"سِ ماه")
+        .replace(/سه رقمی/g,"سِ‌رَقَمی");
+      await window.PersianTTS.speak(spokenMessage);
       speaking = false;
       speechPromptInFlight = false;
       startListening();
@@ -357,8 +373,8 @@
       questions.push({key:"leftMainDiameter",prompt:"قُطرِ تَنهٔ اَصلیِ چَپ، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟",type:"yesno",parent:"leftMainStenosis"});
     }
   }
-  function addLesionQuestions(groups) {
-    let i=0;
+  function addLesionQuestions(groups, startingIndex=0, includeDiffuse=true) {
+    let i=startingIndex;
     for(const group of groups) for(let j=0;j<group.count;j++) {
       i++;
       const k = "lesion" + i + "_";
@@ -387,6 +403,7 @@
       questions.push({ key: k + "calcification", prompt: "آیا رسوب شدید کلسیم در دیوارهٔ رگ، در بیش از یک نمای تصویربرداری دیده می‌شود؟", type: "yesno" });
       questions.push({ key: k + "thrombus", prompt: "آیا داخل مجرای رگ لختهٔ خون دیده می‌شود؟", type: "yesno" });
     }
+    if (!includeDiffuse) return;
     questions.push({
       key: "diffuseDiseasePresent",
       prompt: "قطر رگ کمتر از ۲ میلی‌متر، در حداقل ۷۵٪ طول سگمنت است؟",
