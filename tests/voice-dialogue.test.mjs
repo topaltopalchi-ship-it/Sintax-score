@@ -227,6 +227,13 @@ assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; تعداد 
 assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; تعداد بادکردن ۲").ok, true,
   "A positive integer balloon inflation count remains accepted.");
 
+assert.equal(reportParsePciUtterance("Proximal LAD balloon -2 x 15").ok, false,
+  "A negative balloon diameter is rejected instead of being parsed as positive.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; فشار بالن -12").ok, false,
+  "A negative balloon pressure is rejected.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; تعداد بادکردن -2").ok, false,
+  "A negative balloon inflation count is rejected.");
+
 
 assert.match(main, /reportCommand\.includes\("تحلیل pci"\)/, "The report dialogue accepts a spoken command to analyze PCI dictation.");
 assert.match(main, /reportCommand\.includes\("تحلیل نتایج"\)/, "The report dialogue accepts a spoken command to analyze angiographic findings.");
