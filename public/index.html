@@ -194,7 +194,7 @@
       const panel=document.createElement("div");panel.className="syntax-segment-picker";
       const table=document.createElement("div");table.className="syntax-segment-table";
       const heading=document.createElement("div");heading.className="segment-picker-heading";heading.textContent="سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید؛ هر سه روش هم‌زمان هماهنگ هستند.";
-      const isLesionSegmentQuestion=/^lesion\\d+_segments$/.test(q.key||"");
+      const isLesionSegmentQuestion=/^lesion\d+_segments$/.test(q.key||"");
       const dominance=answers.dominance;
       const applicableRows=segmentRows.filter(([group,name,seg])=>{
         if(!isLesionSegmentQuestion)return true;
