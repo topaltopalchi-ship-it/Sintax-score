@@ -230,3 +230,25 @@ assert.ok(pciConfirmIndex >= 0 && pciInsertIndex > pciConfirmIndex,
   "A PCI row cannot be added before the physician confirms the preview.");
 assert.match(pciReviewSource, /confirmButton\.disabled=true/,
   "The PCI preview confirmation button is disabled after successful insertion to prevent duplicate rows.");
+
+const detailParserStart = main.indexOf("function reportParseDetailValue");
+const detailParserEnd = main.indexOf("function reportCommitDetail", detailParserStart);
+assert.ok(detailParserStart >= 0 && detailParserEnd > detailParserStart,
+  "Lesion follow-up answers use a dedicated strict parser.");
+const reportParseDetailValue = new Function(main.slice(detailParserStart, detailParserEnd) + "; return reportParseDetailValue;")();
+assert.deepEqual(reportParseDetailValue("۱۵ میلی‌متر", "-length"), {ok:true,value:"15 mm"},
+  "Persian digits in a single lesion length are normalized to millimeters.");
+assert.equal(reportParseDetailValue("۱۵ تا ۲۰ میلی‌متر", "-length").ok, false,
+  "A length range is rejected instead of silently taking its first number.");
+assert.equal(reportParseDetailValue("۰ میلی‌متر", "-length").ok, false,
+  "A zero lesion length is rejected.");
+assert.equal(reportParseDetailValue("۲۰۱ میلی‌متر", "-length").ok, false,
+  "A lesion length above 200 mm is rejected.");
+assert.deepEqual(reportParseDetailValue("TIMI 2", "-timi"), {ok:true,value:"2"},
+  "A single valid TIMI grade is accepted.");
+assert.equal(reportParseDetailValue("TIMI 2 یا 3", "-timi").ok, false,
+  "Multiple possible TIMI grades are rejected as ambiguous.");
+assert.equal(reportParseDetailValue("TIMI 4", "-timi").ok, false,
+  "TIMI grades outside zero through three are rejected.");
+assert.deepEqual(reportParseDetailValue("نامشخص", "-timi"), {ok:true,value:"نامشخص"},
+  "The physician can explicitly mark an unknown TIMI grade.");
