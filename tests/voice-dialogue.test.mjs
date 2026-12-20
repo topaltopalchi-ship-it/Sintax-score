@@ -7,7 +7,7 @@ assert.ok(main, "Main app script exists.");
 new Function(main);
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
-assert.match(main, /key:"vesselCount_"\+vessel/);
+assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
 assert.match(main, /const first=selected\[0\]/, "Ask only the first selected vessel count initially.");
 assert.match(main, /addLesionQuestions\(\[\{vessel,count\}\],priorCount,isLast\)/,
   "Complete lesions for the current vessel before asking the next vessel.");
