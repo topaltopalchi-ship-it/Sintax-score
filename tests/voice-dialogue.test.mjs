@@ -127,6 +127,13 @@ assert.deepEqual(diagramPathTopology("rcaRight"), [
   ["4","crux","right-pda"],["16","crux","right-pl"],["16a","right-pl-a-origin","right-pl-a"],
   ["16b","right-pl-b-origin","right-pl-b"],["16c","right-pl-c-origin","right-pl-c"]
 ], "Right-dominant RCA paths preserve the official PDA and posterolateral branch topology.");
+
+assert.match(main, /data-segment="16a" data-from="right-pl-a-origin"[^>]+d="M154 158/,
+  "RCA segment 16a starts on the segment 16 trunk.");
+assert.match(main, /data-segment="16b" data-from="right-pl-b-origin"[^>]+d="M169 145/,
+  "RCA segment 16b starts on the segment 16 trunk.");
+assert.match(main, /data-segment="16c" data-from="right-pl-c-origin"[^>]+d="M183 131/,
+  "RCA segment 16c starts on the segment 16 trunk.");
 assert.deepEqual(diagramPathTopology("rcaLeft"), [
   ["1","ostium","rca-mid-1"],["2","rca-mid-1","rca-mid-2"],["3","rca-mid-2","crux"]
 ], "Left-dominant RCA does not draw right PDA or posterolateral branches.");
