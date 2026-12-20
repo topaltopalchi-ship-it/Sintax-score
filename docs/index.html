@@ -943,6 +943,7 @@
   }
   function reportFindStenosisCandidates(raw){
     const text=reportNormalizeDigits(raw), found=[];
+    if(/به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|other than/i.test(text))return found;
     for(let index=0;index<reportVesselAliases.length;index++){
       const vessel=reportVesselAliases[index];
       const hits=[];
@@ -953,7 +954,7 @@
         while((match=re.exec(text))!==null){
           const start=Math.max(0,match.index-28),end=Math.min(text.length,match.index+match[0].length+38);
           const near=text.slice(start,end);
-          const values=[...near.matchAll(/(?:^|[^0-9])(100|[1-9]?\d)\s*(?:%|درصد)(?![\u0600-\u06FF])/gi)].map(m=>Number(m[1]));
+          const values=[...near.matchAll(/(?:^|[^0-9])(100|[1-9]?\d)\s*(?:%|درصد|percent)(?![\u0600-\u06FF])/gi)].map(m=>Number(m[1]));
           const otherVessel=reportVesselAliases.some((other,otherIndex)=>otherIndex!==index&&other.aliases.some(a=>new RegExp("(^|[^A-Za-z0-9])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\  function reportMove(delta){")+"(?=$|[^A-Za-z0-9])","i").test(near)));
           if(values.length===1&&!otherVessel&&values[0]>=0&&values[0]<=100)hits.push(values[0]);
         }
