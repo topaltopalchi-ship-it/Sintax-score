@@ -207,7 +207,7 @@
         '<path d="M124 12 C120 28 111 40 104 52"/><path d="M104 52 C112 78 120 108 126 142 C130 164 132 184 132 202"/><path d="M112 80 C145 72 176 57 210 35"/><path d="M120 111 C154 105 187 91 225 72"/><path d="M104 52 C82 55 60 69 44 91 C31 108 22 128 15 150"/><path d="M44 91 C28 75 16 69 5 66"/><path d="M58 76 C42 62 27 57 14 56"/><path d="M15 150 C32 154 47 164 60 180"/><path d="M15 150 C22 172 38 188 57 202"/>',
         [["5",104,52],["6",118,91],["7",128,145],["8",132,192],["9",184,49],["9a",218,30],["10",190,96],["10a",228,72],["11",68,78],["12",32,62],["12a",12,55],["12b",44,95],["13",24,143],["14",46,168],["14a",65,184],["14b",10,188],["15",52,196]]);
       map.innerHTML='<div class="segment-diagram-grid">'+rcaRight+rcaLeft+leftRight+leftLeft+'</div>';
-      const isLesionSegmentQuestion=/^lesion\\d+_segments$/.test(q.key||"");
+      const isLesionSegmentQuestion=/^lesion\d+_segments$/.test(q.key||"");
       const dominance=answers.dominance;
       const applicableRows=segmentRows.filter(([group,name,seg])=>{
         if(!isLesionSegmentQuestion)return true;
