@@ -917,51 +917,50 @@
   }
 
   const reportVesselAliases=[
-    {name:"LMCA",aliases:["LMCA","left main","left main coronary"]},
-    {name:"Proximal LAD",aliases:["proximal LAD","prox LAD","LAD proximal"]},
-    {name:"Mid LAD",aliases:["mid LAD","middle LAD","LAD mid"]},
-    {name:"Distal LAD",aliases:["distal LAD","dist LAD","LAD distal"]},
-    {name:"Major Diagonal (1)",aliases:["D1","diagonal 1","first diagonal"]},
-    {name:"Major Diagonal (2)",aliases:["D2","diagonal 2","second diagonal"]},
-    {name:"Major Diagonal (3)",aliases:["D3","diagonal 3","third diagonal"]},
-    {name:"Septal branches",aliases:["septal branch","septal branches"]},
-    {name:"Proximal LCX",aliases:["proximal LCX","prox LCX","LCX proximal"]},
-    {name:"Distal LCX",aliases:["distal LCX","dist LCX","LCX distal"]},
-    {name:"OM(1)",aliases:["OM1","OM(1)","first obtuse marginal"]},
-    {name:"OM(2)",aliases:["OM2","OM(2)","second obtuse marginal"]},
-    {name:"OM(3)",aliases:["OM3","OM(3)","third obtuse marginal"]},
-    {name:"Ramus Intermedius",aliases:["ramus intermedius","ramus"]},
-    {name:"Proximal RCA",aliases:["proximal RCA","prox RCA","RCA proximal"]},
-    {name:"Mid RCA",aliases:["mid RCA","middle RCA","RCA mid"]},
-    {name:"Distal RCA",aliases:["distal RCA","dist RCA","RCA distal"]},
-    {name:"RV branch",aliases:["RV branch","right ventricular branch"]},
-    {name:"PDA",aliases:["PDA","posterior descending artery"]},
-    {name:"PLB",aliases:["PLB","posterolateral branch"]}
+    {name:"LMCA",aliases:["LMCA","left main","left main coronary","left main artery","شریان اصلی چپ","تنه اصلی کرونر چپ"]},
+    {name:"Proximal LAD",aliases:["proximal LAD","prox LAD","LAD proximal","ابتدای LAD","قسمت ابتدایی LAD","پروگزیمال LAD","ابتدای رگ نزولی قدامی چپ","قسمت ابتدایی رگ نزولی قدامی چپ","بخش ابتدایی شریان نزولی قدامی چپ"]},
+    {name:"Mid LAD",aliases:["mid LAD","middle LAD","LAD mid","قسمت میانی LAD","میانی LAD","قسمت میانی رگ نزولی قدامی چپ","بخش میانی شریان نزولی قدامی چپ"]},
+    {name:"Distal LAD",aliases:["distal LAD","dist LAD","LAD distal","قسمت انتهایی LAD","دیستال LAD","قسمت انتهایی رگ نزولی قدامی چپ","بخش انتهایی شریان نزولی قدامی چپ"]},
+    {name:"Major Diagonal (1)",aliases:["D1","diagonal 1","first diagonal","دایگونال یک","شاخه دیاگونال اول"]},
+    {name:"Major Diagonal (2)",aliases:["D2","diagonal 2","second diagonal","دایگونال دو","شاخه دیاگونال دوم"]},
+    {name:"Major Diagonal (3)",aliases:["D3","diagonal 3","third diagonal","دایگونال سه","شاخه دیاگونال سوم"]},
+    {name:"Septal branches",aliases:["septal branch","septal branches","شاخه سپتال","شاخه های سپتال"]},
+    {name:"Proximal LCX",aliases:["proximal LCX","prox LCX","LCX proximal","ابتدای LCX","قسمت ابتدایی LCX","پروگزیمال LCX","ابتدای شریان سیرکومفلکس چپ","قسمت ابتدایی شریان سیرکومفلکس"]},
+    {name:"Distal LCX",aliases:["distal LCX","dist LCX","LCX distal","قسمت انتهایی LCX","دیستال LCX","قسمت انتهایی شریان سیرکومفلکس چپ"]},
+    {name:"OM(1)",aliases:["OM1","OM(1)","first obtuse marginal","شاخه مارژینال اول"]},
+    {name:"OM(2)",aliases:["OM2","OM(2)","second obtuse marginal","شاخه مارژینال دوم"]},
+    {name:"OM(3)",aliases:["OM3","OM(3)","third obtuse marginal","شاخه مارژینال سوم"]},
+    {name:"Ramus Intermedius",aliases:["ramus intermedius","ramus","راموس اینترمدیوس"]},
+    {name:"Proximal RCA",aliases:["proximal RCA","prox RCA","RCA proximal","ابتدای RCA","قسمت ابتدایی RCA","پروگزیمال RCA","ابتدای شریان کرونر راست","قسمت ابتدایی شریان کرونر راست"]},
+    {name:"Mid RCA",aliases:["mid RCA","middle RCA","RCA mid","قسمت میانی RCA","میانی RCA","قسمت میانی شریان کرونر راست"]},
+    {name:"Distal RCA",aliases:["distal RCA","dist RCA","RCA distal","قسمت انتهایی RCA","دیستال RCA","قسمت انتهایی شریان کرونر راست"]},
+    {name:"RV branch",aliases:["RV branch","right ventricular branch","شاخه RV","شاخه بطن راست"]},
+    {name:"PDA",aliases:["PDA","posterior descending artery","شریان نزولی خلفی"]},
+    {name:"PLB",aliases:["PLB","posterolateral branch","شاخه خلفی جانبی"]}
   ];
   function reportNormalizeDigits(value){
-    return String(value||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+    return String(value||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200cـ]/g," ").replace(/\s+/g," ").trim();
   }
+  function reportEscapeRegExp(value){return value.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&");}
   function reportFindStenosisCandidates(raw){
     const text=reportNormalizeDigits(raw), found=[];
-    if(/به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|other than/i.test(text))return found;
+    if(/به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|other than|بدون تنگی|فاقد تنگی|نرمال|طبیعی|no stenosis|normal/i.test(text))return found;
+    const matched=new Set();
     for(let index=0;index<reportVesselAliases.length;index++){
       const vessel=reportVesselAliases[index];
-      const hits=[];
-      for(const alias of vessel.aliases){
-        const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,"\\  function reportMove(delta){");
-        const re=new RegExp("(^|[^A-Za-z0-9])("+escaped+")(?=$|[^A-Za-z0-9])","gi");
-        let match;
-        while((match=re.exec(text))!==null){
-          const start=Math.max(0,match.index-28),end=Math.min(text.length,match.index+match[0].length+38);
-          const near=text.slice(start,end);
-          const values=[...near.matchAll(/(?:^|[^0-9])(100|[1-9]?\d)\s*(?:%|درصد|percent)(?![\u0600-\u06FF])/gi)].map(m=>Number(m[1]));
-          const otherVessel=reportVesselAliases.some((other,otherIndex)=>otherIndex!==index&&other.aliases.some(a=>new RegExp("(^|[^A-Za-z0-9])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\  function reportMove(delta){")+"(?=$|[^A-Za-z0-9])","i").test(near)));
-          if(values.length===1&&!otherVessel&&values[0]>=0&&values[0]<=100)hits.push(values[0]);
-        }
+      for(const aliasRaw of vessel.aliases){
+        const alias=reportNormalizeDigits(aliasRaw);
+        const isLatin=/^[A-Za-z0-9]/.test(alias);
+        const re=isLatin?new RegExp("(^|[^A-Za-z0-9])"+reportEscapeRegExp(alias)+"(?=$|[^A-Za-z0-9])","i"):new RegExp(reportEscapeRegExp(alias),"i");
+        if(re.test(text)){matched.add(index);break;}
       }
-      const unique=[...new Set(hits)];
-      if(unique.length===1)found.push({index,name:vessel.name,percent:unique[0]});
     }
+    const percentages=[...text.matchAll(/(?:^|[^\d])(100|[1-9]?\d)\s*(?:%|درصد|percent)(?![\u0600-\u06FF])/gi)].map(m=>Number(m[1]));
+    if(matched.size!==1||percentages.length!==1)return found;
+    const percent=percentages[0];
+    if(percent<1||percent>100)return found;
+    const index=[...matched][0];
+    found.push({index,name:reportVesselAliases[index].name,percent});
     return found;
   }
   function reportRenderFindingsReview(){
