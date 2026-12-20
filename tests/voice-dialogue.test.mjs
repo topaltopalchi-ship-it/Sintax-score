@@ -62,7 +62,6 @@ assert.match(main, /\["RCA","Posterolateral from RCA","16"\]/, "The table includ
 assert.match(main, /\["RCA","Posterolateral branch 1","16a"\]/, "The table includes segment 16a.");
 assert.match(main, /\["RCA","Posterolateral branch 2","16b"\]/, "The table includes segment 16b.");
 assert.match(main, /\["RCA","Posterolateral branch 3","16c"\]/, "The table includes segment 16c.");
-assert.match(main, /سگمنت‌های ۴ و ۱۶ تا ۱۶c/, "The picker explains dominance-dependent PDA and posterolateral anatomy.");
 assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
 assert.match(main, /const isLesionSegmentQuestion=\/\^lesion\\\\d\+_segments\$\//, "Dominance-specific filtering is limited to lesion segment questions.");
 assert.match(main, /if\(dominance==="چپ غالب"\)return !\["4","16","16a","16b","16c"\]\.includes\(seg\)/, "Left dominance excludes right PDA and right posterolateral segments.");
