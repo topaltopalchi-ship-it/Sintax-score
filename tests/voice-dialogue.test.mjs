@@ -311,3 +311,33 @@ assert.deepEqual(parsedRecommendationFields.fields.map(field => [field.key, fiel
   ["result", "CAD دو رگی"], ["recommendation", "بررسی برای CABG"]
 ], "Result and physician recommendation are extracted separately without generating a recommendation.");
 
+
+const missingFollowupStart = main.indexOf("function reportAskNextMissingSectionField");
+const missingFollowupEnd = main.indexOf("function reportRenderSectionReview", missingFollowupStart);
+assert.ok(missingFollowupStart >= 0 && missingFollowupEnd > missingFollowupStart,
+  "Adaptive follow-up for empty scalar report fields exists.");
+const missingFollowupSource = main.slice(missingFollowupStart, missingFollowupEnd);
+assert.match(missingFollowupSource, /reportSectionFieldSpecs\[sectionKey\]\|\|\[\]/,
+  "Only explicitly defined scalar fields for the current report section are considered.");
+assert.match(missingFollowupSource, /input&&!input\.value\.trim\(\)/,
+  "Only fields that are still empty are queued for follow-up.");
+assert.match(missingFollowupSource, /if\(!confirm\(/,
+  "Every follow-up answer requires explicit physician confirmation before it is written.");
+assert.match(missingFollowupSource, /stored="Unknown"/,
+  "The physician can explicitly record an unknown value.");
+assert.match(missingFollowupSource, /stored="N\/A"/,
+  "The physician can explicitly mark a field as not applicable.");
+assert.match(missingFollowupSource, /numbers\[0\]>120/,
+  "Patient age follow-up rejects values outside the supported 0–120 range.");
+assert.match(missingFollowupSource, /reportMissingFieldPending\.fields\.shift\(\)/,
+  "The dialogue advances one missing field at a time and supports skipping a field.");
+assert.match(main, /else if\(reportMissingFieldPending\)reportCommitMissingSectionField/,
+  "The same follow-up answer can be submitted by typing.");
+const missingSpeechPosition = main.indexOf("if(reportMissingFieldPending){");
+const lesionSpeechPosition = main.indexOf("if(reportDetailPending){", missingSpeechPosition);
+assert.ok(missingSpeechPosition >= 0 && lesionSpeechPosition > missingSpeechPosition,
+  "Voice answers for general report follow-up are routed before lesion-specific follow-up.");
+const sectionReviewPosition = main.indexOf("function reportRenderSectionReview");
+const missingStartPosition = main.indexOf("reportStartMissingSectionFields(section.key)", sectionReviewPosition);
+assert.ok(missingStartPosition > sectionReviewPosition,
+  "Missing-field questions start only after the physician approves the extracted section preview.");
