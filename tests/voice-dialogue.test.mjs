@@ -37,7 +37,7 @@ assert.match(main, /className="syntax-segment-map"/, "The picker includes a coro
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
 assert.match(main, /picker\.selected\.add\(x\)/, "Spoken segment answers are merged into the visible selection.");
-assert.match(main, /if \(\/\^lesion\\d\+_segments\$\/\.test\(q\.key \|\| ""\)\)/, "Spoken lesion segment parsing applies the selected dominance.");
+assert.match(main, /if \(\/\^lesion\d\+_segments\$\/\.test\(q\.key \|\| ""\)\)/, "Spoken lesion segment parsing applies the selected dominance.");
 assert.match(main, /const notApplicable = dominance === "چپ غالب"/, "Spoken segment choices exclude left-inapplicable right PDA/PL branches.");
 assert.match(main, /dominance === "راست غالب" \? new Set\(\["15"\]\)/, "Spoken segment choices exclude left PDA in right dominance.");
 assert.match(main, /ثبت سگمنت‌ها/, "The doctor can confirm combined voice and touch segment selections by voice.");
@@ -61,7 +61,7 @@ assert.match(main, /\["RCA","Posterolateral branch 1","16a"\]/, "The table inclu
 assert.match(main, /\["RCA","Posterolateral branch 2","16b"\]/, "The table includes segment 16b.");
 assert.match(main, /\["RCA","Posterolateral branch 3","16c"\]/, "The table includes segment 16c.");
 assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
-assert.match(main, /const isLesionSegmentQuestion=\/\^lesion\\d\+_segments\$\//, "Dominance-specific filtering is limited to lesion segment questions.");
+assert.match(main, /const isLesionSegmentQuestion=\/\^lesion\d\+_segments\$\//, "Dominance-specific filtering is limited to lesion segment questions.");
 assert.match(main, /if\(dominance==="چپ غالب"\)return !\["4","16","16a","16b","16c"\]\.includes\(seg\)/, "Left dominance excludes right PDA and right posterolateral segments.");
 assert.match(main, /if\(dominance==="راست غالب"\)return seg!=="15"/, "Right dominance excludes the left PDA segment.");
 assert.match(main, /map\.querySelectorAll\("\[data-segment\]"\)/, "The coronary map hides segments not applicable to the selected dominance.");
@@ -103,7 +103,7 @@ assert.match(main, /قُطرِ " \+ vesselName/,
 assert.match(main, /answers\[lesionPrefix\+"totalOcclusion"\]==="بله"/);
 assert.match(main, /q\.key\.endsWith\("_stenosisPercent"\) && answers\[lesionPrefix\+"totalOcclusion"\]==="بله"\) continue/, "A total occlusion skips the ordinary stenosis percentage question.");
 assert.match(main, /stenosisPercent:answers\[p\+"totalOcclusion"\]==="بله"\?100:/, "A total occlusion is passed to the scoring engine as 100 percent without asking a redundant percentage question.");
-assert.match(main, /if\(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\)\)/, "A CTO may only select its starting segment.");
+assert.match(main, /if\(\/\^lesion\d\+_segments\$\/\.test\(q\.key\)\)/, "A CTO may only select its starting segment.");
 
 const totalOcclusion = main.indexOf('questions.push({ key: k + "totalOcclusion"');
 const stenosis = main.indexOf('questions.push({ key: k + "stenosisPercent"');
