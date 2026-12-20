@@ -731,7 +731,7 @@
         if (Object.prototype.hasOwnProperty.call(wordNumbers, word)) found.push(String(wordNumbers[word]));
       }
       const allowed = new Set(["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"]);
-      // Keep every segment selectable regardless of dominance; dominance affects PDA/PL anatomy and scoring, not the available coronary territories.
+      // Segment choices must match the dominance-specific coronary anatomy used by SYNTAX I.
       const unique = [...new Set(found)];
       if (!unique.length || unique.some(segment => !allowed.has(segment))) return null;
       // Spoken segment selection must obey the same dominance filter as the visible table and SVG markers.
