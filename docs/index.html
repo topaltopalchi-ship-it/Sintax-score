@@ -79,16 +79,6 @@
     <p class="hint">ورودی صدا از تشخیص گفتار اندروید/مرورگر استفاده می‌کند؛ خروجی با موتور فارسی ذخیره‌شده در همین سایت تولید می‌شود. پس از دریافت اولیهٔ مدل و موتور، تولید صدای فارسی به اینترنت نیاز ندارد.</p>
   </section>
 
-  <section class="card">
-    <h3 class="section-title">۲. نتایج محاسبه و جمع‌بندی</h3>
-    <p class="hint">این بخش فقط نتیجهٔ محاسبه را نمایش می‌دهد؛ پزشک هیچ فرم یا متن دستی در این قسمت پُر نمی‌کند.</p>
-    <div class="score">
-      <div class="scorebox"><b>SYNTAX Score I</b><span id="syntaxScoreValue">پس از تکمیل داده‌ها محاسبه می‌شود.</span></div>
-      <div class="scorebox"><b>SYNTAX Score II</b><span>در این نسخه محاسبه نمی‌شود.</span></div>
-    </div>
-    <div id="syntaxScoreDetails" class="score-result" aria-live="polite">هنوز محاسبه‌ای انجام نشده است.</div>
-    <div class="notice">این ابزار یک نمونهٔ آزمایشی است. امتیاز SYNTAX I در این نسخه فقط خروجی محاسباتیِ اولیه است و هنوز با تمام موارد مرجع اعتبارسنجی نشده؛ برای تصمیم درمانی یا انتخاب PCI/CABG استفاده نشود.</div>
-  </section>
   <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
 </main>
 <script src="./tts/voice-engine.js?v=parisa-v1-24"></script>
@@ -523,26 +513,23 @@
     return {dominance,lesions,diffuseDiseaseSegments:answers.diffuseDiseasePresent==="بله"?segments(answers.diffuseDiseaseSegments):[]};
   }
   async function finishScoring() {
-    const value=$("syntaxScoreValue"), details=$("syntaxScoreDetails");
-    value.textContent="در حال محاسبه…";
     const engine=await syntaxEnginePromise;
     if(engine.loadError){
-      value.textContent="موتور محاسبه بارگذاری نشد.";
-      details.textContent=String(engine.loadError);
-      status("پرسش‌ها تمام شد، اما موتور محاسبه بارگذاری نشد.");
+      const message="پرسش‌ها تمام شد، اما موتور محاسبه بارگذاری نشد.";
+      await speakPrompt(message);
+      status(message+" "+String(engine.loadError));
       return;
     }
     const result=engine.calculateSyntaxScoreI(buildSyntaxCase());
     if(result.status==="prototype_calculation"){
-      value.textContent="امتیاز آزمایشی: "+result.score;
-      details.textContent="ضایعات خارج از معیار امتیازدهی: "+result.excludedLesions+"\n"+
-        result.breakdown.map(x=>"ضایعه "+x.lesion+": "+x.total+" امتیاز").join("\n")+
-        "\nبیماری منتشر: "+result.diffuseDisease.points+" امتیاز.\n"+result.disclaimer;
-      speakPrompt("پرسش‌ها تمام شد. امتیاز آزمایشی سینتکس "+result.score+" است. این عدد هنوز برای تصمیم بالینی اعتبارسنجی نشده است.");
+      const breakdown=result.breakdown.map(x=>"ضایعه "+x.lesion+": "+x.total+" امتیاز").join("؛ ");
+      const message="امتیاز آزمایشی سینتکس "+result.score+" است. این عدد هنوز برای تصمیم بالینی اعتبارسنجی نشده است.";
+      await speakPrompt(message);
+      status(message+" "+breakdown+"؛ بیماری منتشر: "+result.diffuseDisease.points+" امتیاز.");
     } else {
-      value.textContent="محاسبه انجام نشد؛ اطلاعات ناقص است.";
-      details.textContent=result.errors.join("\n");
-      speakPrompt("پرسش‌ها تمام شد، اما اطلاعات لازم برای محاسبه کامل نیست. موارد ناقص در بخش نتیجه نمایش داده شد.");
+      const message="محاسبه انجام نشد؛ اطلاعات لازم کامل نیست.";
+      await speakPrompt(message);
+      status(message+" موارد ناقص: "+result.errors.join("؛ "));
     }
   }
   function vesselNameForSegments(value) {
