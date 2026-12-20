@@ -70,7 +70,7 @@
 .report-table input,.report-table select{width:100%;min-width:0;border:0;border-radius:0;padding:3px 2px;background:#fff;color:#17212b;font:10px Arial;text-align:center}
 .report-lower{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.report-notes textarea{width:100%;min-height:55px;background:#fff;color:#17212b;border:1px solid #b8c0c8;border-radius:2px;font:11px Arial;padding:6px}
 .report-dialogue{direction:rtl;background:#101e31;color:#edf5ff;border:1px solid #365573;border-radius:12px;padding:12px;margin:12px 0}
-.report-dialogue textarea{min-height:74px}.report-dialogue .btn{margin:3px}.report-section-status{font-size:12px;color:#42d6c3}.report-transcript-preview{font-size:12px;color:#e5edf7;white-space:pre-wrap;margin:8px 0;padding:8px;border:1px solid #365573;border-radius:8px;min-height:28px}
+.report-dialogue textarea{min-height:74px}.report-dialogue .btn{margin:3px}.report-section-status{font-size:12px;color:#42d6c3}.report-review{border:1px solid #6b8298;border-radius:8px;padding:10px;margin-top:8px;color:#e5edf7}.report-review button{margin:4px}.report-review-item{padding:7px;border-bottom:1px solid #365573}.report-transcript-preview{font-size:12px;color:#e5edf7;white-space:pre-wrap;margin:8px 0;padding:8px;border:1px solid #365573;border-radius:8px;min-height:28px}
 .report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .report-ptca-placeholder{border:1px dashed #7b8794;padding:8px;margin-top:8px;color:#475569;font-size:11px;text-align:center}
 @media(max-width:650px){.report-topgrid,.report-lower{grid-template-columns:1fr}.report-shell{padding:9px}.report-fields{grid-template-columns:1fr 1fr}}
@@ -177,6 +177,8 @@
     <p id="reportPrompt" class="current-question">برای شروع، بخش مشخصات بیمار را انتخاب کنید.</p>
     <div class="report-section-status" id="reportSectionStatus">پاسخ می‌تواند صوتی یا متنی باشد؛ متن خام هر بخش نگهداری می‌شود و بدون تأیید پزشک به فیلدهای پزشکی منتقل نمی‌شود.</div>
     <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
+    <div class="report-actions"><button class="btn secondary" id="reportAnalyzeFindings" type="button">بررسی متن نتایج و پیشنهاد فیلدها</button></div>
+    <div id="reportFindingsReview" class="report-review" hidden aria-live="polite"></div>
     <textarea id="reportDictation" placeholder="پاسخ پزشک را اینجا تایپ کنید یا با میکروفون بیان کنید..."></textarea>
     <div class="report-actions"><button class="btn" id="reportStart">شروع گفت‌وگوی گزارش</button><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
   </div>
@@ -913,6 +915,76 @@
     }
     $("reportTranscriptPreview").textContent="متن ثبت‌شده: "+text;
   }
+
+  const reportVesselAliases=[
+    {name:"LMCA",aliases:["LMCA","left main","left main coronary"]},
+    {name:"Proximal LAD",aliases:["proximal LAD","prox LAD","LAD proximal"]},
+    {name:"Mid LAD",aliases:["mid LAD","middle LAD","LAD mid"]},
+    {name:"Distal LAD",aliases:["distal LAD","dist LAD","LAD distal"]},
+    {name:"Major Diagonal (1)",aliases:["D1","diagonal 1","first diagonal"]},
+    {name:"Major Diagonal (2)",aliases:["D2","diagonal 2","second diagonal"]},
+    {name:"Major Diagonal (3)",aliases:["D3","diagonal 3","third diagonal"]},
+    {name:"Septal branches",aliases:["septal branch","septal branches"]},
+    {name:"Proximal LCX",aliases:["proximal LCX","prox LCX","LCX proximal"]},
+    {name:"Distal LCX",aliases:["distal LCX","dist LCX","LCX distal"]},
+    {name:"OM(1)",aliases:["OM1","OM(1)","first obtuse marginal"]},
+    {name:"OM(2)",aliases:["OM2","OM(2)","second obtuse marginal"]},
+    {name:"OM(3)",aliases:["OM3","OM(3)","third obtuse marginal"]},
+    {name:"Ramus Intermedius",aliases:["ramus intermedius","ramus"]},
+    {name:"Proximal RCA",aliases:["proximal RCA","prox RCA","RCA proximal"]},
+    {name:"Mid RCA",aliases:["mid RCA","middle RCA","RCA mid"]},
+    {name:"Distal RCA",aliases:["distal RCA","dist RCA","RCA distal"]},
+    {name:"RV branch",aliases:["RV branch","right ventricular branch"]},
+    {name:"PDA",aliases:["PDA","posterior descending artery"]},
+    {name:"PLB",aliases:["PLB","posterolateral branch"]}
+  ];
+  function reportNormalizeDigits(value){
+    return String(value||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+  }
+  function reportFindStenosisCandidates(raw){
+    const text=reportNormalizeDigits(raw), found=[];
+    for(let index=0;index<reportVesselAliases.length;index++){
+      const vessel=reportVesselAliases[index];
+      const hits=[];
+      for(const alias of vessel.aliases){
+        const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,"\\  function reportMove(delta){");
+        const re=new RegExp("(^|[^A-Za-z0-9])("+escaped+")(?=$|[^A-Za-z0-9])","gi");
+        let match;
+        while((match=re.exec(text))!==null){
+          const start=Math.max(0,match.index-28),end=Math.min(text.length,match.index+match[0].length+38);
+          const near=text.slice(start,end);
+          const values=[...near.matchAll(/(?:^|[^0-9])(100|[1-9]?\d)\s*(?:%|درصد)\b?/gi)].map(m=>Number(m[1]));
+          const otherVessel=reportVesselAliases.some((other,otherIndex)=>otherIndex!==index&&other.aliases.some(a=>new RegExp("(^|[^A-Za-z0-9])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\  function reportMove(delta){")+"(?=$|[^A-Za-z0-9])","i").test(near)));
+          if(values.length===1&&!otherVessel&&values[0]>=0&&values[0]<=100)hits.push(values[0]);
+        }
+      }
+      const unique=[...new Set(hits)];
+      if(unique.length===1)found.push({index,name:vessel.name,percent:unique[0]});
+    }
+    return found;
+  }
+  function reportRenderFindingsReview(){
+    const review=$("reportFindingsReview"),raw=reportTranscripts.findings||$("reportDictation").value;
+    const candidates=reportFindStenosisCandidates(raw);
+    review.hidden=false;review.replaceChildren();
+    const heading=document.createElement("p");heading.textContent=candidates.length?"پیشنهادهای قابل بررسی (هیچ موردی هنوز در فرم ثبت نشده است):":"از این متن مورد قطعی با نام رگ و درصد صریح پیدا نشد. لطفاً نام رگ و درصد را واضح‌تر بیان کنید یا دستی وارد کنید.";review.appendChild(heading);
+    candidates.forEach(candidate=>{
+      const row=document.createElement("div");row.className="report-review-item";
+      const label=document.createElement("span");label.textContent=candidate.name+" — "+candidate.percent+"% تنگی";row.appendChild(label);
+      const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید و ثبت";
+      button.addEventListener("click",()=>{
+        const input=document.querySelector('[data-vessel="'+candidate.index+'-stenosis"]');
+        if(!input)return;
+        if(input.value.trim()&&!confirm("برای "+candidate.name+" مقدار فعلی وجود دارد. آیا با "+candidate.percent+"% جایگزین شود؟"))return;
+        if(!confirm("آیا پزشک تأیید می‌کند که "+candidate.name+" دارای "+candidate.percent+" درصد تنگی است؟"))return;
+        input.value=String(candidate.percent);
+        button.disabled=true;button.textContent="ثبت شد";
+      });
+      row.appendChild(button);review.appendChild(row);
+    });
+  }
+  $("reportAnalyzeFindings").addEventListener("click",reportRenderFindingsReview);
+
   function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));$("reportDictation").value="";reportSpeakPrompt();}
   $("reportStart").addEventListener("click",reportStart);
   $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
