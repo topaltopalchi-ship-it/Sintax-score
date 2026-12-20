@@ -151,9 +151,7 @@ assert.match(main, /value\.includes\("نامشخص"\)/, "The physician can expli
 assert.match(html, /id="reportPciRows"/, "PCI details have a dedicated per-intervention table.");
 assert.match(html, /id="reportAddPciRow"/, "The physician can add a separate row for each PCI intervention.");
 assert.match(main, /function reportAddPciRow\(/, "PCI intervention rows are created through a dedicated row builder.");
-for (const field of ["vessel","balloonDiameter","balloonLength","balloonPressure","inflations","stentDiameter","stentLength","stentPressure","postDilation","otherDevices","outcome"]) {
-  assert.ok(main.includes('data-pci","'+field+'"'), "PCI rows include the "+field+" field.");
-}
+assert.match(main, /const fields=\["vessel","balloonDiameter","balloonLength","balloonPressure","inflations","stentDiameter","stentLength","stentPressure","postDilation","otherDevices","outcome"\]/, "Each PCI row contains vessel, balloon, stent, pressure, inflation, post-dilation, device and outcome fields.");
 assert.match(main, /key:"pci",title:"جزئیات آنژیوپلاستی \(PCI\)"/, "The voice dialogue includes a separate PCI section.");
 assert.match(html, /هر ردیف مربوط به یک مداخله روی یک رگ\/ضایعه است/, "The form explains that each PCI row is linked to its vessel/lesion.");
 assert.match(main, /reportSections\.length\+": "\+section\.title/, "The spoken report section counter adapts to the number of sections.");
