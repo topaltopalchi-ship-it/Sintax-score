@@ -146,6 +146,7 @@ assert.deepEqual(reportFindStenosisCandidates("رگ نزولی قدامی چپ �
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD normal 70%"), [], "Normal/stenosis contradictions are not proposed.");
 
 
+assert.match(main, /if\(reportDetailPending\)\{\$\("reportSectionStatus"\)\.textContent=/, "A second lesion cannot overwrite an active follow-up session before the first lesion details are completed.");
 assert.match(main, /const detailFields=\[/, "After a stenosis is confirmed, the app checks the related lesion-detail fields.");
 assert.match(main, /function reportAskNextDetail\(/, "Missing vessel details are asked one field at a time.");
 assert.match(main, /function reportCommitDetail\(/, "A separate handler parses and commits each follow-up answer.");
