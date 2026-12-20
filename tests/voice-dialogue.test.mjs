@@ -283,3 +283,12 @@ assert.equal(parsedEquipmentFields.ok, true, "Explicitly labeled catheter and co
 assert.deepEqual(parsedEquipmentFields.fields.map(field => [field.key, field.value]), [
   ["approach", "رادیال"], ["jl", "6F"], ["jr", "6F"], ["contrast", "Omnipaque"]
 ], "Equipment details map to their corresponding report form fields.");
+
+const parsedRiskFields = reportParseSectionFields("history", "عوامل خطر: دیابت، فشار خون، بدون مصرف دخانیات");
+assert.deepEqual(parsedRiskFields.checks.map(check => check.value), ["DM", "HTN"],
+  "Positive diabetes and hypertension are suggested for physician review, while explicitly denied smoking is not checked.");
+const parsedRecommendationFields = reportParseSectionFields("recommendation", "نتیجه: CAD دو رگی. توصیه: بررسی برای CABG");
+assert.deepEqual(parsedRecommendationFields.fields.map(field => [field.key, field.value]), [
+  ["result", "CAD دو رگی"], ["recommendation", "بررسی برای CABG"]
+], "Result and physician recommendation are extracted separately without generating a recommendation.");
+
