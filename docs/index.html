@@ -1039,6 +1039,15 @@
       {group:"risk",value:"HTN",label:"فشار خون",aliases:["فشار خون","پرفشاری خون","hypertension","HTN"]},
       {group:"risk",value:"HLP",label:"چربی خون",aliases:["چربی خون","دیس لیپیدمی","hyperlipidemia","HLP"]},
       {group:"risk",value:"Familial CAD",label:"سابقه خانوادگی CAD",aliases:["سابقه خانوادگی بیماری کرونر","سابقه خانوادگی CAD","familial CAD"]}
+    ],
+    equipment:[
+      {group:"indication",value:"STEMI",label:"STEMI",aliases:["STEMI"]},
+      {group:"indication",value:"Stable Angina",label:"آنژین پایدار",aliases:["آنژین پایدار","stable angina"]},
+      {group:"indication",value:"NSTEMI",label:"NSTEMI",aliases:["NSTEMI"]},
+      {group:"indication",value:"Positive perfusion scan",label:"اسکن پرفیوژن مثبت",aliases:["اسکن پرفیوژن مثبت","positive perfusion scan"]},
+      {group:"indication",value:"Unstable Angina",label:"آنژین ناپایدار",aliases:["آنژین ناپایدار","unstable angina"]},
+      {group:"indication",value:"Positive ETT",label:"تست ورزش مثبت",aliases:["تست ورزش مثبت","تست ورزش مثبت است","positive ETT"]},
+      {group:"report-check",value:"angulated",label:"Angulated",aliases:["angulated","زاویه دار","زاویه‌دار"]}
     ]
   };
   function reportParseSectionFields(sectionKey,raw){
@@ -1111,7 +1120,7 @@
       if(conflicts.length&&!confirm("برای "+conflicts.map(field=>field.label).join("، ")+" مقدار قبلی وجود دارد. جایگزین شوند؟"))return;
       if(!confirm("آیا مقادیر نمایش‌داده‌شده را تأیید و به فرم منتقل می‌کنید؟"))return;
       result.fields.forEach(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');if(input)input.value=field.value;});
-      result.checks.forEach(check=>{const group=document.querySelector('[data-checkgroup="'+check.group+'"]');const input=group&&[...group.querySelectorAll("input[type=checkbox]")].find(item=>item.value===check.value);if(input)input.checked=true;});
+      result.checks.forEach(check=>{if(check.group==="report-check"){const input=document.querySelector('[data-report-check="'+check.value+'"]');if(input)input.checked=true;return;}const group=document.querySelector('[data-checkgroup="'+check.group+'"]');const input=group&&[...group.querySelectorAll("input[type=checkbox]")].find(item=>item.value===check.value);if(input)input.checked=true;});
       button.disabled=true;button.textContent="با تأیید پزشک به فرم منتقل شد";
       $("reportSectionStatus").textContent="فیلدهای تأییدشده منتقل شدند؛ لطفاً فرم را بازبینی کنید.";
     });
