@@ -180,7 +180,7 @@ const pciParserEnd = main.indexOf("function reportRenderPciReview", pciParserSta
 assert.ok(pciAliasesStart >= 0 && pciAliasesEnd > pciAliasesStart, "PCI parser vessel aliases and normalization helpers exist.");
 assert.ok(pciParserStart >= 0 && pciParserEnd > pciParserStart, "PCI speech parser exists.");
 const pciParserSource = main.slice(pciAliasesStart, pciAliasesEnd) + main.slice(pciParserStart, pciParserEnd);
-const reportParsePciUtterance = new Function(pciParserSource + "; return reportParsePciUtterance;")();
+const reportParsePciUtterance = new Function("const $=()=>({addEventListener(){}});\n" + pciParserSource + "; return reportParsePciUtterance;")();
 const pciVesselOptionsStart = main.indexOf("const pciVesselOptions=");
 const pciVesselOptionsEnd = main.indexOf(";", pciVesselOptionsStart);
 assert.ok(pciVesselOptionsStart >= 0 && pciVesselOptionsEnd > pciVesselOptionsStart, "PCI vessel dropdown options exist.");
