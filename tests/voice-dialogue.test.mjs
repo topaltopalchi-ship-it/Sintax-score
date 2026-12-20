@@ -7,6 +7,8 @@ assert.ok(main, "Main app script exists.");
 new Function(main);
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
+assert.match(main, /q\.type==="vessels"\?5000:1800/, "Multi-vessel voice selection waits five seconds, while ordinary answers use a shorter window.");
+assert.match(main, /نام رگ بعدی را هم بگویید[\s\S]*?پنج ثانیه مکث/, "The app tells the doctor they can name another vessel before auto-submit.");
 assert.match(main, /\["کرونر راست","RCA"\][\s\S]*?\["نزولی قدامی چپ","LAD"\][\s\S]*?\["سیرکومفلکس","LCX"\][\s\S]*?\["تنهٔ اصلی چپ","Left Main"\]/,
   "All four major coronary arteries remain selectable regardless of dominance.");
 
