@@ -18,6 +18,13 @@ assert.match(main, /\["کرونر راست","RCA"\][\s\S]*?\["نزولی قدا�
 
 assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
 assert.match(main, /کامِلاً قَطْعْ شُدِه اَست/, "Total occlusion prompt marks final ayn with sukun to prevent an added vowel.");
+assert.match(html, /name="lesionSegment" value="16c"/, "The manual lesion editor exposes numbered SYNTAX segments.");
+assert.match(html, /value="15"> 15 شاخهٔ PDA چپ‌غالب/, "The left-dominant PDA segment is selectable.");
+assert.match(main, /function selectedLesionSegments\(\)/, "A lesion can select multiple segments.");
+assert.match(main, /item\.segments\.join\("، "\)/, "The lesion summary lists every selected segment.");
+assert.match(main, /editingLesionIndex>=0\)\{lesions\[editingLesionIndex\]=item/, "Existing lesions can be edited without duplicating them.");
+assert.match(main, /remove\.addEventListener\("click"/, "Each lesion can be deleted independently.");
+
 
 assert.match(main, /modeSelectionPending=false,?\s*questionIndex|modeSelectionPending/,
   "Wake-word flow tracks the mode selection state.");
