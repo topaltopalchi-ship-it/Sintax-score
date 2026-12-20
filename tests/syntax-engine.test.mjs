@@ -38,6 +38,21 @@ test("left-dominant left-main lesion uses weight 6 × 2", () => {
   assert.equal(SEGMENT_WEIGHTS.left["5"],6);
 });
 
+test("left-dominant RCA segments 1–3 are valid zero-weight segments", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"left",
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["1"],
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:["2"]
+  });
+  assert.equal(result.status,"prototype_calculation");
+  assert.equal(result.score,1);
+  assert.equal(SEGMENT_WEIGHTS.left["1"],0);
+  assert.equal(result.diffuseDisease.points,1);
+});
+
 test("total occlusion applies ×5 and documented CTO modifiers", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
