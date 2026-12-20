@@ -12,6 +12,22 @@ const noFeatures = () => ({
   trifurcation:false
 });
 
+test("three separate 70 percent proximal RCA LAD and LCX lesions calculate to 12 in right dominance", () => {
+  const result = calculateSyntaxScoreI({
+    dominance:"right",
+    lesions:[
+      {stenosisPercent:70,vesselDiameterAtLeast15:true,segments:["1"],isTotalOcclusion:false,features:noFeatures()},
+      {stenosisPercent:70,vesselDiameterAtLeast15:true,segments:["6"],isTotalOcclusion:false,features:noFeatures()},
+      {stenosisPercent:70,vesselDiameterAtLeast15:true,segments:["11"],isTotalOcclusion:false,features:noFeatures()}
+    ],
+    diffuseDiseaseSegments:[]
+  });
+  assert.equal(result.status,"prototype_calculation");
+  assert.equal(result.score,12);
+  assert.deepEqual(result.breakdown.map(x=>x.total),[2,7,3]);
+  assert.equal(result.diffuseDisease.points,0);
+});
+
 test("right-dominant left-main lesion uses weight 5 × 2", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
