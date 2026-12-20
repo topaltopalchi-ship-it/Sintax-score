@@ -125,7 +125,14 @@ const { reportFindStenosisCandidates } = new Function("const $=()=>({addEventLis
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% stenosis").map(x => [x.name, x.percent]), [["Proximal LAD", 70]]);
 assert.deepEqual(reportFindStenosisCandidates("Mid RCA 80 percent stenosis").map(x => [x.name, x.percent]), [["Mid RCA", 80]]);
 assert.deepEqual(reportFindStenosisCandidates("Proximal LCX ۷۵ درصد").map(x => [x.name, x.percent]), [["Proximal LCX", 75]]);
-assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Mid RCA 80%"), [], "Ambiguous multi-vessel statements are not auto-split.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Mid RCA 80%").map(x => [x.name, x.percent]), [["Proximal LAD", 70], ["Mid RCA", 80]], "Explicitly paired vessel names and percentages can be reviewed as separate candidates.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70%, Mid RCA 80%").map(x => [x.name, x.percent]), [["Proximal LAD", 70], ["Mid RCA", 80]], "Comma-separated English multi-vessel findings are paired in order.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70%، Mid RCA 80%").map(x => [x.name, x.percent]), [["Proximal LAD", 70], ["Mid RCA", 80]], "Persian comma punctuation does not hide an explicit percentage.");
+assert.deepEqual(reportFindStenosisCandidates("قسمت ابتدایی رگ نزولی قدامی چپ ۷۰ درصد و قسمت میانی RCA ۸۰ درصد").map(x => [x.name, x.percent]), [["Proximal LAD", 70], ["Mid RCA", 80]], "Persian vessel wording with explicit percentages maps each lesion separately.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70%, Mid RCA normal").map(x => [x.name, x.percent]), [["Proximal LAD", 70]], "An explicitly normal second vessel does not suppress a separate stenotic vessel.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Mid RCA"), [], "A vessel without its own percentage makes the multi-vessel statement ambiguous.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Mid RCA 80% and Distal LCX 60%").map(x => [x.name, x.percent]), [["Proximal LAD", 70], ["Mid RCA", 80], ["Distal LCX", 60]], "Three explicit lesion pairs are supported.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Proximal LAD 80%"), [], "Duplicate entries for the same vessel row are rejected.");
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 120%"), [], "Out-of-range percentages are rejected.");
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% except"), [], "Exception wording suppresses suggestions.");
 assert.deepEqual(reportFindStenosisCandidates("LAD lesion without a stated percentage"), [], "Missing percentages are never inferred.");
