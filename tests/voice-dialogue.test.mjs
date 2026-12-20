@@ -74,6 +74,31 @@ function diagramPathTopology(name) {
   return [...source.matchAll(/<path data-segment="([^"]+)" data-from="([^"]+)" data-to="([^"]+)"/g)]
     .map(match => [match[1], match[2], match[3]]);
 }
+
+function assertDiagramGeometryConnected(name) {
+  const start = main.indexOf(\`const \${name}=diagram(\`);
+  const end = main.indexOf("\n      const ", start + 1);
+  const source = main.slice(start, end < 0 ? undefined : end);
+  const paths = [...source.matchAll(/<path data-segment="([^"]+)" data-from="([^"]+)" data-to="([^"]+)" d="([^"]+)"/g)];
+  const nodes = new Map();
+  for (const path of paths) {
+    const [, segment, from, to, d] = path;
+    const coordinates = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+    const startPoint = coordinates.slice(0, 2).join(",");
+    const endPoint = coordinates.slice(-2).join(",");
+    for (const [node, point] of [[from, startPoint], [to, endPoint]]) {
+      if (nodes.has(node)) assert.equal(point, nodes.get(node),
+        \`\${name}: segment \${segment} must connect exactly at shared node \${node}.\`);
+      else nodes.set(node, point);
+    }
+  }
+  assert.ok(paths.length > 0, \`\${name} has segment paths with explicit endpoints.\`);
+}
+assertDiagramGeometryConnected("rcaRight");
+assertDiagramGeometryConnected("rcaLeft");
+assertDiagramGeometryConnected("leftRight");
+assertDiagramGeometryConnected("leftLeft");
+
 assert.deepEqual(diagramPathTopology("rcaRight"), [
   ["1","ostium","rca-mid-1"],["2","rca-mid-1","rca-mid-2"],["3","rca-mid-2","crux"],
   ["4","crux","right-pda"],["16","crux","right-pl"],["16a","right-pl","right-pl-a"],
