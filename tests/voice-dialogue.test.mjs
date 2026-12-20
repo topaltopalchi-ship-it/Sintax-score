@@ -9,9 +9,9 @@ new Function(main);
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
 assert.match(main, /compact\.includes\("rca"\)[\s\S]*?compact\.includes\("lad"\)[\s\S]*?compact\.includes\("lcx"\)/, "Speech parser recognizes English abbreviations for multiple vessels.");
 assert.match(main, /آر\\s\*سی\\s\*ای[\s\S]*?نزولی\\s\*قدامی[\s\S]*?سیرکومفلکس/, "Speech parser accepts common Persian vessel names with flexible spacing.");
-assert.match(main, /if\(q\.type==="vessels"\)\{[\s\S]*?return;\s*\}\s*pendingAnswerTimer=window\.setTimeout/, "Multi-vessel voice selection does not auto-submit after a timeout.");
+assert.match(main, /if\(q\.type==="vessels"\)\{[\s\S]*?pendingAnswerTimer=window\.setTimeout\([\s\S]*?submitAnswer\(target,text\)[\s\S]*?\},2000\);\s*return;/, "Spoken vessel selection auto-submits after two seconds of silence.");
 assert.match(main, /ثبت رگ ها\|ثبت رگها\|تمام\|تموم\|پایان\|ادامه/, "Voice selection advances only after an explicit spoken confirmation.");
-assert.match(main, /تا آن زمان به سؤال بعدی نمی‌روم/, "The app explicitly waits for the doctor to finish vessel selection.");
+assert.match(main, /پس از مکث کوتاه، خودکار ثبت می‌شود/, "The app tells the doctor vessel names are automatically submitted after a short pause.");
 assert.match(main, /ثبت رگ ها\|ثبت رگها\|تمام\|تموم\|پایان\|ادامه/, "The app accepts a spoken finish command for multi-vessel selection.");
 assert.match(main, /\["کرونر راست","RCA"\][\s\S]*?\["نزولی قدامی چپ","LAD"\][\s\S]*?\["سیرکومفلکس","LCX"\][\s\S]*?\["تنهٔ اصلی چپ","Left Main"\]/,
   "All four major coronary arteries remain selectable regardless of dominance.");
