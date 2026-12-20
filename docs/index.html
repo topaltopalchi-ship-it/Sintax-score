@@ -1,4 +1,3 @@
-      selected.forEach(vessel=>questions.push({key:"vesselCount_"+vessel,prompt:"در "+labels[vessel]+" چند ضایعه وجود دارد؟",type:"count"}));
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -297,7 +296,7 @@
     const vesselNames = {"RCA":"کُرونَرِ راست","LAD":"نَزولیِ قُدامیِ چَپ","LCX":"سیرکومفْلِکس","Left Main":"تَنهٔ اَصلیِ چَپ","شاخه اینترمدیت":"راموس"};
     const vesselName = vesselNames[vesselCode] || "رَگِ اِنْتِخاب‌شُده";
     if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + " دَر " + vesselName + "؛ کُدام سِگْمِنْتْ‌ها؟";
-    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + " دَر " + vesselName + چَند اَست؟";
+    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + " دَر " + vesselName + " چَند اَست؟";
     if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ " + vesselName + "، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟";
     if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون دَر ضایِعهٔ " + n + " دَر " + vesselName + " کامِلاً قَطْع شُدِه اَست؟";
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
