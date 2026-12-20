@@ -45,12 +45,12 @@ test("left-dominant RCA segments 1–3 are valid zero-weight segments", () => {
       stenosisPercent:80, vesselDiameterAtLeast15:true, segments:["1"],
       isTotalOcclusion:false, features:noFeatures()
     }],
-    diffuseDiseaseSegments:["2"]
+    diffuseDiseaseSegments:["2","3"]
   });
   assert.equal(result.status,"prototype_calculation");
-  assert.equal(result.score,1);
-  assert.equal(SEGMENT_WEIGHTS.left["1"],0);
-  assert.equal(result.diffuseDisease.points,1);
+  assert.equal(result.score,2);
+  assert.deepEqual(["1","2","3"].map(s => SEGMENT_WEIGHTS.left[s]),[0,0,0]);
+  assert.equal(result.diffuseDisease.points,2);
 });
 
 test("total occlusion applies ×5 and documented CTO modifiers", () => {
