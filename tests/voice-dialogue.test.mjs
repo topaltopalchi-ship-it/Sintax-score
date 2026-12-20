@@ -163,7 +163,7 @@ assert.match(html, /id="reportPciRows"/, "PCI details have a dedicated per-inter
 assert.match(html, /id="reportAddPciRow"/, "The physician can add a separate row for each PCI intervention.");
 assert.match(main, /function reportAddPciRow\(/, "PCI intervention rows are created through a dedicated row builder.");
 assert.match(main, /const fields=\["vessel","balloonDiameter","balloonLength","balloonPressure","inflations","stentDiameter","stentLength","stentPressure","postDilation","otherDevices","outcome"\]/, "Each PCI row contains vessel, balloon, stent, pressure, inflation, post-dilation, device and outcome fields.");
-assert.match(main, /key:"pci",title:"جزئیات آنژیوپلاستی \(PCI\)"/, "The voice dialogue includes a separate PCI section.");
+assert.doesNotMatch(main.slice(main.indexOf("const reportSections="), main.indexOf("function reportSpeakPrompt")), /key:"pci"/, "The diagnostic angiography voice dialogue excludes the paused PCI section.");
 assert.match(html, /هر ردیف مربوط به یک مداخله روی یک رگ\/ضایعه است/, "The form explains that each PCI row is linked to its vessel/lesion.");
 assert.match(html, /هر وسیله را در نوبت جداگانه دیکته کنید و نام همان رگ را تکرار کنید/, "The form explains how to dictate multiple PCI devices as separate rows without merging ambiguous sizes.");
 assert.match(main, /reportSections\.length\+": "\+section\.title/, "The spoken report section counter adapts to the number of sections.");
