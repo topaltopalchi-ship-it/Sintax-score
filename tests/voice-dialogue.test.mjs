@@ -145,7 +145,7 @@ assert.match(html, /id="reportSubmitDetail"/, "The physician can submit a typed 
 assert.match(main, /reportAskNextDetail\(\);/, "The workflow advances to the next missing detail after confirmation.");
 
 assert.match(main, /candidate\.index\+field\.suffix/, "Missing detail checks are scoped to the confirmed vessel row.");
-assert.match(main, /missing\.map\(field=>field\.label\)\.join\("، "\)/, "Only missing fields are included in the follow-up question.");
+assert.match(main, /const field=reportDetailPending\.fields\[0\]/, "The follow-up asks only the next missing field.");
 assert.match(main, /مواردی را که قابل تعیین نیستند، نامشخص بگویید؛ حدس نزنید/, "The follow-up explicitly asks the physician not to guess unknown details.");
 
 console.log("Adaptive vessel-first voice dialogue checks passed.");
