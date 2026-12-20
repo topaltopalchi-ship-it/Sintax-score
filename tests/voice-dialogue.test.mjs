@@ -116,9 +116,12 @@ assert.match(main, /آیا پزشک تأیید می‌کند/, "No stenosis sugg
 assert.match(main, /if\(input\.value\.trim\(\)&&!confirm/, "Existing stenosis values require replacement confirmation.");
 
 const parserStart = main.indexOf("const reportVesselAliases=");
-const parserEnd = main.indexOf("function reportRenderFindingsReview", parserStart);
-assert.ok(parserStart >= 0 && parserEnd > parserStart, "The review parser is present.");
-const { reportFindStenosisCandidates } = new Function(main.slice(parserStart, parserEnd) + "; return { reportFindStenosisCandidates };")();
+const parserHelpersEnd = main.indexOf("const reportSectionFieldSpecs", parserStart);
+const stenosisParserStart = main.indexOf("function reportFindStenosisCandidates", parserHelpersEnd);
+const stenosisParserEnd = main.indexOf("function reportRenderFindingsReview", stenosisParserStart);
+assert.ok(parserStart >= 0 && parserHelpersEnd > parserStart && stenosisParserStart > parserHelpersEnd && stenosisParserEnd > stenosisParserStart, "The review parser and its isolated helpers are present.");
+const stenosisParserSource = main.slice(parserStart, parserHelpersEnd) + main.slice(stenosisParserStart, stenosisParserEnd);
+const { reportFindStenosisCandidates } = new Function(stenosisParserSource + "; return { reportFindStenosisCandidates };")();
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% stenosis").map(x => [x.name, x.percent]), [["Proximal LAD", 70]]);
 assert.deepEqual(reportFindStenosisCandidates("Mid RCA 80 percent stenosis").map(x => [x.name, x.percent]), [["Mid RCA", 80]]);
 assert.deepEqual(reportFindStenosisCandidates("Proximal LCX ۷۵ درصد").map(x => [x.name, x.percent]), [["Proximal LCX", 75]]);
