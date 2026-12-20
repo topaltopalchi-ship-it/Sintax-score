@@ -27,12 +27,12 @@ assert.match(main, /سیستم کرونری چپ ـ راست‌غالب/, "The m
 assert.match(main, /سیستم کرونری چپ ـ چپ‌غالب/, "The map includes a left-dominant left coronary diagram.");
 assert.match(main, /segment-diagram-grid/, "The four diagrams are arranged in a responsive grid.");
 assert.match(main, /markers\.map\(\(\[seg,x,y\]\)/, "Each of the four SVG diagrams renders its own selectable segment markers.");
-assert.match(main, /\["15",52,196\]/, "The left-dominant left coronary diagram includes PDA segment 15.");
-assert.match(main, /\["4",140,190\]/, "The right-dominant RCA diagram includes PDA segment 4.");
-assert.match(main, /\["16",176,151\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
-assert.match(main, /\["16a",218,112\]/, "The right-dominant RCA diagram includes segment 16a.");
-assert.match(main, /\["16b",222,194\]/, "The right-dominant RCA diagram includes segment 16b.");
-assert.match(main, /\["16c",232,145\]/, "The right-dominant RCA diagram includes segment 16c.");
+assert.match(main, /\["15",83,195\]/, "The left-dominant left coronary diagram includes PDA segment 15.");
+assert.match(main, /\["4",140,192\]/, "The right-dominant RCA diagram includes PDA segment 4.");
+assert.match(main, /\["16",164,137\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
+assert.match(main, /\["16a",205,141\]/, "The right-dominant RCA diagram includes segment 16a.");
+assert.match(main, /\["16b",218,110\]/, "The right-dominant RCA diagram includes segment 16b.");
+assert.match(main, /\["16c",215,88\]/, "The right-dominant RCA diagram includes segment 16c.");
 assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
