@@ -874,7 +874,7 @@
   }
 
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
-  let reportActive=false, reportSectionIndex=0;
+  let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
   const reportTranscripts={};
   let reportDetailPending=null, reportDetailBuffer="";
   function reportAskNextDetail(){
@@ -939,7 +939,7 @@
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ قبل از رفتن به بخش بعد، متن را بررسی کنید.";
   }
   function reportStart(){
-    reportActive=true;reportSectionIndex=0;
+    reportActive=true;reportModeSelected=true;reportSectionIndex=0;
     $("reportShell").classList.add("active");
     $("reportDictation").value=reportTranscripts.patient||"";
     reportSpeakPrompt();$("reportDictation").focus();
@@ -1102,7 +1102,7 @@
   $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ متن‌ها و تمام خانه‌های گزارش را پزشک باید بازبینی کند.";});
   $("reportFinish").addEventListener("click",()=>{reportSaveSection();reportActive=false;$("reportSectionStatus").textContent="دیکته پایان یافت. همه مقادیر را با فرم اصلی تطبیق دهید و سپس چاپ کنید.";speakPrompt("دیکته گزارش پایان یافت. لطفاً گزارش را بازبینی و تأیید کنید.");});
   $("reportPrint").addEventListener("click",()=>{if(confirm("آیا گزارش را بازبینی و برای چاپ تأیید کرده‌اید؟"))window.print();});
-  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;}});
+  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;reportActive=false;reportModeSelected=false;}});
   const vesselNames=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
   $("reportVesselRows").innerHTML=vesselNames.map((name,i)=>'<tr><td>'+name+'</td><td><input aria-label="'+name+' percent stenosis" data-vessel="'+i+'-stenosis"></td><td><input aria-label="'+name+' lesion specifications" data-vessel="'+i+'-spec"></td><td><input aria-label="'+name+' lesion length" data-vessel="'+i+'-length"></td><td><input aria-label="'+name+' runoff" data-vessel="'+i+'-runoff"></td><td><input aria-label="'+name+' TIMI" data-vessel="'+i+'-timi"></td></tr>').join("");
   
@@ -1141,7 +1141,8 @@
       $("reportSectionStatus").textContent="پاسخ دریافت شد؛ برای ثبت بگویید «ثبت پاسخ» یا دکمه ثبت پاسخ را لمس کنید.";
       return;
     }
-    if(reportActive){const command=normalizeSpeech(heard).toLowerCase();if(command.includes("تحلیل pci")||command.includes("بررسی pci")||command.includes("تحلیل آنژیوپلاستی")){$("reportAnalyzePci").click();return;}if(command.includes("تحلیل نتایج")||command.includes("بررسی نتایج")){$("reportAnalyzeFindings").click();return;}if(command.includes("پرینت کن")||command.includes("چاپ کن")||command.includes("چاپ گزارش")){$("reportPrint").click();return;}if(command.includes("بخش بعدی")||command==="بعدی"){reportSaveSection();if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
+    const reportCommand=normalizeSpeech(heard).toLowerCase();if(reportModeSelected&&(reportCommand.includes("تحلیل pci")||reportCommand.includes("بررسی pci")||reportCommand.includes("تحلیل آنژیوپلاستی"))){$("reportAnalyzePci").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل نتایج")||reportCommand.includes("بررسی نتایج"))){$("reportAnalyzeFindings").click();return;}if(reportModeSelected&&(reportCommand.includes("پرینت کن")||reportCommand.includes("چاپ کن")||reportCommand.includes("چاپ گزارش"))){$("reportPrint").click();return;}
+    if(reportActive){const command=reportCommand;if(command.includes("بخش بعدی")||command==="بعدی"){reportSaveSection();if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
     if(modeSelectionPending){
       const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
       if(choice.includes("سینتاکس")||choice.includes("syntax")){selectMode("syntax");return;}
