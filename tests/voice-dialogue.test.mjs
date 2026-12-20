@@ -17,6 +17,7 @@ assert.match(main, /\["کرونر راست","RCA"\][\s\S]*?\["نزولی قدا�
   "All four major coronary arteries remain selectable regardless of dominance.");
 
 assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
+assert.match(main, /کامِلاً قَطْعْ شُدِه اَست/, "Total occlusion prompt marks final ayn with sukun to prevent an added vowel.");
 
 assert.match(main, /modeSelectionPending=false,?\s*questionIndex|modeSelectionPending/,
   "Wake-word flow tracks the mode selection state.");
