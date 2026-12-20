@@ -286,6 +286,12 @@ assert.equal(parsedEquipmentFields.ok, true, "Explicitly labeled catheter and co
 assert.deepEqual(parsedEquipmentFields.fields.map(field => [field.key, field.value]), [
   ["approach", "رادیال"], ["jl", "6F"], ["jr", "6F"], ["contrast", "Omnipaque"]
 ], "Equipment details map to their corresponding report form fields.");
+const parsedIndicationFields = reportParseSectionFields("equipment", "Indication: STEMI; approach: radial; Angulated");
+assert.deepEqual(parsedIndicationFields.checks.map(check => [check.group, check.value]), [
+  ["indication", "STEMI"], ["report-check", "angulated"]
+], "Spoken main indication and angulated status are previewed as their matching report checkboxes.");
+assert.match(main, /if\(check\.group===\"report-check\"\)/,
+  "The physician-confirmed review transfers the angulated checkbox through its dedicated form selector.");
 
 const parsedRiskFields = reportParseSectionFields("history", "عوامل خطر: دیابت، فشار خون، بدون مصرف دخانیات");
 assert.deepEqual(parsedRiskFields.checks.map(check => check.value), ["DM", "HTN"],
