@@ -167,8 +167,6 @@
   function renderQuestion(q) {
     const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
     if(!q){panel.hidden=true;return;}
-    // Hard guard: never show the retired one-shot lesion dictation prompt.
-    // If an old question object survives in memory, restart the step-by-step interview.
 
     panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
@@ -218,7 +216,6 @@
   $("submitAnswer").addEventListener("click",()=>{const q=questions[questionIndex];if(q)submitAnswer(q,$("answerInput").value.trim());});
   $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
   function acceptAnswer(q,answer){
-    // Reject any retired dictation answer and return to the guided interview.
 
     answers[q.key]=answer;
     if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
@@ -321,7 +318,7 @@
       .replace(/[\u064B-\u065F]/g, "").trim();
   }
   function addLeftMainQuestions() {
-    // Ask only for left-main fields not already extracted from the physician's dictation.
+    // Ask for left-main fields only when they have not already been answered.
     if(answers.leftMainStenosis===undefined || answers.leftMainStenosis===null) {
       questions.push({key:"leftMainStenosis",prompt:"Left Main تنگی دارد؟",type:"yesno"});
     }
@@ -678,17 +675,9 @@
         if(preview) status("در حال تشخیص گفتار: «"+preview+"»");
       }
       if(!finalParts.length)return;
-      // Keep Android final results separate. Joining them can concatenate
-      // overlapping/cumulative recognition fragments before dictation dedupe runs.
-      if(false){
-        for(const part of finalParts){
-          lastHeard=part;
-          handleSpeech(part);
-        }
-      } else {
-        lastHeard=finalParts.join(" ").trim();
-        handleSpeech(lastHeard);
-      }
+      // Guided SYNTAX answers are short; process the finalized recognition once.
+      lastHeard=finalParts.join(" ").trim();
+      handleSpeech(lastHeard);
     };
     recognition.onerror = event => {
       listening = false;
