@@ -57,7 +57,7 @@ jobs:
           tar -xzf onnxruntime-web-1.20.1.tgz
           cp package/dist/ort.wasm.min.js "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
           cp package/dist/ort-wasm-simd-threaded.mjs "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
-          find package/dist -maxdepth 1 -type f -name 'ort*.wasm' -exec cp {} "$GITHUB_WORKSPACE/docs/tts/onnxruntime/" \;
+          find package/dist -maxdepth 1 -type f -name 'ort*.wasm' -exec cp {} "$GITHUB_WORKSPACE/docs/tts/onnxruntime/" \\;
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort.wasm.min.js"
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.mjs"
           test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.wasm"
@@ -91,12 +91,14 @@ jobs:
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: ./docs
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        # Use the standard artifact name expected by GitHub Pages.
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Verify published Parisa assets
         env:
