@@ -1317,6 +1317,15 @@
     if(balloonPressure.length===1)values.balloonPressure=balloonPressure[0][1];
     if(stentPressure.length===1)values.stentPressure=stentPressure[0][1];
     if(inflations.length===1)values.inflations=inflations[0][1]||inflations[0][2];
+    const positiveKeys=["balloonDiameter","balloonLength","balloonPressure","stentDiameter","stentLength","stentPressure"];
+    for(const key of positiveKeys){
+      if(values[key]!==undefined&&(!Number.isFinite(Number(values[key]))||Number(values[key])<=0)){
+        return {ok:false,reason:"قطر، طول و فشار بالن یا استنت باید عددی بزرگ‌تر از صفر باشند؛ مقدار صفر یا منفی ثبت نمی‌شود."};
+      }
+    }
+    if(values.inflations!==undefined&&(!Number.isInteger(Number(values.inflations))||Number(values.inflations)<=0)){
+      return {ok:false,reason:"تعداد دفعات بادکردن باید یک عدد صحیح بزرگ‌تر از صفر باشد."};
+    }
     const capturePciNote=(patterns)=>{
       const matches=[];
       for(const pattern of patterns){
