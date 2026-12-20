@@ -20,9 +20,6 @@ assert.match(main, /\["LCX","Intermediate \/ anterolateral","12"\]/, "Intermedia
 
 assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
 assert.match(main, /کامِلاً قَطْعْ شُدِه اَست/, "Total occlusion prompt marks final ayn with sukun to prevent an added vowel.");
-assert.match(html, /name="lesionSegment" value="16c"/, "The manual lesion editor exposes numbered SYNTAX segments.");
-assert.match(html, /value="15"> 15 شاخهٔ PDA چپ‌غالب/, "The left-dominant PDA segment is selectable.");
-assert.match(main, /function selectedLesionSegments\(\)/, "A lesion can select multiple segments.");
 assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions render an integrated segment picker.");
 assert.match(main, /کرونر راست ـ راست‌غالب/, "The map includes a right-dominant RCA diagram.");
 assert.match(main, /کرونر راست ـ چپ‌غالب/, "The map includes a left-dominant RCA diagram.");
@@ -70,9 +67,6 @@ assert.match(main, /map\.querySelectorAll\("\[data-segment\]"\)/, "The coronary 
 
 assert.doesNotMatch(main, /answers\.dominance==="چپ غالب"\) \["4","16"/, "Dominance does not hide unrelated segment choices.");
 
-assert.match(main, /item\.segments\.join\("، "\)/, "The lesion summary lists every selected segment.");
-assert.match(main, /editingLesionIndex>=0\)\{lesions\[editingLesionIndex\]=item/, "Existing lesions can be edited without duplicating them.");
-assert.match(main, /remove\.addEventListener\("click"/, "Each lesion can be deleted independently.");
 
 
 assert.match(main, /modeSelectionPending=false,?\s*questionIndex|modeSelectionPending/,
@@ -120,3 +114,5 @@ assert.match(main, /سِگْمِنْتْ/);
 assert.match(main, /replace\(\/\\s\+\/g, " "\)/, "Persian prompt whitespace normalization uses a real whitespace regex.");
 assert.doesNotMatch(main, /تایم‌آی‌اِم‌آی صِفْر/);
 console.log("Adaptive vessel-first voice dialogue checks passed.");
+
+assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
