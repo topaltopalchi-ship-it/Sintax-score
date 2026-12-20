@@ -927,7 +927,7 @@
 
   const reportSections=[
     {key:"patient",title:"مشخصات بیمار",prompt:"لُطفاً نامِ بیمار، تاریخ، سِن، شُمارهٔ پَرونده، کُد و نامِ پِزشکان را با ذِکرِ عُنوانِ هر فیلد، یک‌جا اِعلام کنید.",target:"patientName"},
-    {key:"history",title:"سوابق بیماری",prompt:"لُطفاً سوابِقِ بیماری، عَوامِلِ خَطَر و اِطّلاعاتِ اِکو را با ذِکرِ عُنوانِ هر مورد توضیح دهید.",target:"riskOther"},
+    {key:"history",title:"سوابق بیماری",prompt:"لُطفاً سوابِقِ بیماری و اِطّلاعاتِ اِکو را با ذِکرِ عُنوانِ هر مورد توضیح دهید؛ عَوامِلِ خَطَرِ موجود یا مَوجود نَبودَنِ هر عامل را صَریح اِعلام کنید.",target:"riskOther"},
     {key:"equipment",title:"روش‌ها، کاتترها و ماده حاجب",prompt:"لُطفاً روشِ پِروسیجِر، مَسیرِ ورود، کاتِتِرها و مادّهٔ حاجِب را با ذِکرِ عُنوانِ هر فیلد اِعلام کنید.",target:"otherCath"},
     {key:"findings",title:"نتایج آنژیوگرافی",prompt:"لُطفاً رگ‌های دارای ضایعه و جزئیات هر ضایعه را اعلام کنید. اگر همه عروق و شاخه‌های فرم طبیعی هستند، بگویید تمام عروق نرمال هستند.",target:""},
     {key:"recommendation",title:"توصیه و دستورات پزشک",prompt:"لُطفاً نَتیجه، تَوصیه‌ها و دَستوراتِ نِهایی را با ذِکرِ عُنوانِ هر مورد اِعلام کنید.",target:"recommendation"},
@@ -1085,7 +1085,7 @@
         for(const match of text.matchAll(re)){
           const start=match.index+(latin?match[1].length:0),end=start+(latin?match[2].length:match[0].length);
           const context=text.slice(Math.max(0,start-14),Math.min(text.length,end+14));
-          if(/بدون|ندارد|فاقد|منفی|no\\s|negative|absent/i.test(context))continue;
+          if(/بدون|ندارد|فاقد|منفی|no\s|negative|absent/i.test(context))continue;
           found=true;break;
         }
         if(found){checks.push(check);break;}
