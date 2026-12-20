@@ -41,7 +41,7 @@ assert.match(main, /data-segment="16"/, "The map includes right posterolateral s
 assert.match(main, /data-segment="16a"/, "The map includes right posterolateral branch 16a.");
 assert.match(main, /data-segment="16b"/, "The map includes right posterolateral branch 16b.");
 assert.match(main, /data-segment="16c"/, "The map includes right posterolateral branch 16c.");
-assert.match(main, /نقشهٔ شماتیک درخت کرونر و سگمنت‌های SYNTAX/, "The map is explicitly identified as a schematic coronary tree.");
+assert.match(main, /aria-label="دو درخت جداگانهٔ کرونر راست و سیستم کرونری چپ"/, "The map is explicitly identified as two separate coronary trees.");
 assert.match(main, /<text x="70" y="25">RCA · RIGHT<\/text>/, "The redrawn schematic labels the isolated right coronary tree.");
 assert.match(main, /<text x="330" y="25">LEFT CORONARY<\/text>/, "The redrawn schematic labels the separate left coronary tree.");
 assert.match(main, /<text x="350" y="345">LAD<\/text>/, "The redrawn schematic labels the LAD branch.");
