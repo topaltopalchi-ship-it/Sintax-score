@@ -26,14 +26,17 @@ assert.match(main, /\["LCX","Intermediate \/ anterolateral","12"\]/, "Intermedia
 assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
 assert.match(main, /کامِلاً قَطْعْ شُدِه اَست/, "Total occlusion prompt marks final ayn with sukun to prevent an added vowel.");
 assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions render an integrated segment picker.");
-assert.doesNotMatch(main, /syntax-segment-map|segment-diagram|dominance-diagram-groups|<svg viewBox=/, "The SYNTAX segment question no longer renders coronary diagrams.");
-assert.doesNotMatch(html, /segment-diagram|dominance-diagram-groups|<svg viewBox=/, "The published page contains no removed coronary diagram assets.");
+assert.match(main, /syntax-segment-map|syntaxscore\.org\/images\/lefth\.png|syntaxscore\.org\/images\/righth\.png/, "The SYNTAX segment question displays the official dominance-specific coronary diagrams.");
+assert.match(html, /syntax-segment-map-frame|segment-map-hotspot/, "The published page contains the interactive coronary diagram layer.");
 assert.match(main, /className="syntax-segment-table"/, "The segment picker retains the selectable segment list.");
+assert.match(main, /mapImage\.src=dominance==="چپ غالب"\?"https:\/\/syntaxscore\.org\/images\/lefth\.png":"https:\/\/syntaxscore\.org\/images\/righth\.png"/, "The image follows the selected left/right dominance.");
+assert.match(main, /className="segment-map-hotspot"/, "Every applicable diagram segment has a touch hotspot.");
+assert.match(main, /panel\.querySelectorAll\("\[data-segment\]"\)/, "A shared selection sync updates both map hotspots and list rows.");
 assert.match(main, /heading\.textContent="سگمنت‌های درگیر را از فهرست زیر انتخاب کنید/, "The segment picker uses a text-only instruction.");
 
-assert.doesNotMatch(main, /className="syntax-segment-map"/, "The picker no longer includes a coronary segment map.");
-assert.match(main, /سگمنت‌های درگیر را از فهرست زیر انتخاب کنید/, "The segment question explicitly offers list-based selection.");
-assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
+assert.match(main, /className="syntax-segment-map"/, "The picker includes the coronary segment map.");
+assert.match(main, /سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید/, "The segment question explicitly offers voice, diagram touch, and checkbox-list selection.");
+assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice, diagram and list selections share the same active segment set.");
 assert.match(main, /picker\.selected\.add\(x\)/, "Spoken segment answers are merged into the visible selection.");
 assert.match(main, /if \(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\s*\|\|\s*""\)\)/, "Spoken lesion segment parsing applies the selected dominance.");
 assert.match(main, /const notApplicable = dominance === "چپ غالب"/, "Spoken segment choices exclude left-inapplicable right PDA/PL branches.");
