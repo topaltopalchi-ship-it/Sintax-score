@@ -72,9 +72,9 @@
 .report-dialogue{direction:rtl;background:#101e31;color:#edf5ff;border:1px solid #365573;border-radius:12px;padding:12px;margin:12px 0}
 .report-dialogue textarea{min-height:74px}.report-dialogue .btn{margin:3px}.report-section-status{font-size:12px;color:#42d6c3}.report-review{border:1px solid #6b8298;border-radius:8px;padding:10px;margin-top:8px;color:#e5edf7}.report-review button{margin:4px}.report-review-item{padding:7px;border-bottom:1px solid #365573}.report-transcript-preview{font-size:12px;color:#e5edf7;white-space:pre-wrap;margin:8px 0;padding:8px;border:1px solid #365573;border-radius:8px;min-height:28px}
 .report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.report-ptca-placeholder{border:1px dashed #7b8794;padding:8px;margin-top:8px;color:#475569;font-size:11px;text-align:center}
+.report-ptca{margin-top:8px;border:1px solid #9aa8b7;padding:8px;background:#fff;color:#17212b}.report-ptca table{width:100%;border-collapse:collapse;font:10px Arial}.report-ptca th,.report-ptca td{border:1px solid #aeb8c2;padding:3px;text-align:center}.report-ptca input,.report-ptca select{width:100%;min-width:65px;box-sizing:border-box;font:10px Arial;padding:4px;border:1px solid #c5cbd1}.report-ptca .ptca-row-remove{font-size:10px;padding:4px}.report-ptca-note{font-size:11px;margin:6px 0;color:#475569}.report-ptca-actions{margin:6px 0}.report-ptca-placeholder{display:none}
 @media(max-width:650px){.report-topgrid,.report-lower{grid-template-columns:1fr}.report-shell{padding:9px}.report-fields{grid-template-columns:1fr 1fr}}
-@media print{body{background:#fff!important;color:#111!important}.wrap{max-width:none;padding:0}.top,.hero,.card,.report-dialogue,.report-actions,footer{display:none!important}.report-shell{display:block!important;border:0;margin:0;padding:0;background:#fff;color:#111}.report-table{min-width:0;font-size:8px}.report-table th,.report-table td{padding:2px}.report-field input,.report-field select,.report-table input,.report-table select,.report-notes textarea{border:0!important;background:transparent!important;color:#111!important}.report-head h2{font-size:15px}.report-head h3{font-size:13px}}
+@media print{.report-ptca{break-inside:avoid}.report-ptca input,.report-ptca select{border:0!important;padding:1px}.report-ptca th,.report-ptca td{font-size:7px;padding:2px}body{background:#fff!important;color:#111!important}.wrap{max-width:none;padding:0}.top,.hero,.card,.report-dialogue,.report-actions,footer{display:none!important}.report-shell{display:block!important;border:0;margin:0;padding:0;background:#fff;color:#111}.report-table{min-width:0;font-size:8px}.report-table th,.report-table td{padding:2px}.report-field input,.report-field select,.report-table input,.report-table select,.report-notes textarea{border:0!important;background:transparent!important;color:#111!important}.report-head h2{font-size:15px}.report-head h3{font-size:13px}}
 
 </style>
 </head>
@@ -167,7 +167,12 @@
     <label class="report-field"><span>LV (preangio):</span><input data-report="lvPreangio"></label>
     <label class="report-field"><span>Aorta:</span><input data-report="aorta"></label>
   </div></div>
-  <div class="report-ptca-placeholder">PTCA section — reserved for the next implementation phase</div>
+  <section class="report-ptca" aria-label="PCI procedure details">
+    <h4>PTCA / PCI Details</h4>
+    <p class="report-ptca-note">هر ردیف مربوط به یک مداخله روی یک رگ/ضایعه است. فقط اطلاعات اعلام‌شده توسط پزشک ثبت شود؛ موارد نامعلوم خالی بمانند.</p>
+    <div class="report-ptca-actions"><button class="btn secondary" id="reportAddPciRow" type="button">افزودن ردیف مداخله</button></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Vessel / Segment</th><th>Balloon Ø (mm)</th><th>Balloon Length (mm)</th><th>Pressure (atm)</th><th>Inflations</th><th>Stent Ø (mm)</th><th>Stent Length (mm)</th><th>Deployment (atm)</th><th>Post-dilation</th><th>Other devices / actions</th><th>Final result / complications</th><th></th></tr></thead><tbody id="reportPciRows"></tbody></table></div>
+  </section>
   <div class="report-lower">
     <div class="report-notes"><b>Result and Comments</b><textarea data-report="result"></textarea></div>
     <div class="report-notes"><b>Recommendation / Orders</b><textarea data-report="recommendation"></textarea></div>
@@ -914,7 +919,8 @@
     {key:"history",title:"سوابق بیماری",prompt:"لُطفاً سوابق بیماری و عوامل خطر بیمار را توضیح دهید.",target:"riskOther"},
     {key:"equipment",title:"روش‌ها، کاتترها و ماده حاجب",prompt:"لُطفاً روش انجام پروسیجر، مسیر ورود، کاتترها و ماده حاجب را توضیح دهید.",target:"otherCath"},
     {key:"findings",title:"نتایج آنژیوگرافی",prompt:"لُطفاً رگ‌های دارای ضایعه و جزئیات هر ضایعه را اعلام کنید. اگر همه عروق و شاخه‌های فرم طبیعی هستند، بگویید تمام عروق نرمال هستند.",target:""},
-    {key:"recommendation",title:"توصیه و دستورات پزشک",prompt:"لُطفاً نتیجه، توصیه‌ها و دستورات نهایی خود را اعلام کنید.",target:"recommendation"}
+    {key:"recommendation",title:"توصیه و دستورات پزشک",prompt:"لُطفاً نتیجه، توصیه‌ها و دستورات نهایی خود را اعلام کنید.",target:"recommendation"},
+    {key:"pci",title:"جزئیات آنژیوپلاستی (PCI)",prompt:"اگر آنژیوپلاستی انجام شده است، برای هر رگ جداگانه نام رگ، بالن و اندازه آن، فشار و تعداد بادکردن، استنت و اندازه آن، فشار بازکردن، پس‌اتساع و نتیجه یا عارضه را اعلام کنید. اطلاعات نامعلوم را حدس نمی‌زنیم.",target:""}
   ];
   function reportSpeakPrompt(){
     const section=reportSections[reportSectionIndex];
@@ -1054,6 +1060,19 @@
   const vesselNames=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
   $("reportVesselRows").innerHTML=vesselNames.map((name,i)=>'<tr><td>'+name+'</td><td><input aria-label="'+name+' percent stenosis" data-vessel="'+i+'-stenosis"></td><td><input aria-label="'+name+' lesion specifications" data-vessel="'+i+'-spec"></td><td><input aria-label="'+name+' lesion length" data-vessel="'+i+'-length"></td><td><input aria-label="'+name+' runoff" data-vessel="'+i+'-runoff"></td><td><input aria-label="'+name+' TIMI" data-vessel="'+i+'-timi"></td></tr>').join("");
   
+  const pciVesselOptions=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
+  function reportAddPciRow(){
+    const body=$("reportPciRows"),row=document.createElement("tr");
+    const fields=["vessel","balloonDiameter","balloonLength","balloonPressure","inflations","stentDiameter","stentLength","stentPressure","postDilation","otherDevices","outcome"];
+    const vesselCell=document.createElement("td"),select=document.createElement("select");
+    select.setAttribute("data-pci","vessel");select.innerHTML='<option value="">Select</option>'+pciVesselOptions.map(x=>'<option value="'+x+'">'+x+'</option>').join("");
+    vesselCell.appendChild(select);row.appendChild(vesselCell);
+    fields.slice(1).forEach(key=>{const td=document.createElement("td"),input=document.createElement("input");input.type="text";input.setAttribute("data-pci",key);input.setAttribute("aria-label",key);td.appendChild(input);row.appendChild(td);});
+    const removeCell=document.createElement("td"),remove=document.createElement("button");remove.type="button";remove.className="btn secondary ptca-row-remove";remove.textContent="×";remove.setAttribute("aria-label","Remove PCI row");remove.addEventListener("click",()=>row.remove());removeCell.appendChild(remove);row.appendChild(removeCell);body.appendChild(row);
+  }
+  $("reportAddPciRow").addEventListener("click",reportAddPciRow);
+  reportAddPciRow();
+
   function handleSpeech(value) {
     speechDebug({event:"handleSpeech",text:String(value||"")});
     const heard=normalizeSpeech(value);
