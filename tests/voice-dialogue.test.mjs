@@ -287,6 +287,12 @@ assert.deepEqual(parsedEquipmentFields.fields.map(field => [field.key, field.val
 const parsedRiskFields = reportParseSectionFields("history", "عوامل خطر: دیابت، فشار خون، بدون مصرف دخانیات");
 assert.deepEqual(parsedRiskFields.checks.map(check => check.value), ["DM", "HTN"],
   "Positive diabetes and hypertension are suggested for physician review, while explicitly denied smoking is not checked.");
+const parsedNegatedRiskFields = reportParseSectionFields("history", "smoking: no; diabetes: negative; hypertension: absent");
+assert.deepEqual(parsedNegatedRiskFields.checks, [],
+  "English no/negative/absent answers after a risk-factor label must not be checked as positive.");
+const parsedPersianNegatedSmoking = reportParseSectionFields("history", "سیگار نمی‌کشد");
+assert.deepEqual(parsedPersianNegatedSmoking.checks, [],
+  "A clearly negated Persian smoking statement must not be checked as a positive risk factor.");
 
 assert.deepEqual(reportParseSectionFields("history", "عوامل خطر: بدون دیابت، بدون فشار خون و بدون مصرف دخانیات").checks, [],
   "Explicitly denied risk factors are not suggested as positive checkboxes.");
