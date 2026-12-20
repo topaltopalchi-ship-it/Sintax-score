@@ -1,4 +1,3 @@
-<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -10,6 +9,8 @@
   <style>
     :root{color-scheme:dark;--bg:#08111f;--panel:#111e32;--panel2:#172740;--line:#263b57;--text:#edf5ff;--muted:#9db0c8;--teal:#42d6c3;--blue:#6ba8ff;--warn:#f5c66b}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#18385a 0,transparent 48%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+    .segment-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:8px}.segment-groups fieldset{border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.segment-groups legend{color:var(--teal);font-weight:bold;padding:0 6px}.segment-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.segment-options label{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px;padding:5px;font-size:12px}.segment-options input{accent-color:var(--teal);width:16px;height:16px;flex:none}.segment-picker{margin:12px 0}.lesion .row{margin-top:8px}.lesion .btn{padding:5px 10px}
+    .syntax-segment-picker{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin:8px 0}.segment-picker-heading,.segment-selected-label{grid-column:1/-1;font-size:13px;color:var(--muted)}.syntax-segment-table{border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:start}.segment-table-head,.segment-table-row{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:5px;align-items:center;width:100%;padding:5px 7px;text-align:right;font-size:11px}.segment-table-head{background:var(--panel2);color:var(--teal);font-weight:bold}.segment-group-label{background:rgba(66,214,195,.09);color:var(--teal);font-size:10px;font-weight:bold;padding:2px 7px}.segment-table-row{border:0;border-bottom:1px solid rgba(157,176,200,.12);background:transparent;color:var(--text);cursor:pointer}.segment-table-row b{text-align:center;background:rgba(107,168,255,.16);border-radius:4px;padding:2px}.segment-table-row.selected{background:rgba(66,214,195,.2);outline:1px solid var(--teal);outline-offset:-1px}.syntax-segment-map{align-self:start;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;padding:8px;position:sticky;top:8px}.syntax-segment-map svg{display:block;width:100%;height:auto}.syntax-segment-map .artery{fill:none;stroke:#d65d65;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.segment-markers g{cursor:pointer}.segment-markers circle{fill:#f4f7fb;stroke:#8da0b7;stroke-width:2}.segment-markers text{font: bold 10px Arial;fill:#142238;text-anchor:middle;pointer-events:none}.segment-markers g.selected circle{fill:#42d6c3;stroke:#087c73;stroke-width:3}.segment-markers g:focus{outline:none}.segment-markers g:focus circle{stroke:#f5c66b;stroke-width:4}.syntax-segment-map .sub{font-size:10px;text-align:center}@media(max-width:600px){.syntax-segment-picker{grid-template-columns:1fr}.syntax-segment-map{position:static;grid-row:2}.syntax-segment-table{grid-row:3}.segment-table-head,.segment-table-row{font-size:12px;padding:7px}.segment-markers text{font-size:11px}}
     .wrap{max-width:900px;margin:auto;padding:20px 14px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
     .brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#42d6c3,#3984d8);display:grid;place-items:center;color:#061421;font-size:23px;font-weight:bold}
     h1{font-size:21px;margin:0}.sub{color:var(--muted);font-size:12px}.tag{border:1px solid #31516a;border-radius:999px;padding:5px 10px;color:var(--teal);font-size:11px;white-space:nowrap}
@@ -20,12 +21,25 @@
     textarea,input,select{width:100%;background:#0b1728;border:1px solid #304762;border-radius:11px;color:var(--text);padding:11px;font:inherit;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--teal)}textarea{min-height:110px;resize:vertical}
     label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field{min-width:130px;margin-bottom:10px}.field.wide{flex-basis:100%}
     .hint{font-size:12px;color:var(--muted);margin:8px 0 0}.status{font-size:12px;color:var(--teal);min-height:22px;margin-top:8px}
+    .question-panel{margin-top:12px;padding:13px;border:1px solid #365573;border-radius:14px;background:#0b1728}
+    .current-question{font-weight:bold;font-size:15px;line-height:1.9;margin-bottom:12px}
+    .voice-answer-guide{display:flex;align-items:center;gap:11px;padding:11px 12px;margin:0 0 12px;border:1px solid #287d75;border-radius:12px;background:#103b42;color:#d9fffa}
+    .voice-answer-icon{font-size:25px;line-height:1}
+    .voice-answer-guide strong{display:block;font-size:14px}
+    .voice-answer-guide small{display:block;margin-top:3px;color:#a8d7d2;font-size:11px;line-height:1.7}
+    .answer-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .answer-choices .btn{min-height:44px;padding:8px;font-size:14px}
+    .answer-choices .btn[aria-pressed="true"]{background:#1b806f;border-color:#65d8c4;color:#fff}
+    .answer-entry{display:flex;gap:8px;margin-top:10px}.answer-entry input{min-width:0;flex:1}
+    @media(max-width:420px){.answer-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.answer-entry{flex-direction:column}}
+
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lesion{background:#0b1728;border:1px solid #29415e;border-radius:13px;padding:11px;margin-top:9px;font-size:13px}.lesion strong{color:var(--teal)}
     .empty{color:var(--muted);font-size:13px;padding:10px 0}.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scorebox{background:#0b1728;border:1px dashed #3c5874;border-radius:13px;padding:13px}.scorebox b{display:block;font-size:14px}.scorebox span{font-size:12px;color:var(--muted)}
     .notice{border-right:3px solid var(--warn);padding:8px 11px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:8px;margin-top:12px}
+    .score-result{margin-top:12px;padding:12px;border:1px solid #365573;border-radius:12px;background:#0b1728;font-size:12px;white-space:pre-wrap;color:var(--muted)}
     footer{text-align:center;color:#7187a2;font-size:11px;margin-top:18px}
     @media(max-width:520px){.wrap{padding:14px 11px 35px}.grid,.score{grid-template-columns:1fr}.tag{font-size:10px}.hero,.card{padding:14px}}
-  </style>
+
 </head>
 <body>
 <main class="wrap">
@@ -36,51 +50,91 @@
 
   <section class="hero">
     <h2>ثبت هوشمند گزارش آنژیوگرافی</h2>
-    <p>اطلاعات را با صدای پزشک ثبت کنید یا به‌صورت دستی وارد نمایید. داده‌ها فعلاً فقط در همین صفحه نگهداری می‌شوند.</p>
+    <p>اطلاعات را با صدای پزشک و در قالب سؤال‌های مرحله‌ای ثبت کنید. داده‌ها فعلاً فقط در همین صفحه نگهداری می‌شوند.</p>
   </section>
 
   <section class="card">
-    <h3 class="section-title">۱. ثبت گفتاری و متن گزارش</h3>
+    <h3 class="section-title">۱. مصاحبهٔ مرحله‌ای سینتاکس</h3>
     <div class="row">
-      <button class="btn" id="startVoice" disabled>🎙 فعال‌سازی میکروفون و انتظار برای «سینتکس»</button>
-      <button class="btn secondary" id="speakText" disabled>خواندن متن گزارش</button>
+      <button class="btn" id="startVoice">🎙 فعال‌سازی میکروفون و انتظار برای «کاردیو»</button>
     </div>
     <div class="field wide" style="margin-top:12px">
-      <p class="hint">برای صدای فارسی مستقل از صداهای نصب‌شده گوشی، موتور فارسی روی همین دستگاه ذخیره می‌شود. دانلود اولیه حدود ۱۶۰ مگابایت است؛ با زدن دکمه با دریافت و ذخیره آن موافقت می‌کنید. پس از دانلود، تولید صدا در خود گوشی و بدون اینترنت انجام می‌شود.</p>
-      <button class="btn" id="downloadPersianVoice">دانلود و آماده‌سازی صدای فارسی (حدود ۱۶۰ مگابایت)</button>
+      <p class="hint">برای صدای فارسی مستقل از صداهای نصب‌شده گوشی، مدل گفتار فارسی پریسا (Tiny-Ava V1) روی همین دستگاه ذخیره می‌شوند. فایل‌های مدل و موتور اجرا پس از دریافت روی همین دستگاه ذخیره می‌شوند؛ حجم کل دانلود حدود ۴۰ مگابایت است. پس از دانلود، تولید صدا در خود گوشی و بدون اینترنت انجام می‌شود.</p>
+      <button class="btn" id="downloadPersianVoice">دانلود صدای فارسی پریسا و موتور اجرا (حدود ۴۰ مگابایت)</button>
       <progress id="ttsProgress" value="0" max="100" style="width:100%;margin-top:10px"></progress>
-      <div class="status" id="ttsStatus" aria-live="polite">صدای فارسی هنوز دانلود نشده است.</div>
+      <div class="status" id="ttsStatus" aria-live="polite">مدل فارسی پریسا هنوز دانلود نشده است.</div>
       <button class="btn secondary" id="testSpeaker" style="margin-top:8px" disabled>🔊 آزمایش صدای فارسی</button>
     </div>
-    <div class="field wide" style="margin-top:12px">
-      <label for="report">متن تشخیص داده‌شده یا گزارش پزشک</label>
-      <textarea id="report" lang="fa" inputmode="text" placeholder="متن تشخیص‌داده‌شده از گفتار یا گزارش پزشک اینجا نمایش داده می‌شود..."></textarea>
+    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن «کاردیو» است؛ سپس سؤال‌ها را یکی‌یکی می‌پرسد و پزشک پاسخ می‌دهد.</div>
+    <details style="margin-top:8px;font-size:12px;color:#9db0c8"><summary>گزارش فنی تشخیص صدا (برای عیب‌یابی)</summary><textarea id="speechDebug" readonly rows="7" style="margin-top:8px;direction:ltr;text-align:left;font-family:monospace;font-size:11px" placeholder="پس از یک آزمایش کوتاه، رویدادهای خام تشخیص صدا اینجا ثبت می‌شوند."></textarea><button class="btn secondary" id="clearSpeechDebug" type="button" style="margin-top:6px">پاک‌کردن گزارش فنی</button></details>
+    <div id="questionPanel" class="question-panel" hidden>
+      <div id="currentQuestion" class="current-question"></div>
+      <div class="voice-answer-guide"><span class="voice-answer-icon" aria-hidden="true">🎙</span><span><strong>پاسخ را با صدا بگویید</strong><small>پارسا پاسخ شما را می‌شنود؛ دکمه‌های زیر فقط روش جایگزین هستند.</small></span></div>
+      <div id="answerChoices" class="answer-choices"></div>
+      <div id="answerEntry" class="answer-entry" hidden>
+        <input id="answerInput" type="text" inputmode="text" autocomplete="off" placeholder="پاسخ را وارد کنید">
+        <button class="btn" id="submitAnswer" type="button">ثبت پاسخ</button>
+      </div>
     </div>
-    <div class="status" id="voiceStatus" aria-live="polite">منتظر شنیدن کلمه «سینتکس» است؛ پس از آن سؤال‌ها را یکی‌یکی می‌پرسد.</div>
-    <p class="hint">ورودی صدا از تشخیص گفتار اندروید/مرورگر استفاده می‌کند؛ خروجی با موتور فارسی ذخیره‌شده در همین سایت تولید می‌شود. پس از دانلود اولیه، تولید صدای فارسی به اینترنت نیاز ندارد.</p>
+    <p class="hint">ورودی صدا از تشخیص گفتار اندروید/مرورگر استفاده می‌کند؛ خروجی با موتور فارسی ذخیره‌شده در همین سایت تولید می‌شود. پس از دریافت اولیهٔ مدل و موتور، تولید صدای فارسی به اینترنت نیاز ندارد.</p>
   </section>
 
-  <section class="card">
-    <h3 class="section-title">۳. برآورد امتیاز و جمع‌بندی</h3>
-    <div class="score">
-      <div class="scorebox"><b>SYNTAX Score I</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
-      <div class="scorebox"><b>SYNTAX Score II</b><span>در این نسخه هنوز محاسبه نمی‌شود.</span></div>
-    </div>
-    <div class="notice">این ابزار فعلاً فقط برای ثبت و سازمان‌دهی اطلاعات و آزمایش رابط کاربری است. هیچ امتیاز، توصیه درمانی یا تصمیم PCI/CABG تولید نمی‌کند. استفاده بالینی نیازمند پیاده‌سازی کامل و اعتبارسنجی تخصصی است.</div>
-  </section>
   <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
 </main>
-<script src="./tts/voice-engine.js"></script>
+<script src="./tts/voice-engine.js?v=parisa-v1-24"></script>
 <script>
 (() => {
+  // Do not reload on service-worker controller changes: doing so can interrupt
+  // the first model download and restart it from the beginning.
   const $ = id => document.getElementById(id);
-  const status = (message) => { $("voiceStatus").textContent = message; };
+  const status = (message) => { $("voiceStatus").textContent = correctPersianPrompt(message); };
+  const speechDebug = (entry) => { const box=$("speechDebug"); if(!box)return; const lines=(box.value?box.value.split("\n"):[]); lines.push(JSON.stringify({time:new Date().toISOString().slice(11,23),...entry})); box.value=lines.slice(-35).join("\n"); box.scrollTop=box.scrollHeight; };
+  document.addEventListener("click", event => { if(event.target && event.target.id==="clearSpeechDebug" && $("speechDebug")) $("speechDebug").value=""; });
+  const syntaxEnginePromise = import("./syntax-engine.js").then(module => module).catch(error => ({ loadError:error }));
 
-  // Guided intake follows the official SYNTAX Score question structure.
-  // This prototype records answers only; it does not calculate a clinical score.
+  // Apply the physician-approved Persian TTS diacritics consistently to every spoken/displayed question.
+  function correctPersianPrompt(text) {
+    const source = String(text);
+    // Strip Persian diacritics first: older prompts contain vocalization marks
+    // between letters, which made the previous short-prompt matcher miss them.
+    const plain = source.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, " ");
+    if ((plain.includes("غالب") && (plain.includes("قلب") || plain.includes("کرونر"))) ||
+        (plain.includes("خون") && plain.includes("رسان")) ||
+        /dominance/i.test(plain)) return "غلبهٔ سیستم کرونری راست است یا چپ؟";
+    return source
+      .replace(/کُرونَر/g, "کُرونِر")
+      .replace(/کُرونَری/g, "کُرونِری")
+      .replace(/کرونری/g, "کُرونِری")
+      .replace(/بِه/g, "به")
+      .replace(/کْه/g, "که")
+      .replace(/نَدادِه/g, "نَدادَه")
+      .replace(/رَسیده/g, "رِسیده")
+      .replace(/خون‌رَسانی/g, "خون‌رِسانی")
+      .replace(/سِه(?=\s|‌|-|،|؛|؟|\.|$)/g, "سَه")
+      .replace(/سِه‌شاخه/g, "سَه‌شاخه")
+      .replace(/سِه ماه/g, "سَه ماه")
+      .replace(/سِه رَقَم/g, "سَه رَقَم")
+      .replace(/بَینِ?/g, "بین")
+      .replace(/شاخِه/g, "شاخه")
+      .replace(/سِگْمِنْتْ|سگمنت/gi, "segment")
+      .replace(/آئور[ْ]?ت/g, "AORT")
+      .replace(/رَسوب|رسوب/g, "روسوب")
+      .replace(/اَلْگوی/g, "اُلگوی");
+  }
+
+  // Guided intake follows the SYNTAX Score I question structure.
+  // The linked engine returns a prototype calculation only; it is not clinically validated.
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false;
-  let sessionActive = false, questionIndex = -1, questions = [], answers = {};
+  let recognition = null, listeningRequested = false, listening = false, starting = false, speaking = false, lastHeard = "";
+  let lastDictationChunkKey = "", lastDictationChunkAt = 0;
+  const processedFinalResults = new Map();
+  // Deduplicate identical final transcripts even when Android restarts recognition
+  // and reuses a different result index.
+  const recentFinalTranscripts = new Map();
+  let sessionActive = false, modeSelectionPending = false, questionIndex = -1, questions = [], answers = {};
+  let pendingAnswerTimer = null, pendingAnswerQuestion = null, pendingAnswerText = "";
+  let activeSegmentPicker = null;
+  let ttsReadyPromise = null;
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
 
@@ -98,123 +152,591 @@
     starting = false;
     try { recognition.stop(); } catch (_) {}
   }
-  function speakPrompt(message) {
-    status(message);
-    if (!window.PersianTTS || !window.PersianTTS.isReady()) {
-      status("صدای فارسی آماده نیست؛ ابتدا موتور فارسی را دانلود و آماده کنید.");
+  function renderQuestion(q) {
+    activeSegmentPicker = null;
+    const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
+    if(!q){panel.hidden=true;return;}
+
+    panel.hidden=false;const visiblePrompt=q.type==="dominance"?"غلبهٔ سیستم کرونری راست است یا چپ؟":q.prompt;$("currentQuestion").textContent=correctPersianPrompt(visiblePrompt);choices.replaceChildren();entry.hidden=true;input.value="";
+    const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
+    if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
+    else if(q.type==="occlusionAge"){add("بیش از سه ماه","over3months");add("کمتر از سه ماه","under3months");add("نامشخص","unknown");}
+    else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
+    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
+    else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
+    else if(q.type==="vessels"){
+      const selected=new Set();
+      const options=[["کرونر راست","RCA"],["نزولی قدامی چپ","LAD"],["سیرکومفلکس","LCX"],["تنهٔ اصلی چپ","Left Main"]];
+      options.forEach(([label,value])=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{if(selected.has(value)){selected.delete(value);b.setAttribute("aria-pressed","false");b.classList.remove("selected");}else{selected.add(value);b.setAttribute("aria-pressed","true");b.classList.add("selected");}});choices.appendChild(b);});
+      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت رگ‌های انتخاب‌شده";done.addEventListener("click",()=>{if(!selected.size){status("حداقل یک رگ دارای ضایعه را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
+    }
+    else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
+    else if(q.type==="segments"){
+      const selected=new Set();
+      const segmentRows=[
+        ["RCA","RCA proximal","1"],["RCA","RCA mid","2"],["RCA","RCA distal","3"],["RCA","Posterior descending (PDA)","4"],["RCA","Posterolateral from RCA","16"],["RCA","Posterolateral branch 1","16a"],["RCA","Posterolateral branch 2","16b"],["RCA","Posterolateral branch 3","16c"],
+        ["LM","Left main","5"],
+        ["LAD","LAD proximal","6"],["LAD","LAD mid","7"],["LAD","LAD apical","8"],["LAD","First diagonal","9"],["LAD","Additional first diagonal","9a"],["LAD","Second diagonal","10"],["LAD","Additional second diagonal","10a"],
+        ["LCX","Proximal circumflex","11"],["LCX","Intermediate / anterolateral","12"],["LCX","Obtuse marginal","12a"],["LCX","Obtuse marginal","12b"],["LCX","Distal circumflex","13"],["LCX","Left posterolateral","14"],["LCX","Left posterolateral","14a"],["LCX","Left posterolateral","14b"],["LCX","Posterior descending","15"]
+      ];
+      const labels={"1":"RCA proximal","2":"RCA mid","3":"RCA distal","4":"Right posterior descending","16":"Right posterolateral","16a":"Right posterolateral branch 1","16b":"Right posterolateral branch 2","16c":"Right posterolateral branch 3","5":"Left main","6":"LAD proximal","7":"LAD mid","8":"LAD apical","9":"First diagonal","9a":"Additional first diagonal","10":"Second diagonal","10a":"Additional second diagonal","11":"Proximal circumflex","12":"Intermediate / anterolateral","12a":"Obtuse marginal","12b":"Obtuse marginal","13":"Distal circumflex","14":"Left posterolateral","14a":"Left posterolateral","14b":"Left posterolateral","15":"Posterior descending"};
+      const panel=document.createElement("div");panel.className="syntax-segment-picker";
+      const table=document.createElement("div");table.className="syntax-segment-table";
+      const heading=document.createElement("div");heading.className="segment-picker-heading";heading.textContent="سگمنت‌های درگیر را از فهرست زیر انتخاب کنید؛ می‌توانید چند گزینه را با لمس یا گفتار انتخاب کنید.";
+      const isLesionSegmentQuestion=/^lesion\d+_segments$/.test(q.key||"");
+      const dominance=answers.dominance;
+      const applicableRows=segmentRows.filter(([group,name,seg])=>{
+        if(!isLesionSegmentQuestion)return true;
+        if(dominance==="چپ غالب")return !["4","16","16a","16b","16c"].includes(seg);
+        if(dominance==="راست غالب")return seg!=="15";
+        return true;
+      });
+      const applicableSegments=new Set(applicableRows.map(row=>row[2]));
+      let lastGroup="";
+      applicableRows.forEach(([group,name,seg])=>{
+        if(group!==lastGroup){const g=document.createElement("div");g.className="segment-group-label";g.textContent=group;table.appendChild(g);lastGroup=group;}
+        const row=document.createElement("button");row.type="button";row.className="segment-table-row";row.dataset.segment=seg;row.innerHTML='<span>'+group+'</span><span>'+name+'</span><b>'+seg+'</b>';table.appendChild(row);
+      });
+      const selectedLabel=document.createElement("div");selectedLabel.className="segment-selected-label";selectedLabel.textContent="سگمنت‌های انتخاب‌شده: هیچ‌کدام";
+      panel.append(heading,table,selectedLabel);choices.appendChild(panel);
+      function sync(){
+        panel.querySelectorAll("[data-segment]").forEach(el=>{const on=selected.has(el.dataset.segment);el.classList.toggle("selected",on);if(el.tagName==="BUTTON")el.setAttribute("aria-pressed",String(on));});
+        selectedLabel.textContent="سگمنت‌های انتخاب‌شده: "+(selected.size?[...selected].join("، "):"هیچ‌کدام");
+      }
+      activeSegmentPicker = {q, selected, sync};
+      panel.querySelectorAll("[data-segment]").forEach(el=>el.addEventListener("click",()=>{const seg=el.dataset.segment;if(selected.has(seg))selected.delete(seg);else selected.add(seg);sync();}));
+      if(q.key==="diffuseDiseaseSegments") add("هیچ‌کدام","هیچ‌کدام");
+      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت سگمنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لطفاً حداقل یک سگمنت را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
+    }
+    else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
+    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":"پاسخ را وارد کنید";$("submitAnswer").textContent="ثبت پاسخ";}
+  }
+  function submitAnswer(q,raw){
+    if(!sessionActive||questions[questionIndex]!==q)return;
+    const answer=interpretAnswer(q,String(raw));
+    if(answer===null){status("پاسخ هنوز کامل یا واضح نیست؛ کمی مکث کنید و دوباره بگویید، یا از گزینه‌های روی صفحه استفاده کنید.");return;}
+    if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
+    pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
+    acceptAnswer(q,answer);
+  }
+  function queueSpeechAnswer(q, heard){
+    if(!sessionActive||questions[questionIndex]!==q)return;
+    if(pendingAnswerQuestion!==q){pendingAnswerText="";pendingAnswerQuestion=q;}
+    const part=String(heard||"").trim();
+    if(part && part!==pendingAnswerText && !pendingAnswerText.endsWith(" "+part)){
+      pendingAnswerText+=(pendingAnswerText?" ":"")+part;
+    }
+    if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
+    status("پاسخ شنیده شد: «" + part + "»؛ در حال بررسی…");
+    if(q.type==="segments"){
+      const command=normalizeSpeech(part).toLowerCase().replace(/[\u200c\u200fـ]/g," ").replace(/\s+/g," ").trim();
+      const picker=activeSegmentPicker;
+      if(!picker||picker.q!==q){status("جدول و نقشهٔ سگمنت در دسترس نیست؛ لطفاً سؤال را دوباره باز کنید.");return;}
+      if(/^(ثبت|ثبت سگمنت|ثبت سگمنت ها|ثبت سگمنتها|تمام|تموم|پایان|ادامه)$/.test(command)){
+        if(picker.selected.size) submitAnswer(q,[...picker.selected].join(", "));
+        else status("ابتدا شمارهٔ سگمنت را بگویید یا روی نقشه لمس کنید.");
+        return;
+      }
+      const parsed=interpretAnswer(q,pendingAnswerText);
+      if(parsed===null){status("شمارهٔ سگمنت تشخیص داده نشد؛ شماره را واضح بگویید یا روی نقشه لمس کنید.");return;}
+      String(parsed).split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>picker.selected.add(x));
+      picker.sync();
+      status("سگمنت‌های گفته‌شده ثبت موقت شدند. می‌توانید سگمنت دیگری بگویید یا لمس کنید؛ برای پایان بگویید «ثبت سگمنت‌ها» یا دکمهٔ ثبت را لمس کنید.");
       return;
     }
-    speaking = true;
-    stopListening();
-    window.PersianTTS.speak(message).then(() => {
+    if(q.type==="vessels"){
+      const command=normalizeSpeech(part).toLowerCase().replace(/[\u200c\u200fـ]/g," ").trim();
+      if(/^(ثبت|ثبت رگ|ثبت رگ ها|ثبت رگها|تمام|تموم|پایان|ادامه)$/i.test(command)){
+        const text=pendingAnswerText.replace(/(?:ثبت(?:\s+رگ(?:\s+ها|ها)?)?|تمام|تموم|پایان|ادامه)$/i,"").trim();
+        if(text) submitAnswer(q,text);
+        else status("ابتدا نام رگ یا رگ‌های درگیر را بگویید.");
+        return;
+      }
+      status("رگ یا رگ‌های گفته‌شده دریافت شد؛ پس از مکث کوتاه، خودکار ثبت می‌شود. برای ثبت فوری می‌توانید بگویید «ثبت رگ‌ها».");
+      pendingAnswerTimer=window.setTimeout(()=>{
+        const text=pendingAnswerText, target=pendingAnswerQuestion;
+        pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
+        if(target && questions[questionIndex]===target) submitAnswer(target,text);
+      },2000);
+      return;
+    }
+    pendingAnswerTimer=window.setTimeout(()=>{
+      const text=pendingAnswerText, target=pendingAnswerQuestion;
+      pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
+      if(target && questions[questionIndex]===target) submitAnswer(target,text);
+    },1800);
+  }
+  $("submitAnswer").addEventListener("click",()=>{const q=questions[questionIndex];if(q)submitAnswer(q,$("answerInput").value.trim());});
+  $("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("submitAnswer").click();}});
+  function acceptAnswer(q,answer){
+
+    answers[q.key]=answer;
+    if(/^lesion\d+_segments$/.test(q.key)){
+      const prefix=q.key.replace("_segments","");
+      const chosen=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
+      if(answers[prefix+"_totalOcclusion"]==="بله" && chosen.length>1){
+        delete answers[q.key];
+        const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگْمِنْتِْ مَحَلِ شُروعِ اِنْسِداد را اِنْتِخاب کُنید؛ سِگْمِنْتْ‌هایِ پَس اَز اِنْسِداد را اِنْتِخاب نَکُنید.";
+        q.prompt=p;renderQuestion(q);speakPrompt(p);return;
+      }
+    }
+    if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
+      const sk=q.key.replace("_totalOcclusion","_segments");
+      const segs=(answers[sk]||"").split(",").map(x=>x.trim()).filter(Boolean);
+      if(segs.length>1){delete answers[sk];const ix=questions.findIndex(x=>x.key===sk);if(ix>=0){questionIndex=ix;const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگْمِنْتِْ مَحَلِ شُروعِ اِنْسِداد را وارِد کُنید؛ شُمارهٔ سِگْمِنْتْ‌هایِ پَس اَز اِنْسِداد را وارِد نَکُنید.";questions[ix].prompt=p;renderQuestion(questions[ix]);speakPrompt(p);return;}}
+    }
+    if(q.key==="dominance"){
+      questions.push({key:"affectedVessels",prompt:"کدام رگ‌های کرونری ضایعه دارند؟",type:"vessels"});
+      askNext();return;
+    }
+    if(q.key==="affectedVessels"){
+      const selected=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
+      answers.selectedVessels=selected;
+      const labels={"RCA":"کرونر راست","LAD":"نزولی قدامی چپ","LCX":"سیرکومفلکس","Left Main":"تنهٔ اصلی چپ","شاخه اینترمدیت":"راموس"};
+      answers.vesselOrderIndex=0;
+      const first=selected[0];
+      questions.push({key:"vesselCount_"+first,prompt:"در "+labels[first]+" چند ضایعه وجود دارد؟",type:"count"});
+      askNext();return;
+    }
+    if(/^vesselCount_/.test(q.key)){
+      const vessel=q.key.slice("vesselCount_".length);
+      const selected=answers.selectedVessels||[];
+      const currentIndex=selected.indexOf(vessel);
+      const count=Number(answer);
+      const priorCount=selected.slice(0,currentIndex).reduce((sum,name)=>sum+Number(answers["vesselCount_"+name]||0),0);
+      const isLast=currentIndex===selected.length-1;
+      addLesionQuestions([{vessel,count}],priorCount,isLast);
+      answers.lesionCount=String(priorCount+count+(isLast?0:selected.slice(currentIndex+1).reduce((sum,name)=>sum+Number(answers["vesselCount_"+name]||0),0)));
+      if(!isLast){
+        const next=selected[currentIndex+1];
+        const labels={"RCA":"کرونر راست","LAD":"نزولی قدامی چپ","LCX":"سیرکومفلکس","Left Main":"تنهٔ اصلی چپ","شاخه اینترمدیت":"راموس"};
+        questions.push({key:"vesselCount_"+next,prompt:"در "+labels[next]+" چند ضایعه وجود دارد؟",type:"count"});
+      }
+      askNext();return;
+    }
+    if(q.key==="leftMainStenosis"){askNext();return;}
+    askNext();
+  }
+  let speechPromptInFlight = false;
+  let lastSpokenPrompt = "";
+  let lastSpokenPromptAt = 0;
+  function spokenQuestionPrompt(q) {
+    if (!q) return "";
+    const key = q.key || "";
+    const lesion = key.match(/^lesion(\d+)_/);
+    const n = lesion ? lesion[1] : "";
+    const spoken = {
+      dominance: "سیستِمِ کُرونِری، راست‌غالِب اَست یا چَپ‌غالِب؟",
+      serialLesionsPresent: "آیا در یک رَگ، چَند ضایِعهٔ پُشتِ سَرِ هَم وجود دارد؟",
+      serialLesionsGrouped: "آیا فاصِلِهٔ دو ضایِعه کَمْتَر اَز سَه بَرابَرِ قُطرِ رَگ اَست؟",
+      lesionCount: "تَعدادِ ضایِعه‌ها چَند اَست؟",
+      leftMainStenosis: "آیا تَنهٔ اَصلیِ چَپ تَنگی دارد؟",
+      leftMainPercent: "دَرَصَدِ تَنگیِ تَنهٔ اَصلیِ چَپ چَند اَست؟",
+      leftMainDiameter: "قُطرِ تَنهٔ اَصلیِ چَپ، یک و نیم میلی‌متر یا بیشتر است؟",
+      diffuseDiseasePresent: "قُطرِ رَگ کَمْتَر اَز دو میلی‌مِتر، در هَفْتاد و پَنْج دَرْصَدِ طولِ سِگْمِنْتْ یا بیشتَر اَست؟",
+      diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگْمِنْتْ‌ها؟"
+    };
+    if (spoken[key]) return spoken[key];
+    const vesselCode = lesion ? answers["lesion" + n + "_vessel"] : "";
+    const vesselNames = {"RCA":"کُرونَرِ راست","LAD":"نَزولیِ قُدامیِ چَپ","LCX":"سیرکومفْلِکس","Left Main":"تَنهٔ اَصلیِ چَپ","شاخه اینترمدیت":"راموس"};
+    const vesselName = vesselNames[vesselCode] || "رَگِ اِنْتِخاب‌شُده";
+    if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + " دَر " + vesselName + "؛ کُدام سِگْمِنْتْ‌ها؟";
+    if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + " دَر " + vesselName + " چَند اَست؟";
+    if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ " + vesselName + "، یک و نیم میلی‌متر یا بیشتر است؟";
+    if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون دَر " + vesselName + " کامِلاً قَطْعْ شُدِه اَست؟";
+    if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
+    if (/^lesion\d+_bluntStump$/.test(key)) return "اِنْتِهایِ اِنْسِداد، گِرد و گُرد‌شُدِه اَست؟";
+    if (/^lesion\d+_bridging$/.test(key)) return "رَگ‌هایِ جانِبیِ باریک، از رویِ مَحَلِ اِنْسِداد عُبور می‌کُنَند؟";
+
+    if (/^lesion\d+_distalVisibility$/.test(key)) return "بینِ مَحَلِ اِنْسِداد و اَوَّلین سِگْمِنْتِْ قابِلِ مُشاهِدِه، چَند سِگْمِنْتْ نامَشْهود اَست؟";
+    if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی با قُطرِ کَمْتَر یا بیشتَر اَز یِک و نُیم میلی‌مِتر وجود دارد؟";
+    if (/^lesion\d+_trifurcation$/.test(key)) return "آیا اِنْشِعابِ سَه‌شاخِگی وجود دارد؟";
+    if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
+    if (/^lesion\d+_bifurcation$/.test(key)) return "آیا اِنْشِعابِ دوشاخِگی وجود دارد؟";
+    if (/^lesion\d+_medina$/.test(key)) return "اَلْگویِ سَه‌رَقَمیِ تَنگیِ دوشاخِگی چیست؟";
+    if (/^lesion\d+_bifurcationAngle$/.test(key)) return "زاوِیِهٔ دوشاخِگی کَمْتَر اَز هَفْتاد دَرَجِه اَست؟";
+    if (/^lesion\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
+    if (/^lesion\d+_aortoOstial$/.test(key)) return "آیا ضایِعه نَزْدیکِ مَنشَأِ رَگ از AORT اَست؟";
+    if (/^lesion\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
+    if (/^lesion\d+_tortuosity$/.test(key)) return "پیش اَز ضایِعه، آیا رَگ یِک خَمِ نَوَد دَرَجِه یا بیشتَر دارد، یا دست‌کَم سِ خَم، هَرکُدام بینِ چِهِل و پَنج تا نَوَد دَرَجِه؟";
+    if (/^lesion\d+_length20$/.test(key)) return "طولِ تَنگی بیش اَز بیسْت میلی‌مِتر؟";
+    if (/^lesion\d+_calcification$/.test(key)) return "آیا دَر چَند نَما، روسوبِ کَلسیمِ شَدید دَر دیوارِهٔ رَگ دیده می‌شَوَد؟";
+    if (/^lesion\d+_thrombus$/.test(key)) return "آیا داخِلِ رَگ لَختِهٔ خون وجود دارد؟";
+    return q.prompt || "";
+  }
+  async function speakPrompt(message) {
+    message = correctPersianPrompt(message);
+    const promptKey = message.replace(/[\u064B-\u065F\u0670]/g, "").replace(/\s+/g, " ").trim();
+    const now = Date.now();
+    // Prevent concurrent restore/playback races from speaking the same prompt repeatedly.
+    if (speechPromptInFlight || (promptKey === lastSpokenPrompt && now - lastSpokenPromptAt < 2200)) return;
+    speechPromptInFlight = true;
+    lastSpokenPrompt = promptKey;
+    lastSpokenPromptAt = now;
+    status(message);
+    try {
+      // The wake word can arrive while the cached Parisa model is still restoring.
+      // Wait for that restore instead of silently dropping the spoken reply.
+      if (!window.PersianTTS) throw new Error("موتور صدای پریسا بارگذاری نشده است.");
+      if (!window.PersianTTS.isReady() && ttsReadyPromise) await ttsReadyPromise;
+      if (!window.PersianTTS.isReady()) {
+        status("در حال آماده‌سازی صدای پریسا برای پاسخ...");
+        const restored = await window.PersianTTS.restore();
+        if (!restored || !window.PersianTTS.isReady())
+          throw new Error("صدای پریسا آماده نشد؛ وضعیت آماده‌سازی را بررسی کنید.");
+      }
+      speaking = true;
+      stopListening();
+      const spokenMessage=message
+        .replace(/سَه/g,"سِ")
+        .replace(/سه(?=\s|‌|-|،|؛|؟|\.|$)/g,"سِ")
+        .replace(/سه‌شاخه/g,"سِ‌شاخه")
+        .replace(/سه ماه/g,"سِ ماه")
+        .replace(/سه رقمی/g,"سِ‌رَقَمی");
+      await window.PersianTTS.speak(spokenMessage);
       speaking = false;
+      speechPromptInFlight = false;
       startListening();
-    }).catch(error => {
+    } catch (error) {
       speaking = false;
-      status("خطای صدای فارسی: " + error.message);
+      speechPromptInFlight = false;
+      status("پاسخ صوتی پخش نشد: " + (error && error.message ? error.message : "خطای نامشخص") + "؛ دکمهٔ آزمایش صدای فارسی را بررسی کنید.");
       startListening();
-    });
+    }
   }
   function normalizeSpeech(value) {
     return (value || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
       .replace(/[\u064B-\u065F]/g, "").trim();
   }
-  function addLesionQuestions(n) {
-    for (let i = 1; i <= n; i++) {
-      const k = "lesion" + i + "_";
-      questions.push({ key: k + "segments", prompt: "ضایعه شماره " + i + "؛ تمام شماره سگمنت‌های درگیر را طبق نمودار استاندارد شانزده‌سگمنتی SYNTAX بیان کنید. اگر چند سگمنت است همه شماره‌ها را بگویید.", type: "segments" });
-      questions.push({ key: k + "totalOcclusion", prompt: "آیا ضایعه شماره " + i + " انسداد کامل با جریان TIMI صفر است؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "occlusionAge", prompt: "اگر انسداد کامل است، سن آن بیش از سه ماه یا نامشخص است؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bluntStump", prompt: "اگر انسداد کامل است، استامپ صاف دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bridging", prompt: "اگر انسداد کامل است، کلا‌ترال بریجینگ وجود دارد؟ بله یا خیر؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "distalVisibility", prompt: "اگر انسداد کامل است، چند سگمنت تا اولین سگمنت دیستال قابل مشاهده پنهان است؟ تعداد را بگویید.", type: "number", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "sideBranch", prompt: "در محل انسداد شاخه جانبی وجود ندارد، فقط شاخه با قطر کمتر از یک و نیم میلی‌متر وجود دارد، هر دو اندازه وجود دارند، یا فقط شاخه یک و نیم میلی‌متر و بزرگ‌تر وجود دارد؟", type: "text", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "trifurcation", prompt: "آیا ضایعه محل سه‌شاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "trifurcationSegments", prompt: "در سه‌شاخه، چند سگمنت درگیر تنگی حداقل پنجاه درصد هستند؟ یک، دو، سه یا چهار؟", type: "number", parent: k + "trifurcation" });
-      questions.push({ key: k + "bifurcation", prompt: "آیا ضایعه محل دوشاخه‌شدن را درگیر می‌کند؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "medina", prompt: "اگر دوشاخه است، کلاس مدینا را با سه رقم صفر و یک بیان کنید؛ مانند یک، یک، صفر.", type: "text", parent: k + "bifurcation" });
-      questions.push({ key: k + "bifurcationAngle", prompt: "اگر دوشاخه است، زاویه بین شاخه‌ها کمتر از هفتاد درجه است؟ بله یا خیر؟", type: "yesno", parent: k + "bifurcation" });
-      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایعه آئورتوستئال است؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "tortuosity", prompt: "آیا پیش از ضایعه پیچ‌خوردگی شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "length20", prompt: "آیا طول ضایعه بیش از بیست میلی‌متر است؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "calcification", prompt: "آیا کلسیفیکاسیون شدید وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "thrombus", prompt: "آیا ترومبوز داخل ضایعه وجود دارد؟ بله یا خیر؟", type: "yesno" });
-      questions.push({ key: k + "diffuseDiseaseSegments", prompt: "در انتهای دیستال این ضایعه، چند سگمنت معیار بیماری منتشر یا عروق کوچک را دارند؟ معیار، قطر کمتر از دو میلی‌متر در حداقل هفتاد و پنج درصد طول سگمنت است. تعداد را بگویید؛ اگر هیچ‌کدام نیست صفر.", type: "number" });
+  function addLeftMainQuestions() {
+    // Ask for left-main fields only when they have not already been answered.
+    if(answers.leftMainStenosis===undefined || answers.leftMainStenosis===null) {
+      questions.push({key:"leftMainStenosis",prompt:"تَنهٔ اَصلیِ چَپ تَنگی دارد؟",type:"yesno"});
     }
+    if(answers.leftMainStenosis==="بله" && (answers.leftMainPercent===undefined || answers.leftMainPercent===null || answers.leftMainPercent==="")) {
+      questions.push({key:"leftMainPercent",prompt:"دَرَصَدِ تَنگیِ تَنهٔ اَصلیِ چَپ چَند اَست؟",type:"stenosis",parent:"leftMainStenosis"});
+    }
+    if(answers.leftMainStenosis==="بله" && (answers.leftMainDiameter===undefined || answers.leftMainDiameter===null || answers.leftMainDiameter==="")) {
+      questions.push({key:"leftMainDiameter",prompt:"قُطرِ تَنهٔ اَصلیِ چَپ، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟",type:"yesno",parent:"leftMainStenosis"});
+    }
+  }
+  function addLesionQuestions(groups, startingIndex=0, includeDiffuse=true) {
+    let i=startingIndex;
+    for(const group of groups) for(let j=0;j<group.count;j++) {
+      i++;
+      const k = "lesion" + i + "_";
+      answers[k+"vessel"]=group.vessel;
+      questions.push({ key: k + "totalOcclusion", prompt: "آیا جریان خون در این رگ کاملاً قطع شده است؟", type: "yesno" });
+      questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی ضایعه " + i + "؟", type: "stenosis" });
+      questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
+      questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ، یک و نیم میلی‌متر یا بیشتر است؟", type: "yesno" });
+      questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bluntStump", prompt: "آیا سرِ بستهٔ انسداد، گرد و صاف است؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bridging", prompt: "آیا رگ‌های جانبی باریک از روی محل انسداد عبور می‌کنند؟", type: "yesno", parent: k + "totalOcclusion" });
+
+      questions.push({ key: k + "distalVisibility", prompt: "بین محل انسداد و اولین سگمنت قابل مشاهده، چند سگمنت نامشهود است؟", type: "number", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "sideBranch", prompt: "شاخه در محل انسداد؟", type: "text", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "trifurcation", prompt: "سه‌شاخه؟", type: "yesno" });
+      questions.push({ key: k + "trifurcationJunction", prompt: "محل سه‌شاخه؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
+      questions.push({ key: k + "bifurcation", prompt: "دوشاخه؟", type: "yesno" });
+      questions.push({ key: k + "bifurcationWithin3mm", prompt: "تنگی تا ۳ میلی‌متری دوشاخه است؟", type: "yesno", parent: k + "bifurcation" });
+      questions.push({ key: k + "medina", prompt: "الگوی سه‌رقمی درگیری دوشاخه چیست؟", type: "text", parent: k + "bifurcationWithin3mm" });
+      questions.push({ key: k + "bifurcationAngle", prompt: "زاویه دوشاخه کمتر از ۷۰ درجه است؟", type: "yesno", parent: k + "bifurcationWithin3mm" });
+      questions.push({ key: k + "bifurcationJunction", prompt: "محل دوشاخه؟", type: "junction", parent: k + "bifurcationWithin3mm", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
+      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایعه در فاصلهٔ حداکثر سه میلی‌متری دهانهٔ رگ از آئورت قرار دارد؟", type: "yesno" });
+      questions.push({ key: k + "aortoOstialDoubleOstium", prompt: "رگ دو دهانه مستقل دارد؟", type: "yesno", parent: k + "aortoOstial" });
+      questions.push({ key: k + "tortuosity", prompt: "آیا پیش از ضایعه، یک خم ۹۰ درجه یا دست‌کم سه خم ۴۵ درجه وجود دارد؟", type: "yesno" });
+      questions.push({ key: k + "length20", prompt: "طول تنگی بیش از ۲۰ میلی‌متر؟", type: "yesno" });
+      questions.push({ key: k + "calcification", prompt: "آیا رسوب شدید کلسیم در دیوارهٔ رگ، در بیش از یک نمای تصویربرداری دیده می‌شود؟", type: "yesno" });
+      questions.push({ key: k + "thrombus", prompt: "آیا داخل مجرای رگ لختهٔ خون دیده می‌شود؟", type: "yesno" });
+    }
+    if (!includeDiffuse) return;
+    questions.push({
+      key: "diffuseDiseasePresent",
+      prompt: "قطر رگ کمتر از ۲ میلی‌متر، در حداقل ۷۵٪ طول سگمنت است؟",
+      type: "yesno"
+    });
+    questions.push({
+      key: "diffuseDiseaseSegments",
+      prompt: "بیماری منتشر؛ کدام سگمنت‌ها؟",
+      type: "segments",
+      parent: "diffuseDiseasePresent"
+    });
   }
   function buildQuestions(lesionCount) {
     questions = [
-      { key: "dominance", prompt: "سیستم کرونر راست غالب است یا چپ غالب؟ در امتیاز SYNTAX گزینه کو غالب وجود ندارد.", type: "dominance" },
-      { key: "lesionCount", prompt: "تعداد ضایعاتی که تنگی حداقل پنجاه درصد در رگ با قطر حداقل یک و نیم میلی‌متر دارند چند تاست؟ حداکثر دوازده ضایعه.", type: "count" }
+      { key: "dominance", prompt: "غلبهٔ سیستم کرونری راست است یا چپ؟", type: "dominance" }
     ];
-    addLesionQuestions(lesionCount);
     questionIndex = -1;
   }
+  function buildSyntaxCase() {
+    const count=Number(answers.lesionCount || 0);
+    const dominance=answers.dominance==="راست غالب"?"right":answers.dominance==="چپ غالب"?"left":null;
+    const yes=value=>value==="بله";
+    const segments=value=>value==="هیچ‌کدام"||!value?[]:String(value).split(",").map(x=>x.trim()).filter(Boolean);
+    const lesions=[];
+    for(let i=1;i<=count;i++){
+      const p="lesion"+i+"_";
+      const side=answers[p+"sideBranch"];
+      const lesionSegments=segments(answers[p+"segments"]);
+      const trifurcationJunction=answers[p+"trifurcationJunction"];
+      const trifurcationDiseasedSegments=trifurcationJunction
+        ? String(trifurcationJunction).split("/").filter(segment=>lesionSegments.includes(segment)).length
+        : undefined;
+      lesions.push({
+        stenosisPercent:answers[p+"totalOcclusion"]==="بله"?100:answers[p+"stenosisPercent"]===undefined?null:Number(answers[p+"stenosisPercent"]),
+        vesselDiameterAtLeast15:answers[p+"vesselDiameterAtLeast15"]===undefined?undefined:yes(answers[p+"vesselDiameterAtLeast15"]),
+        segments:segments(answers[p+"segments"]),
+        isTotalOcclusion:answers[p+"totalOcclusion"]===undefined?undefined:yes(answers[p+"totalOcclusion"]),
+        occlusionAge:answers[p+"occlusionAge"]==="بله"?"over3months":answers[p+"occlusionAge"]==="خیر"?"under3months":answers[p+"occlusionAge"],
+        bluntStump:answers[p+"bluntStump"]===undefined?undefined:yes(answers[p+"bluntStump"]),
+        bridgingCollaterals:answers[p+"bridging"]===undefined?undefined:yes(answers[p+"bridging"]),
+        sideBranchAtOcclusion:side==="فقط شاخه کوچک"?"small":side==="هر دو اندازه"?"both":side==="فقط شاخه بزرگ"?"large":side==="بدون شاخه"?"none":undefined,
+        nonVisibleSegments:answers[p+"distalVisibility"]===undefined?undefined:Number(answers[p+"distalVisibility"]),
+        features:{
+          aortoOstial:answers[p+"aortoOstial"]===undefined?undefined:yes(answers[p+"aortoOstial"]),
+          aortoOstialDoubleOstium:answers[p+"aortoOstialDoubleOstium"]===undefined?undefined:yes(answers[p+"aortoOstialDoubleOstium"]),
+          severeTortuosity:answers[p+"tortuosity"]===undefined?undefined:yes(answers[p+"tortuosity"]),
+          lesionLengthOver20mm:answers[p+"length20"]===undefined?undefined:yes(answers[p+"length20"]),
+          heavyCalcification:answers[p+"calcification"]===undefined?undefined:yes(answers[p+"calcification"]),
+          thrombus:answers[p+"thrombus"]===undefined?undefined:yes(answers[p+"thrombus"]),
+          bifurcation:yes(answers[p+"bifurcation"]) && yes(answers[p+"bifurcationWithin3mm"]),
+          medina:answers[p+"medina"],
+          bifurcationAngleLess70:answers[p+"bifurcationAngle"]===undefined?undefined:yes(answers[p+"bifurcationAngle"]),
+          bifurcationJunction:answers[p+"bifurcationJunction"],
+          trifurcation:answers[p+"trifurcation"]===undefined?false:yes(answers[p+"trifurcation"]),
+           trifurcationDiseasedSegments,
+          trifurcationJunction:answers[p+"trifurcationJunction"]
+        }
+      });
+    }
+    return {dominance,lesions,diffuseDiseaseSegments:answers.diffuseDiseasePresent==="بله"?segments(answers.diffuseDiseaseSegments):[]};
+  }
+  async function finishScoring() {
+    const engine=await syntaxEnginePromise;
+    if(engine.loadError){
+      const message="پرسش‌ها تمام شد، اما موتور محاسبه بارگذاری نشد.";
+      await speakPrompt(message);
+      status(message+" "+String(engine.loadError));
+      return;
+    }
+    const result=engine.calculateSyntaxScoreI(buildSyntaxCase());
+    if(result.status==="prototype_calculation"){
+      const breakdown=result.breakdown.map(x=>"ضایعه "+x.lesion+": "+x.total+" امتیاز").join("؛ ");
+      const message="امتیاز آزمایشی سینتکس "+result.score+" است. این عدد هنوز برای تصمیم بالینی اعتبارسنجی نشده است.";
+      await speakPrompt(message);
+      status(message+" "+breakdown+"؛ بیماری منتشر: "+result.diffuseDisease.points+" امتیاز.");
+    } else {
+      const message="محاسبه انجام نشد؛ اطلاعات لازم کامل نیست.";
+      await speakPrompt(message);
+      status(message+" موارد ناقص: "+result.errors.join("؛ "));
+    }
+  }
+  function vesselNameForSegments(value) {
+    const ids=String(value||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+    const names=new Set();
+    for(const id of ids){
+      if(["1","2","3","4"].includes(id)) names.add("RCA");
+      else if(id==="5") names.add("Left Main");
+      else if(["6","7","8","9","9a","10","10a"].includes(id)) names.add("LAD");
+      else if(["11","12","12a","12b","13","14","14a","14b","15"].includes(id)) names.add("LCX");
+      else if(["16","16a","16b","16c"].includes(id)) names.add("RCA");
+    }
+    return names.size ? [...names].join(" و ") : "رگ مشخص‌نشده";
+  }
+  let lastQuestionSpokenKey = "";
   function askNext() {
     while (true) {
       questionIndex++;
       if (questionIndex >= questions.length) {
         sessionActive = false;
-        const summary = questions.filter(q => answers[q.key] !== undefined)
-          .map(q => q.key + ": " + answers[q.key]).join("\\n");
-        $("report").value += ($("report").value ? "\\n\\n" : "") +
-          "داده‌های ورودی SYNTAX (صرفاً ثبت اولیه و نیازمند بازبینی پزشک):\\n" + summary;
-        speakPrompt("پرسش‌ها تمام شد. اطلاعات ثبت شد. این نسخه امتیاز معتبر سینتکس محاسبه نمی‌کند.");
+        renderQuestion(null);
+        finishScoring();
         return;
       }
       const q = questions[questionIndex];
+
+      if (q.key.startsWith("lesion") && answers[q.key] !== undefined) continue;
+      if (q.key === "diffuseDiseaseSegments" && answers.diffuseDiseaseSegments !== undefined) continue;
+      if (q.key === "leftMainPercent" && answers.leftMainPercent !== undefined) continue;
+      if (q.key === "leftMainStenosis" && answers.leftMainStenosis !== undefined) continue;
+      if (q.key === "leftMainDiameter" && answers.leftMainDiameter !== undefined) continue;
+      const lesionPrefix = q.key.match(/^(lesion\d+_)/)?.[1];
+      if (lesionPrefix && q.key.endsWith("_stenosisPercent") && answers[lesionPrefix+"totalOcclusion"]==="بله") continue;
+      if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
       if (q.parent && answers[q.parent] !== "بله") continue;
-      if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
-        const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
-        if (answers[prefix + "totalOcclusion"] === "بله" &&
-            !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
+      const junctionSets = {
+        bifurcation: [["5","6","11"],["6","7","9"],["7","8","10"],["11","13","12a"],["13","14","14a"],["3","4","16"],["13","14","15"]],
+        trifurcation: [["3","4","16","16a"],["5","6","11","12"],["11","12a","12b","13"],["6","7","9","9a"],["7","8","10","10a"]]
+      };
+      const junctionQuestion = q.key.match(/^(lesion\d+_)(bifurcation|trifurcation)$/);
+      if (junctionQuestion) {
+        const prefix = junctionQuestion[1];
+        const selectedSegments = String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());
+        const candidates = junctionSets[junctionQuestion[2]].filter(set=>set.some(segment=>selectedSegments.includes(segment)));
+        if (!candidates.length) continue;
+      }
+      if (q.key.endsWith("_bifurcationJunction") || q.key.endsWith("_trifurcationJunction")) {
+        const kind=q.key.endsWith("_bifurcationJunction")?"bifurcation":"trifurcation";
+        const prefix=q.key.replace(/_(bifurcation|trifurcation)Junction$/,"_");
+        const selectedSegments=String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());
+        q.options=junctionSets[kind].filter(set=>set.some(segment=>selectedSegments.includes(segment))).map(set=>set.join("/"));
+      }
+      if (q.key.endsWith("_aortoOstialDoubleOstium")) {
+        const prefix=q.key.replace("_aortoOstialDoubleOstium","_");
+        const segs=String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());
+        if (segs.some(x=>["1","5"].includes(x)) || !segs.some(x=>["6","11"].includes(x))) continue;
       }
       if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
-      speakPrompt(q.prompt);
+      if(/^lesion\d+_segments$/.test(q.key)){
+        const lesionNo=q.key.match(/^lesion(\d+)_/)[1];
+        q.prompt="ضایعه "+lesionNo+" در "+(answers["lesion"+lesionNo+"_vessel"]||"رگِ انتخاب‌شده")+"؛ کدام سگمنت‌ها؟";
+      }
+      if(/^lesion\d+_stenosisPercent$/.test(q.key)){
+        const lesionNo=q.key.match(/^lesion(\d+)_/)[1];
+        q.prompt="ضایعه "+lesionNo+" در "+(answers["lesion"+lesionNo+"_vessel"]||"رگِ انتخاب‌شده")+"؛ درصد تنگی؟";
+      }
+      if(/^lesion\d+_vesselDiameterAtLeast15$/.test(q.key)){
+        q.prompt="قطر رگ، ۱٫۵ میلی‌متر یا بیشتر؟";
+      }
+      renderQuestion(q);
+      if(lastQuestionSpokenKey!==q.key){
+        lastQuestionSpokenKey=q.key;
+        speakPrompt(spokenQuestionPrompt(q));
+      }
       return;
     }
   }
   function interpretAnswer(q, heard) {
     const low = heard.toLowerCase();
+    if (q.type === "occlusionAge") {
+      // The on-screen choices submit canonical values directly; accept them before speech parsing.
+      if (["over3months","under3months","unknown"].includes(heard.trim())) return heard.trim();
+      const normalized=normalizeSpeech(low).replace(/[،,؛.!؟?]/g," ").replace(/\s+/g," ").trim();
+      if(normalized.includes("نامشخص")||normalized.includes("نمی دانم")||normalized.includes("نامعلوم")) return "unknown";
+      if(normalized.includes("بیش از سه")||normalized.includes("بیشتر از سه")||normalized.includes("مزمن")||normalized.includes("قدیمی")) return "over3months";
+      if(normalized.includes("کمتر از سه")||normalized.includes("زیر سه")||normalized.includes("حاد")) return "under3months";
+      return null;
+    }
     if (q.type === "yesno") {
-      if (yesWords.some(w => low.includes(w))) return "بله";
-      if (noWords.some(w => low.includes(w))) return "خیر";
+      const normalized = normalizeSpeech(low).replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
+      const tokens = normalized.split(" ");
+      const noPhrases = ["خیر","نه","نخیر","خیرم","درست نیست","صحیح نیست","اشتباه است","غلط است"];
+      const yesPhrases = ["بله","بلی","آره","اره","درسته","درست است","صحیح است","yes"];
+      if (noPhrases.some(w => normalized === w || normalized.includes(w))) return "خیر";
+      if (yesPhrases.some(w => normalized === w || normalized.includes(w))) return "بله";
+      if (tokens.some(w => ["نه","خیر","نخیر"].includes(w))) return "خیر";
+      if (tokens.some(w => ["بله","بلی","آره","اره"].includes(w))) return "بله";
       return null;
     }
     if (q.type === "dominance") {
-      if (low.includes("راست") || low.includes("right")) return "راست غالب";
-      if (low.includes("چپ") || low.includes("left")) return "چپ غالب";
+      const normalized = normalizeSpeech(heard).toLowerCase()
+        .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
+      if (/\bRCA\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(normalized) ||
+          /^(راست|راسته)$/.test(normalized)) return "راست غالب";
+      if (/\bLCX\b|ال سی ایکس|ال‌سی‌ایکس|سیرکومفلکس|کرونر چپ|چپ غالب/i.test(normalized) ||
+          /^(چپ|چپه)$/.test(normalized)) return "چپ غالب";
       return null;
     }
+    if (q.type === "vessels") {
+      const normalized=normalizeSpeech(heard).toLowerCase()
+        .replace(/[\u200c\u200fـ]/g," ")
+        .replace(/[،,؛.!؟?]/g," ")
+        .replace(/\s+/g," ").trim();
+      const compact=normalized.replace(/\s/g,"");
+      const selected=[];
+      if(/کرونر\s*راست|رگ\s*راست|راست\s*کرونر|آر\s*سی\s*ای/.test(normalized) || compact.includes("rca")) selected.push("RCA");
+      if(/نزولی\s*قدامی|قدامی\s*چپ|ال\s*ای\s*دی/.test(normalized) || compact.includes("lad")) selected.push("LAD");
+      if(/سیرکومفلکس|سیرکوم\s*فلکس|ال\s*سی\s*ایکس/.test(normalized) || compact.includes("lcx")) selected.push("LCX");
+      if(/تنه\s*اصلی\s*چپ|لفت\s*مین|ال\s*ام/.test(normalized) || compact.includes("leftmain") || compact==="lm") selected.push("Left Main");
+      if(/راموس|اینترمدیت/.test(normalized)) selected.push("شاخه اینترمدیت");
+      return selected.length?[...new Set(selected)].join(", "):null;
+    }
     if (q.type === "text" && q.key.endsWith("_sideBranch")) {
-      if (low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
+      if (low.includes("بدون شاخه") || low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
       if (low.includes("هر دو")) return "هر دو اندازه";
       if ((low.includes("فقط") && low.includes("بزرگ")) || low.includes("یک و نیم یا بیشتر")) return "فقط شاخه بزرگ";
       if ((low.includes("فقط") && low.includes("کوچک")) || low.includes("کمتر از یک و نیم")) return "فقط شاخه کوچک";
       return null;
     }
-    if (q.type === "segments") {
-      const wordNumbers = { "شانزده": 16, "پانزده": 15, "چهارده": 14, "سیزده": 13, "دوازده": 12, "یازده": 11, "ده": 10, "نه": 9, "هشت": 8, "هفت": 7, "شش": 6, "شیش": 6, "پنج": 5, "چهار": 4, "سه": 3, "دو": 2, "یک": 1 };
-      let segmentText = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-      for (const [word, number] of Object.entries(wordNumbers)) {
-        segmentText = segmentText.replace(new RegExp(word, "g"), String(number));
+    if (q.type === "text" && q.key.endsWith("_medina")) {
+      const normalized = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const digitWords = { "صفر":"0", "یک":"1", "اول":"1", "one":"1", "zero":"0" };
+      const bits = [];
+      for (const token of normalized.replace(/[،,؛؛.]/g, " ").split(/\s+/).filter(Boolean)) {
+        if (/^[01]{3}$/.test(token)) bits.push(...token.split(""));
+        else if (Object.prototype.hasOwnProperty.call(digitWords, token)) bits.push(digitWords[token]);
       }
-      const found = [...segmentText.matchAll(/(?:^|[^\\d])((?:1[0-6])|[1-9])\\s*([abc])?(?=$|[^a-z])/g)]
-        .map(match => match[1] + (match[2] || ""));
+      if (bits.length !== 3 || bits.every(bit => bit === "0")) return null;
+      return bits.join(",");
+    }
+    if (q.type === "segments") {
+      if (q.key === "diffuseDiseaseSegments" &&
+          (low.includes("هیچ") || low.includes("صفر") || low.includes("ندارد"))) return "هیچ‌کدام";
+      const wordNumbers = {
+        "شانزده":16,"پانزده":15,"چهارده":14,"سیزده":13,"دوازده":12,"یازده":11,
+        "ده":10,"نه":9,"هشت":8,"هفت":7,"شش":6,"شیش":6,"پنج":5,"چهار":4,
+        "سه":3,"دو":2,"یک":1,"اول":1,"دوم":2
+      };
+      let segmentText = normalizeSpeech(low)
+        .replace(/(?:نه|نُه)\s*(?:آ|اِی|ای)/g, "9a")
+        .replace(/(?:ده)\s*(?:آ|اِی|ای)/g, "10a")
+        .replace(/(?:دوازده)\s*(?:آ|اِی|ای)/g, "12a")
+        .replace(/(?:دوازده)\s*(?:بی|بِی)/g, "12b")
+        .replace(/(?:چهارده)\s*(?:آ|اِی|ای)/g, "14a")
+        .replace(/(?:چهارده)\s*(?:بی|بِی)/g, "14b")
+        .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[،,؛؛.؟?!:()\-]+/g, " ")
+        .replace(/(?:بخش(?:های)?|بخشها|سگمنت(?:های)?|سگمان(?:های)?|segment(?:s)?|شماره(?:های)?|شمارهها|درگیر|مربوط|به|از|رگ|ضایعه|همه|تمام|تا|و)/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const tokens = segmentText.split(/\s+/).filter(Boolean);
+      const found = [];
+      for (const token of tokens) {
+        const numeric = token.match(/^(1[0-6]|[1-9])([abc])?$/i);
+        if (numeric) { found.push(numeric[1] + (numeric[2] || "").toLowerCase()); continue; }
+        const word = token.replace(/[آأإ]/g, "ا");
+        if (Object.prototype.hasOwnProperty.call(wordNumbers, word)) found.push(String(wordNumbers[word]));
+      }
       const allowed = new Set(["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"]);
-      if (answers.dominance === "چپ غالب") ["4","16","16a","16b","16c"].forEach(segment => allowed.delete(segment));
-      if (answers.dominance === "راست غالب") allowed.delete("15");
+      // Segment choices must match the dominance-specific coronary anatomy used by SYNTAX I.
       const unique = [...new Set(found)];
       if (!unique.length || unique.some(segment => !allowed.has(segment))) return null;
+      // Spoken segment selection must obey the same dominance filter as the visible table and SVG markers.
+      if (/^lesion\d+_segments$/.test(q.key || "")) {
+        const dominance = answers.dominance;
+        const notApplicable = dominance === "چپ غالب"
+          ? new Set(["4","16","16a","16b","16c"])
+          : dominance === "راست غالب" ? new Set(["15"]) : new Set();
+        if (unique.some(segment => notApplicable.has(segment))) return null;
+      }
       return unique.join(", ");
     }
+    if (q.type === "stenosis") {
+      const normalized=normalizeSpeech(low).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const hit=normalized.match(/\d{1,3}/);
+      if(hit){const n=Number(hit[0]);return n>=0&&n<=100?String(n):null;}
+      const spoken={"صد":100,"نود و نه":99,"نود و پنج":95,"نود":90,"هشتاد و پنج":85,"هشتاد":80,"هفتاد و پنج":75,"هفتاد":70,"شصت و پنج":65,"شصت":60,"پنجاه و پنج":55,"پنجاه":50};
+      const phrase=Object.keys(spoken).sort((x,y)=>y.length-x.length).find(word=>normalized.includes(word));
+      return phrase?String(spoken[phrase]):null;
+    }
     if (q.type === "count" || q.type === "number") {
-      const wordNumbers = { "صفر": 0, "یک": 1, "اول": 1, "دو": 2, "دوم": 2, "سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "شیش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10, "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14, "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18, "نوزده": 19, "بیست": 20, "بیست و یک": 21, "بیست و دو": 22, "بیست و سه": 23, "بیست و چهار": 24, "بیست و پنج": 25, "بیست و شش": 26, "بیست و هفت": 27, "بیست و هشت": 28, "بیست و نه": 29, "سی": 30 };
-      const digits = low.replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).match(/\\d+/);
-      let n = digits ? Number(digits[0]) : null;
+      const normalized = normalizeSpeech(low).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
+      const wordNumbers = { "صفر":0,"یک":1,"یکی":1,"اول":1,"دو":2,"دوتا":2,"دوم":2,"سه":3,"سه‌تا":3,"چهار":4,"پنج":5,"شش":6,"شیش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12,"سیزده":13,"چهارده":14,"پانزده":15,"شانزده":16,"هفده":17,"هجده":18,"نوزده":19,"بیست":20,"سی":30 };
+      const digits = normalized.match(/(?:^|\s)(\d{1,2})(?=\s|$)/);
+      let n = digits ? Number(digits[1]) : null;
       if (n === null) {
-        const phrase = Object.keys(wordNumbers).sort((x, y) => y.length - x.length).find(word => low.includes(word));
+        const phrase = Object.keys(wordNumbers).sort((x,y)=>y.length-x.length).find(word =>
+          normalized === word || normalized.split(" ").includes(word) || normalized.includes(word + " تا") || normalized.includes(word + " ضایعه"));
         if (phrase) n = wordNumbers[phrase];
+        if (n === null && /بیست و (یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه)/.test(normalized)) {
+          const unit = {"یک":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"هفت":7,"هشت":8,"نه":9}[normalized.match(/بیست و (یک|دو|سه|چهار|پنج|شش|هفت|هشت|نه)/)[1]];
+          n = 20 + unit;
+        }
       }
       if (n === null) return null;
       if (q.type === "count" && (n < 1 || n > 12)) return null;
@@ -224,53 +746,50 @@
     return heard;
   }
   function handleSpeech(value) {
-    const heard = normalizeSpeech(value);
-    if (!heard) return;
-    if (!sessionActive) {
-      if (heard.includes("سینتکس") || heard.toLowerCase().includes("syntax")) {
-        sessionActive = true; answers = {};
-        questions = [{ key: "dominance", prompt: "سیستم کرونر راست غالب است یا چپ غالب؟ در امتیاز SYNTAX گزینه کو غالب وجود ندارد.", type: "dominance" }];
-        questionIndex = 0;
-        speakPrompt(questions[0].prompt);
+    speechDebug({event:"handleSpeech",text:String(value||"")});
+    const heard=normalizeSpeech(value);
+    if(!heard)return;
+    if(!sessionActive){
+      const wakeWord=heard.toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+      if(wakeWord.includes("کاردیو")||wakeWord.includes("cardio")){
+        sessionActive=true;modeSelectionPending=true;answers={};questions=[];questionIndex=-1;
+        renderModeChoice();
+        speakPrompt("بفرمایید؛ سینتاکس یا گزارش؟");
       }
       return;
     }
-    const q = questions[questionIndex];
-    if (!q) return;
-    const answer = interpretAnswer(q, heard);
-    if (answer === null) {
-      speakPrompt("پاسخ قابل تشخیص نبود. لطفاً دوباره پاسخ دهید. " + q.prompt);
+    if(speaking)return;
+    if(modeSelectionPending){
+      const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
+      if(choice.includes("سینتاکس")||choice.includes("syntax")){selectMode("syntax");return;}
+      if(choice.includes("گزارش")){selectMode("report");return;}
+      status("لطفاً بگویید سینتاکس یا گزارش.");
+      speakPrompt("سینتاکس یا گزارش؟");
       return;
     }
-    answers[q.key] = answer;
-    $("report").value += ($("report").value ? "\\n" : "") + q.key + ": " + answer;
-    if (q.key.endsWith("_totalOcclusion") && answer === "بله") {
-      const segmentKey = q.key.replace("_totalOcclusion", "_segments");
-      const recordedSegments = (answers[segmentKey] || "").split(",").map(value => value.trim()).filter(Boolean);
-      if (recordedSegments.length > 1) {
-        delete answers[segmentKey];
-        const segmentQuestionIndex = questions.findIndex(item => item.key === segmentKey);
-        if (segmentQuestionIndex >= 0) {
-          questionIndex = segmentQuestionIndex;
-          speakPrompt("برای انسداد کامل فقط سگمنت محل شروع انسداد را وارد کنید؛ سگمنت‌های پایین‌دست جداگانه ثبت نمی‌شوند. لطفاً فقط شماره سگمنت شروع انسداد را بگویید.");
-          return;
-        }
-      }
+    const q=questions[questionIndex];if(!q)return;
+    queueSpeechAnswer(q,heard);
+  }
+
+  function renderModeChoice(){
+    const panel=$("questionPanel"),choices=$("answerChoices"),entry=$("answerEntry");
+    panel.hidden=false;entry.hidden=true;choices.replaceChildren();
+    $("currentQuestion").textContent="بفرمایید؛ سینتاکس یا گزارش؟";
+    [["سینتاکس","syntax"],["گزارش","report"]].forEach(([label,value])=>{
+      const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;
+      b.addEventListener("click",()=>selectMode(value));choices.appendChild(b);
+    });
+    status("کاردیو فعال شد؛ سینتاکس یا گزارش را انتخاب کنید.");
+  }
+  function selectMode(mode){
+    if(!modeSelectionPending)return;
+    modeSelectionPending=false;
+    if(mode==="syntax"){
+      answers={};buildQuestions(0);askNext();return;
     }
-    if (q.key === "dominance") {
-      questions.push({ key: "lesionCount", prompt: "تعداد ضایعاتی که تنگی حداقل پنجاه درصد در رگ با قطر حداقل یک و نیم میلی‌متر دارند چند تاست؟ حداکثر دوازده ضایعه.", type: "count" });
-      askNext();
-      return;
-    }
-    if (q.key === "lesionCount") {
-      const count = Number(answer);
-      const firstTwo = questions.slice(0, 2);
-      questions = firstTwo;
-      addLesionQuestions(count);
-      askNext();
-      return;
-    }
-    askNext();
+    sessionActive=false;renderQuestion(null);
+    status("مسیر گزارش پزشکی هنوز در این نسخه پیاده‌سازی نشده است؛ فعلاً فقط مسیر سینتاکس فعال است.");
+    speakPrompt("مسیر گزارش هنوز آماده نیست. برای ادامه، دوباره بگویید کاردیو و سینتاکس را انتخاب کنید.");
   }
 
   if (!SpeechRecognition) {
@@ -279,12 +798,41 @@
     recognition = new SpeechRecognition();
     recognition.lang = "fa-IR";
     recognition.continuous = true;
-    recognition.interimResults = false;
-    recognition.onstart = () => { starting = false; listening = true; status(sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «سینتکس»."); };
+    recognition.interimResults = true;
+    recognition.onstart = () => { processedFinalResults.clear(); starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
     recognition.onresult = event => {
-      const result = event.results[event.results.length - 1];
-      if (!result || !result.isFinal) return;
-      handleSpeech(result[0].transcript.trim());
+      const debugResults=[];
+      for(let k=0;k<event.results.length;k++){const r=event.results[k];if(r&&r[0])debugResults.push({index:k,final:!!r.isFinal,text:String(r[0].transcript||"").trim()});}
+      speechDebug({event:"onresult",resultIndex:event.resultIndex,results:debugResults});
+      const finalParts = [];
+      const startIndex = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
+      for(let i=startIndex;i<event.results.length;i++){
+        const result=event.results[i];
+        if(result && result.isFinal && result[0] && result[0].transcript){
+          const part=result[0].transcript.trim();
+          if(part && processedFinalResults.get(i)!==part){
+            processedFinalResults.set(i,part);
+            const finalKey=normalizeSpeech(part).toLowerCase().replace(/[،؛.!؟?,]/g," ").replace(/\s+/g," ").trim();
+            const now=Date.now();
+            for(const [key,seenAt] of recentFinalTranscripts){
+              if(now-seenAt>2500) recentFinalTranscripts.delete(key);
+            }
+            const seenAt=recentFinalTranscripts.get(finalKey);
+            if(finalKey && seenAt && now-seenAt<2500) continue;
+            if(finalKey) recentFinalTranscripts.set(finalKey,now);
+            finalParts.push(part);
+          }
+        }
+      }
+      const interim=event.results.length ? event.results[event.results.length-1] : null;
+      if(interim && !interim.isFinal && interim[0] && interim[0].transcript){
+        const preview=interim[0].transcript.trim();
+        if(preview) status("در حال تشخیص گفتار: «"+preview+"»");
+      }
+      if(!finalParts.length)return;
+      // Guided SYNTAX answers are short; process the finalized recognition once.
+      lastHeard=finalParts.join(" ").trim();
+      handleSpeech(lastHeard);
     };
     recognition.onerror = event => {
       listening = false;
@@ -305,19 +853,19 @@
     recognition.onend = () => {
       listening = false;
       starting = false;
-      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 500);
+      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 120);
     };
     const activate = () => {
       if (listeningRequested) return;
       listeningRequested = true;
-      status("درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «سینتکس».");
+      status("درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «کاردیو».");
       startListening();
     };
     $("startVoice").addEventListener("click", activate);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stopListening(); else startListening();
     });
-    status("یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «سینتکس» تا دستیار سؤال اول را مطرح کند.");
+    status("یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «کاردیو».");
   }
 
   function speakTest(text) {
@@ -333,13 +881,36 @@
     });
   }
   $("testSpeaker").addEventListener("click", () => speakTest("سلام. این یک آزمایش صدای پاسخ‌دهنده نرم‌افزار سینتکس است. آیا صدای فارسی واضح و قابل فهم است؟"));
-  $("speakText").addEventListener("click", () => {
-    const text = $("report").value.trim();
-    if (!text) { status("ابتدا متنی برای خواندن وارد کنید."); return; }
-    speakTest(text);
+  function syncTtsControls(ready) {
+    $("startVoice").disabled = !SpeechRecognition;
+    $("testSpeaker").disabled = !ready;
+    $("downloadPersianVoice").disabled = ready;
+    if (ready) $("downloadPersianVoice").textContent = "صدای فارسی پریسا روی این دستگاه آماده است";
+  }
+  $("downloadPersianVoice").addEventListener("click", async () => {
+    const button = $("downloadPersianVoice");
+    button.disabled = true;
+    status("دریافت فایل‌های صدای فارسی آغاز شد؛ صفحه را نبندید.");
+    try {
+      await window.PersianTTS.downloadAndInitialize();
+      syncTtsControls(true);
+      status("صدای فارسی پریسا آماده است. اکنون می‌توانید بگویید «کاردیو».");
+    } catch (error) {
+      $("ttsStatus").textContent = "دانلود یا راه‌اندازی ناموفق بود: " + (error && error.message ? error.message : "خطای نامشخص");
+      button.disabled = false;
+    }
   });
-
+  window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
+  ttsReadyPromise = window.PersianTTS.restore().then(ready => {
+    syncTtsControls(ready);
+    return ready;
+  }).catch(error => {
+    syncTtsControls(false);
+    return false;
+  });
 })();
 </script>
+<footer style="text-align:center;color:#7187a2;font-size:10px;padding:12px">Powered by tiny-ava (Mehdi Allahyari / OncillaAI) · CC BY 4.0 · اجرای آفلاین روی دستگاه</footer>
+<!-- voice-first-question-ui-v86 -->
 </body>
 </html>
