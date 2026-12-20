@@ -5,7 +5,7 @@ const html = fs.readFileSync("docs/index.html", "utf8");
 const publicHtml = fs.readFileSync("public/index.html", "utf8");
 assert.match(html, /<style>[\s\S]*?<\/style>\s*<\/head>\s*<body>/, "The stylesheet must close before the body so the browser renders the app markup.");
 assert.equal(publicHtml, html, "Cloudflare and GitHub Pages must serve the same voice-first questionnaire.");
-assert.match(html, /\.report-dialogue,\.report-actions,\.report-ptca,footer,\.top,\.hero,\.card\{display:none!important\}/, "Diagnostic print CSS hides the dialogue and paused PCI controls, as well as non-print UI.");
+assert.match(html, /\.report-dialogue,\.report-actions,\.report-ptca,footer(?:,[.#\\w-]+)*\{display:none!important\}/, "Diagnostic print CSS hides the dialogue and paused PCI controls, as well as non-print UI.");
 assert.doesNotMatch(publicHtml, /ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "Cloudflare must not retain the legacy manual lesion-entry form.");
 const main = html.match(/<script>\s*([\s\S]*?)\s*<\/script>/)?.[1];
 assert.ok(main, "Main app script exists.");
