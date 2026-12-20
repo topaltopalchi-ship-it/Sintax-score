@@ -406,6 +406,8 @@ assert.equal(reportIsExplicitAllNormal("تمام عروق طبیعی هستند"
   "A clear statement that all coronary vessels are normal is recognized.");
 assert.equal(reportIsExplicitAllNormal("همه رگ‌ها کاملاً نرمال هستند"), true,
   "A common Persian all-normal wording is recognized.");
+assert.equal(reportIsExplicitAllNormal("همهٔ رگ‌ها کاملاً نرمال هستند"), true,
+  "Persian ezafe and vowel marks are normalized before matching.");
 assert.equal(reportIsExplicitAllNormal("all coronary arteries are normal"), true,
   "An explicit English all-normal statement is recognized.");
 assert.equal(reportIsExplicitAllNormal("تمام عروق طبیعی هستند به جز LAD"), false,
