@@ -1279,6 +1279,16 @@
       });
       review.appendChild(apply);
     }
+    if(!otherData.ok||!otherData.fields.length){
+      const ask=document.createElement("button");ask.type="button";ask.className="btn secondary";
+      ask.textContent="پرسش خانه‌های خالی Other Data";
+      ask.addEventListener("click",()=>{
+        reportSaveSection();
+        reportStartMissingSectionFields("findings");
+        ask.disabled=true;ask.textContent="پرسش فیلدهای خالی آغاز شد";
+      });
+      review.appendChild(ask);
+    }
   }
   $("reportAnalyzeFindings").addEventListener("click",reportRenderFindingsReview);
   $("reportSubmitDetail").addEventListener("click",reportSubmitDetailFromBox);
