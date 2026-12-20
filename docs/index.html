@@ -735,7 +735,7 @@
       const unique = [...new Set(found)];
       if (!unique.length || unique.some(segment => !allowed.has(segment))) return null;
       // Spoken segment selection must obey the same dominance filter as the visible table and SVG markers.
-      if (/^lesion\\d+_segments$/.test(q.key || "")) {
+      if (/^lesion\d+_segments$/.test(q.key || "")) {
         const dominance = answers.dominance;
         const notApplicable = dominance === "چپ غالب"
           ? new Set(["4","16","16a","16b","16c"])
