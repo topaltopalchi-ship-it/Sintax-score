@@ -7,11 +7,14 @@ assert.ok(main, "Main app script exists.");
 new Function(main);
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
+assert.match(main, /\["کرونر راست","RCA"\][\s\S]*?\["نزولی قدامی چپ","LAD"\][\s\S]*?\["سیرکومفلکس","LCX"\][\s\S]*?\["تنهٔ اصلی چپ","Left Main"\]/,
+  "All four major coronary arteries remain selectable regardless of dominance.");
+
 assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
 
 assert.match(main, /modeSelectionPending=false,?\s*questionIndex|modeSelectionPending/,
   "Wake-word flow tracks the mode selection state.");
-assert.match(main, /بفرمایید؛ سینتاکس یا گزارش\?/,
+assert.match(main, /بفرمایید؛ سینتاکس یا گزارش\\?/,
   "After Cardio wake word, the app asks SYNTAX or report.");
 assert.match(main, /choice\.includes\("سینتاکس"\)/,
   "Speech can select the SYNTAX path.");
