@@ -53,6 +53,23 @@ test("left-dominant RCA segments 1–3 are valid zero-weight segments", () => {
   assert.equal(result.diffuseDisease.points,2);
 });
 
+test("dominance-specific PDA and posterolateral segments are accepted only in the matching pattern", () => {
+  const makeCase = (dominance, segments) => calculateSyntaxScoreI({
+    dominance,
+    lesions:[{
+      stenosisPercent:80, vesselDiameterAtLeast15:true, segments,
+      isTotalOcclusion:false, features:noFeatures()
+    }],
+    diffuseDiseaseSegments:[]
+  });
+
+  assert.equal(makeCase("right",["4","16","16a","16b","16c"]).status,"prototype_calculation");
+  assert.equal(makeCase("left",["15"]).status,"prototype_calculation");
+  assert.equal(makeCase("left",["4"]).status,"incomplete");
+  assert.equal(makeCase("left",["16"]).status,"incomplete");
+  assert.equal(makeCase("right",["15"]).status,"incomplete");
+});
+
 test("total occlusion applies ×5 and documented CTO modifiers", () => {
   const result = calculateSyntaxScoreI({
     dominance:"right",
