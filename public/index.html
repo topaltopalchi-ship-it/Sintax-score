@@ -892,22 +892,29 @@
     $("reportSectionStatus").textContent="پاسخ تکمیلی؛ پاسخ را صوتی یا تایپی وارد و ثبت کنید.";
     speakPrompt(question);
   }
+  function reportParseDetailValue(raw,suffix){
+    const value=String(raw||"").trim();
+    if(!value)return {ok:false,reason:"پاسخ خالی است؛ لطفاً پاسخ دهید یا «نامشخص» بگویید."};
+    if(value.includes("نامشخص")||/\bunknown\b|not known/i.test(value))return {ok:true,value:"نامشخص"};
+    if(suffix==="-length"||suffix==="-timi"){
+      const normalized=value.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const numbers=[...normalized.matchAll(/(?:^|[^\d])(\d+(?:\.\d+)?)(?=$|[^\d])/g)].map(m=>m[1]);
+      if(numbers.length!==1)return {ok:false,reason:suffix==="-length"?"فقط یک عدد برای طول ضایعه اعلام کنید؛ بازه یا چند عدد پذیرفته نمی‌شود.":"برای TIMI فقط یک درجه از صفر تا سه اعلام کنید؛ پاسخ چندعددی پذیرفته نمی‌شود."};
+      const n=Number(numbers[0]);
+      if(suffix==="-length"){
+        if(!Number.isFinite(n)||n<=0||n>200)return {ok:false,reason:"طول ضایعه باید یک عدد بیشتر از صفر و حداکثر ۲۰۰ میلی‌متر باشد."};
+        return {ok:true,value:numbers[0]+(/میلی.?متر|mm/i.test(value)?" mm":"")};
+      }
+      if(!Number.isInteger(n)||n<0||n>3)return {ok:false,reason:"درجه TIMI باید یکی از اعداد صحیح صفر تا سه باشد یا «نامشخص» گفته شود."};
+      return {ok:true,value:String(n)};
+    }
+    return {ok:true,value};
+  }
   function reportCommitDetail(raw){
     if(!reportDetailPending)return;
-    const field=reportDetailPending.fields[0],value=String(raw||"").trim();
-    if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ لطفاً پاسخ دهید یا «نامشخص» بگویید.";return;}
-    const normalized=value.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    let stored=value;
-    if(value.includes("نامشخص")||/unknown|not known/i.test(value))stored="نامشخص";
-    else if(field.suffix==="-length"){
-      const m=normalized.match(/(?:^|\s)(\d+(?:\.\d+)?)(?=\s|$)/);
-      if(!m||Number(m[1])<=0||Number(m[1])>200){$("reportSectionStatus").textContent="طول ضایعه را با عدد و در صورت امکان میلی‌متر بیان کنید؛ حدس زده نمی‌شود.";return;}
-      stored=m[1]+(/میلی.?متر|mm/i.test(value)?" mm":"");
-    }else if(field.suffix==="-timi"){
-      const m=normalized.match(/(?:TIMI\s*)?([0-3])(?:\s*درجه)?/i);
-      if(!m){$("reportSectionStatus").textContent="درجه TIMI باید یکی از اعداد صفر تا سه باشد یا «نامشخص» گفته شود.";return;}
-      stored=m[1];
-    }
+    const field=reportDetailPending.fields[0],parsed=reportParseDetailValue(raw,field.suffix);
+    if(!parsed.ok){$("reportSectionStatus").textContent=parsed.reason;return;}
+    const stored=parsed.value;
     const input=document.querySelector('[data-vessel="'+reportDetailPending.index+field.suffix+'"]');
     if(!input){$("reportSectionStatus").textContent="فیلد مقصد پیدا نشد؛ پاسخ ثبت نشد.";return;}
     if(input.value.trim()&&!confirm("برای "+reportDetailPending.name+" این خانه مقدار دارد. جایگزین شود؟"))return;
