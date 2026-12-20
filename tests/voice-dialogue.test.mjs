@@ -23,6 +23,10 @@ assert.match(html, /value="15"> 15 شاخهٔ PDA چپ‌غالب/, "The left-do
 assert.match(main, /function selectedLesionSegments\(\)/, "A lesion can select multiple segments.");
 assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions render an integrated segment picker.");
 assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
+assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
+assert.match(main, /یا روی شماره‌ها در جدول و نقشه لمس کنید/, "The segment question explicitly offers touch selection.");
+assert.match(main, /replace\(\/\(\?:نه\|نُه\)\\s\*\(\?:آ\|اِی\|ای\)\/g, "9a"\)/, "Speech input recognizes the spoken 9a segment.");
+
 assert.match(main, /data-segment="15"/, "The map includes segment 15.");
 assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
 assert.doesNotMatch(main, /answers\.dominance==="چپ غالب"\) \["4","16"/, "Dominance does not hide unrelated segment choices.");
