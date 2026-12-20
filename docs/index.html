@@ -338,13 +338,13 @@
   function addLeftMainQuestions() {
     // Ask for left-main fields only when they have not already been answered.
     if(answers.leftMainStenosis===undefined || answers.leftMainStenosis===null) {
-      questions.push({key:"leftMainStenosis",prompt:"Left Main تنگی دارد؟",type:"yesno"});
+      questions.push({key:"leftMainStenosis",prompt:"تَنهٔ اَصلیِ چَپ تَنگی دارد؟",type:"yesno"});
     }
     if(answers.leftMainStenosis==="بله" && (answers.leftMainPercent===undefined || answers.leftMainPercent===null || answers.leftMainPercent==="")) {
-      questions.push({key:"leftMainPercent",prompt:"درصد تنگی Left Main؟",type:"stenosis",parent:"leftMainStenosis"});
+      questions.push({key:"leftMainPercent",prompt:"دَرَصَدِ تَنگیِ تَنهٔ اَصلیِ چَپ چَند اَست؟",type:"stenosis",parent:"leftMainStenosis"});
     }
     if(answers.leftMainStenosis==="بله" && (answers.leftMainDiameter===undefined || answers.leftMainDiameter===null || answers.leftMainDiameter==="")) {
-      questions.push({key:"leftMainDiameter",prompt:"قطر LM حداقل ۱٫۵؟",type:"yesno",parent:"leftMainStenosis"});
+      questions.push({key:"leftMainDiameter",prompt:"قُطرِ تَنهٔ اَصلیِ چَپ، یِک و نُیم میلی‌مِتر یا بیشتَر اَست؟",type:"yesno",parent:"leftMainStenosis"});
     }
   }
   function addLesionQuestions(groups) {
