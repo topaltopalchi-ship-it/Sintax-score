@@ -214,6 +214,19 @@ assert.equal(parsedFullPci.values.outcome, "TIMI 3 و بدون عارضه", "Fin
 assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; پس اتساع: انجام شد؛ پس اتساع: انجام نشد").ok, false,
   "Repeated conflicting post-dilation notes are rejected as ambiguous.");
 
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 0 x 15").ok, false,
+  "A zero balloon diameter is rejected.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 0").ok, false,
+  "A zero balloon length is rejected.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; فشار بالن ۰").ok, false,
+  "A zero balloon inflation pressure is rejected.");
+assert.equal(reportParsePciUtterance("Proximal LAD stent 0 x 18").ok, false,
+  "A zero stent diameter is rejected.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; تعداد بادکردن ۰").ok, false,
+  "A zero balloon inflation count is rejected.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; تعداد بادکردن ۲").ok, true,
+  "A positive integer balloon inflation count remains accepted.");
+
 
 assert.match(main, /reportCommand\.includes\("تحلیل pci"\)/, "The report dialogue accepts a spoken command to analyze PCI dictation.");
 assert.match(main, /reportCommand\.includes\("تحلیل نتایج"\)/, "The report dialogue accepts a spoken command to analyze angiographic findings.");
