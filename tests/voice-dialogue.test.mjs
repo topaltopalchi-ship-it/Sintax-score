@@ -46,10 +46,6 @@ assert.match(main, /\["RCA","Posterolateral branch 2","16b"\]/, "The table inclu
 assert.match(main, /\["RCA","Posterolateral branch 3","16c"\]/, "The table includes segment 16c.");
 assert.match(main, /سگمنت‌های ۴ و ۱۶ تا ۱۶c/, "The picker explains dominance-dependent PDA and posterolateral anatomy.");
 assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
-  assert.match(main, new RegExp(`\\["RCA"[^\\]]*"${segment}"\\]`), `The segment table includes right-coronary branch ${segment}.`);
-}
-assert.match(main, /سگمنت‌های ۴ و ۱۶ تا ۱۶c/, "The picker explains dominance-dependent PDA and posterolateral anatomy.");
-assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
 assert.doesNotMatch(main, /answers\.dominance==="چپ غالب"\) \["4","16"/, "Dominance does not hide unrelated segment choices.");
 
 assert.match(main, /item\.segments\.join\("، "\)/, "The lesion summary lists every selected segment.");
