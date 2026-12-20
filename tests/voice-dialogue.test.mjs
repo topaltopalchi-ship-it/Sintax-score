@@ -27,12 +27,12 @@ assert.match(main, /سیستم کرونری چپ ـ راست‌غالب/, "The m
 assert.match(main, /سیستم کرونری چپ ـ چپ‌غالب/, "The map includes a left-dominant left coronary diagram.");
 assert.match(main, /segment-diagram-grid/, "The four diagrams are arranged in a responsive grid.");
 assert.match(main, /markers\.map\(\(\[seg,x,y\]\)/, "Each of the four SVG diagrams renders its own selectable segment markers.");
-assert.match(main, /\["15",83,195\]/, "The left-dominant left coronary diagram includes PDA segment 15.");
-assert.match(main, /\["4",140,192\]/, "The right-dominant RCA diagram includes PDA segment 4.");
-assert.match(main, /\["16",164,137\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
-assert.match(main, /\["16a",205,141\]/, "The right-dominant RCA diagram includes segment 16a.");
-assert.match(main, /\["16b",218,110\]/, "The right-dominant RCA diagram includes segment 16b.");
-assert.match(main, /\["16c",215,88\]/, "The right-dominant RCA diagram includes segment 16c.");
+assert.match(main, /\["15",94,203\]/, "The left-dominant left coronary diagram includes PDA segment 15.");
+assert.match(main, /\["4",128,198\]/, "The right-dominant RCA diagram includes PDA segment 4.");
+assert.match(main, /\["16",168,138\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
+assert.match(main, /\["16a",190,168\]/, "The right-dominant RCA diagram includes segment 16a.");
+assert.match(main, /\["16b",216,148\]/, "The right-dominant RCA diagram includes segment 16b.");
+assert.match(main, /\["16c",215,112\]/, "The right-dominant RCA diagram includes segment 16c.");
 assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
@@ -65,6 +65,36 @@ assert.deepEqual(diagramSegments("leftRight"), ["5","6","7","8","9","9a","10","1
   "Right-dominant left coronary diagram contains its expected segments and excludes left PDA.");
 assert.deepEqual(diagramSegments("leftLeft"), ["5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15"],
   "Left-dominant left coronary diagram includes left PDA segment 15.");
+
+function diagramPathTopology(name) {
+  const start = main.indexOf(`const ${name}=diagram(`);
+  assert.ok(start >= 0, `The ${name} diagram exists.`);
+  const end = main.indexOf("\\n      const ", start + 1);
+  const source = main.slice(start, end < 0 ? undefined : end);
+  return [...source.matchAll(/<path data-segment="([^"]+)" data-from="([^"]+)" data-to="([^"]+)"/g)]
+    .map(match => [match[1], match[2], match[3]]);
+}
+assert.deepEqual(diagramPathTopology("rcaRight"), [
+  ["1","ostium","rca-mid-1"],["2","rca-mid-1","rca-mid-2"],["3","rca-mid-2","crux"],
+  ["4","crux","right-pda"],["16","crux","right-pl"],["16a","right-pl","right-pl-a"],
+  ["16b","right-pl","right-pl-b"],["16c","right-pl","right-pl-c"]
+], "Right-dominant RCA paths preserve the official PDA and posterolateral branch topology.");
+assert.deepEqual(diagramPathTopology("rcaLeft"), [
+  ["1","ostium","rca-mid-1"],["2","rca-mid-1","rca-mid-2"],["3","rca-mid-2","crux"]
+], "Left-dominant RCA does not draw right PDA or posterolateral branches.");
+const expectedLeftTopology = [
+  ["5","left-ostium","lm-junction"],["6","lm-junction","lad-mid"],["7","lad-mid","lad-distal"],
+  ["8","lad-distal","apex"],["9","lad-mid","diag-1"],["9a","lad-mid","diag-1a"],
+  ["10","lad-distal","diag-2"],["10a","lad-distal","diag-2a"],["11","lm-junction","cx-junction"],
+  ["12","lm-junction","ramus"],["12a","cx-junction","om-1"],["12b","cx-junction","om-2"],
+  ["13","cx-junction","cx-crux"],["14","cx-crux","left-pl"],["14a","left-pl","left-pl-a"],
+  ["14b","left-pl-a","left-pl-b"]
+];
+assert.deepEqual(diagramPathTopology("leftRight"), expectedLeftTopology,
+  "Right-dominant left coronary paths preserve LM, LAD, diagonal, circumflex and obtuse-marginal branches.");
+assert.deepEqual(diagramPathTopology("leftLeft"), [...expectedLeftTopology,["15","cx-crux","left-pda"]],
+  "Left dominance adds PDA segment 15 from the distal circumflex crux.");
+
 
 
 assert.match(main, /\["RCA","Posterior descending \(PDA\)","4"\]/, "The table includes right PDA segment 4.");
