@@ -42,9 +42,12 @@ assert.match(main, /data-segment="16a"/, "The map includes right posterolateral 
 assert.match(main, /data-segment="16b"/, "The map includes right posterolateral branch 16b.");
 assert.match(main, /data-segment="16c"/, "The map includes right posterolateral branch 16c.");
 assert.match(main, /نقشهٔ شماتیک درخت کرونر و سگمنت‌های SYNTAX/, "The map is explicitly identified as a schematic coronary tree.");
-assert.match(main, /<text x="35" y="18">RCA<\/text>/, "The schematic labels the right coronary artery.");
-assert.match(main, /<text x="285" y="28">LM \/ LAD<\/text>/, "The schematic labels the left main and LAD system.");
-assert.match(main, /<text x="235" y="315">LCX<\/text>/, "The schematic labels the circumflex system.");
+assert.match(main, /<text x="70" y="25">RCA · RIGHT<\/text>/, "The redrawn schematic labels the isolated right coronary tree.");
+assert.match(main, /<text x="330" y="25">LEFT CORONARY<\/text>/, "The redrawn schematic labels the separate left coronary tree.");
+assert.match(main, /<text x="350" y="345">LAD<\/text>/, "The redrawn schematic labels the LAD branch.");
+assert.match(main, /<text x="225" y="95">LCX<\/text>/, "The redrawn schematic labels the LCX branch.");
+assert.match(main, /viewBox="0 0 520 360"/, "The coronary diagram uses the revised two-tree layout.");
+assert.match(main, /درخت کرونر راست در سمت چپ و درخت سیستم کرونری چپ در سمت راست جدا رسم شده‌اند/, "The map explains that right and left coronary trees are visually separated.");
 const mapMarkerIds = [...main.matchAll(/data-segment="([^"]+)"/g)].map(match => match[1]);
 assert.equal(mapMarkerIds.length, 25, "The coronary map contains all 25 SYNTAX segment markers.");
 assert.equal(new Set(mapMarkerIds).size, 25, "Every SYNTAX map segment marker is unique.");
