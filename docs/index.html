@@ -1246,7 +1246,7 @@
     }
     if(!unique.length)return found;
     const seen=new Set();
-    const percentagePattern=/(?:^|[^\\d])(100|[1-9]?\\d)\\s*(?:%|درصد|percent)(?![\\u0600-\\u06FF])/gi;
+    const percentagePattern=/(?:^|[^\d])(100|[1-9]?\d)\s*(?:%|درصد|percent)(?![\u0600-\u06FF])/gi;
     const allPercentages=[...text.matchAll(percentagePattern)];
     let assignedCount=0;
     for(let i=0;i<unique.length;i++){
