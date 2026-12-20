@@ -97,13 +97,9 @@ console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
 
-assert.doesNotMatch(html, /segment-diagram|dominance-diagram-groups|<svg viewBox="0 0 250 230"/, "The published page contains no removed coronary diagram.");
-assert.match(html, /۲\. نتایج محاسبه و جمع‌بندی/,
-  "Section two is presented as calculation results, not a questionnaire.");
-assert.match(html, /پزشک هیچ فرم یا متن دستی در این قسمت پُر نمی‌کند/,
-  "Section two explicitly states that no manual text entry is required.");
-const resultsStart = html.indexOf('۲. نتایج محاسبه و جمع‌بندی');
-const resultsEnd = html.indexOf('<footer', resultsStart);
-const resultsSection = html.slice(resultsStart, resultsEnd);
-assert.doesNotMatch(resultsSection, /<(?:input|textarea|select)\b/,
-  "The results section contains no physician text-entry controls.");
+assert.doesNotMatch(html, /۲\\. ثبت ضایعه عروق کرونر|۲\\. نتایج محاسبه و جمع‌بندی|name="lesionSegment"|id="addLesion"|id="syntaxScoreValue"|id="syntaxScoreDetails"/, "The separate second dashboard section and manual lesion-entry form are removed.");
+assert.match(html, /id="answerInput"/, "The physician can type an answer in the active question.");
+assert.match(html, /id="submitAnswer"/, "The physician can submit a typed answer.");
+assert.match(main, /entry\\.hidden=false/, "Free-text question types expose the answer input.");
+assert.match(main, /recognition\\.lang="fa-IR"/, "The main questionnaire accepts Persian speech input.");
+assert.match(main, /async function finishScoring\\(\\)[\\s\\S]*?status\\(message/, "The score summary is delivered in the main interview status, not a second dashboard card.");
