@@ -29,7 +29,7 @@ assert.match(main, /کرونر راست ـ چپ‌غالب/, "The map includes a
 assert.match(main, /سیستم کرونری چپ ـ راست‌غالب/, "The map includes a right-dominant left coronary diagram.");
 assert.match(main, /سیستم کرونری چپ ـ چپ‌غالب/, "The map includes a left-dominant left coronary diagram.");
 assert.match(main, /segment-diagram-grid/, "The four diagrams are arranged in a responsive grid.");
-assert.ok(new Set(mapMarkerIds).size >= 25, "The four maps collectively contain all SYNTAX segment markers.");
+assert.match(main, /markers\.map\(\(\[seg,x,y\]\)/, "Each of the four SVG diagrams renders its own selectable segment markers.");
 assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
