@@ -27,7 +27,7 @@ assert.match(main, /سیستم کرونری چپ ـ راست‌غالب/, "The m
 assert.match(main, /سیستم کرونری چپ ـ چپ‌غالب/, "The map includes a left-dominant left coronary diagram.");
 assert.match(main, /segment-diagram-grid/, "The four diagrams are arranged in a responsive grid.");
 assert.match(main, /markers\.map\(\(\[seg,x,y\]\)/, "Each of the four SVG diagrams renders its own selectable segment markers.");
-assert.match(main, /\["15",94,203\]/, "The left-dominant left coronary diagram includes PDA segment 15.");
+assert.match(main, /\["15",183,205\]/, "The left-dominant left coronary diagram includes PDA segment 15.");
 
 const rcaLeftStart = main.indexOf('const rcaLeft=diagram');
 const leftRightStart = main.indexOf('const leftRight=diagram');
