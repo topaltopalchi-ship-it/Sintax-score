@@ -38,7 +38,7 @@ test("left-dominant left-main lesion uses weight 6 × 2", () => {
   assert.equal(SEGMENT_WEIGHTS.left["5"],6);
 });
 
-test("left-dominant RCA segments 1–3 are valid zero-weight segments", () => {
+test("left-dominant RCA segments 1–3 retain weight one", () => {
   const result = calculateSyntaxScoreI({
     dominance:"left",
     lesions:[{
@@ -48,8 +48,8 @@ test("left-dominant RCA segments 1–3 are valid zero-weight segments", () => {
     diffuseDiseaseSegments:["2","3"]
   });
   assert.equal(result.status,"prototype_calculation");
-  assert.equal(result.score,2);
-  assert.deepEqual(["1","2","3"].map(s => SEGMENT_WEIGHTS.left[s]),[0,0,0]);
+  assert.equal(result.score,4);
+  assert.deepEqual(["1","2","3"].map(s => SEGMENT_WEIGHTS.left[s]),[1,1,1]);
   assert.equal(result.diffuseDisease.points,2);
 });
 
