@@ -8,6 +8,19 @@ new Function(main);
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
 assert.match(main, /key:"vesselCount_"\+first/, "Only the first vessel count is initially queued.");
+
+assert.match(main, /modeSelectionPending=false,?\s*questionIndex|modeSelectionPending/,
+  "Wake-word flow tracks the mode selection state.");
+assert.match(main, /بفرمایید؛ سینتاکس یا گزارش\?/,
+  "After Cardio wake word, the app asks SYNTAX or report.");
+assert.match(main, /choice\.includes\("سینتاکس"\)/,
+  "Speech can select the SYNTAX path.");
+assert.match(main, /choice\.includes\("گزارش"\)/,
+  "Speech can select the report path.");
+assert.match(main, /function renderModeChoice\(/,
+  "The mode question is also available as on-screen buttons.");
+assert.match(main, /مسیر گزارش پزشکی هنوز در این نسخه پیاده‌سازی نشده است/,
+  "The unfinished report workflow is disclosed honestly.");
 assert.match(main, /const first=selected\[0\]/, "Ask only the first selected vessel count initially.");
 assert.match(main, /addLesionQuestions\(\[\{vessel,count\}\],priorCount,isLast\)/,
   "Complete lesions for the current vessel before asking the next vessel.");
