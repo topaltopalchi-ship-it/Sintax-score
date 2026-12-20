@@ -182,6 +182,8 @@
     <p id="reportPrompt" class="current-question">برای شروع، بخش مشخصات بیمار را انتخاب کنید.</p>
     <div class="report-section-status" id="reportSectionStatus">پاسخ می‌تواند صوتی یا متنی باشد؛ متن خام هر بخش نگهداری می‌شود و بدون تأیید پزشک به فیلدهای پزشکی منتقل نمی‌شود.</div>
     <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
+    <div class="report-actions"><button class="btn secondary" id="reportAnalyzeSection" type="button">تحلیل گفتار بخش جاری و پیش‌نمایش فیلدها</button></div>
+    <div id="reportGeneralReview" class="report-review" hidden aria-live="polite"></div>
     <div class="report-actions"><button class="btn secondary" id="reportAnalyzeFindings" type="button">بررسی متن نتایج و پیشنهاد فیلدها</button></div>
     <div id="reportFindingsReview" class="report-review" hidden aria-live="polite"></div>
     <div class="report-actions"><button class="btn secondary" id="reportAnalyzePci" type="button">تحلیل گفتار PCI و پیش‌نمایش</button></div>
@@ -998,6 +1000,98 @@
     return String(value||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200cـ]/g," ").replace(/\s+/g," ").trim();
   }
   function reportEscapeRegExp(value){return value.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&");}
+  const reportSectionFieldSpecs={
+    patient:[
+      {key:"patientName",label:"نام بیمار",aliases:["نام بیمار","patient name"]},
+      {key:"date",label:"تاریخ",aliases:["تاریخ","date"]},
+      {key:"age",label:"سن",aliases:["سن بیمار","سن","age"]},
+      {key:"fileNumber",label:"شماره پرونده",aliases:["شماره پرونده","شماره فایل","file number","file no"]},
+      {key:"code",label:"کد",aliases:["کد بیمار","کد","patient code","code"]},
+      {key:"cardiologist",label:"متخصص قلب",aliases:["متخصص قلب","کاردیولوژیست","cardiologist"]},
+      {key:"resident",label:"رزیدنت",aliases:["رزیدنت","resident"]},
+      {key:"referralPhysician",label:"پزشک ارجاع‌دهنده",aliases:["پزشک ارجاع دهنده","پزشک ارجاع‌دهنده","referral physician"]}
+    ],
+    history:[
+      {key:"riskOther",label:"سایر عوامل خطر",aliases:["سایر عوامل خطر","other risk factors"]},
+      {key:"lvSize",label:"اندازه بطن چپ در اکو",aliases:["اندازه بطن چپ در اکو","echo lv size"]},
+      {key:"ef",label:"EF در اکو",aliases:["کسر جهشی اکو","ef در اکو","echo ef"]},
+      {key:"sys",label:"فشار سیستولیک",aliases:["فشار سیستولیک","systolic pressure"]},
+      {key:"dias",label:"فشار دیاستولیک",aliases:["فشار دیاستولیک","diastolic pressure"]}
+    ],
+    equipment:[
+      {key:"procedure",label:"روش پروسیجر",aliases:["روش پروسیجر","procedure"]},
+      {key:"approach",label:"مسیر ورود",aliases:["مسیر ورود","approach"]},
+      {key:"jl",label:"کاتتر JL",aliases:["کاتتر jl","jl catheter","jl"]},
+      {key:"jr",label:"کاتتر JR",aliases:["کاتتر jr","jr catheter","jr"]},
+      {key:"pigtail",label:"کاتتر Pigtail",aliases:["کاتتر پیگتیل","کاتتر pigtail","pigtail"]},
+      {key:"otherCath",label:"کاتترهای دیگر",aliases:["کاتترهای دیگر","سایر کاتترها","other catheter","other cath"]},
+      {key:"contrast",label:"ماده حاجب",aliases:["ماده حاجب","کنتراست","contrast media","contrast"]}
+    ],
+    recommendation:[
+      {key:"result",label:"نتیجه و توضیحات",aliases:["نتیجه و توضیحات","نتیجه","result and comments","result"]},
+      {key:"recommendation",label:"توصیه و دستورات",aliases:["توصیه و دستورات","توصیه","دستورات پزشک","recommendation","orders"]}
+    ]
+  };
+  function reportParseSectionFields(sectionKey,raw){
+    const specs=reportSectionFieldSpecs[sectionKey]||[];
+    const text=reportNormalizeDigits(raw),hits=[];
+    specs.forEach(spec=>spec.aliases.forEach(aliasRaw=>{
+      const alias=reportNormalizeDigits(aliasRaw),latin=/^[A-Za-z]/.test(alias);
+      const re=latin?new RegExp("(^|[^A-Za-z0-9])("+reportEscapeRegExp(alias)+")(?=$|[^A-Za-z0-9])","gi"):new RegExp(reportEscapeRegExp(alias),"g");
+      for(const match of text.matchAll(re)){
+        const start=match.index+(latin?match[1].length:0),end=start+(latin?match[2].length:match[0].length);
+        hits.push({key:spec.key,label:spec.label,start,end});
+      }
+    }));
+    hits.sort((a,b)=>a.start-b.start||(b.end-b.start)-(a.end-a.start));
+    const unique=[];
+    hits.forEach(hit=>{
+      const previous=unique[unique.length-1];
+      if(previous&&hit.start<previous.end)return;
+      if(previous&&hit.start===previous.start&&hit.end>previous.end)unique[unique.length-1]=hit;
+      else unique.push(hit);
+    });
+    const counts={};
+    const fields=[];
+    unique.forEach((hit,index)=>{
+      const next=unique[index+1];
+      const rawValue=text.slice(hit.end,next?next.start:text.length).replace(/^[\\s:：=—-]+|[\\s،,;؛.]+$/g,"").trim();
+      if(!rawValue)return;
+      counts[hit.key]=(counts[hit.key]||0)+1;
+      fields.push({key:hit.key,label:hit.label,value:rawValue});
+    });
+    if(Object.values(counts).some(count=>count>1))return {ok:false,reason:"برای یک فیلد بیش از یک مقدار بیان شده است؛ لطفاً هر فیلد را فقط یک بار و واضح اعلام کنید."};
+    const age=fields.find(field=>field.key==="age");
+    if(age){
+      const numbers=[...age.value.matchAll(/\\d+(?:\\.\\d+)?/g)].map(match=>Number(match[0]));
+      if(numbers.length!==1||!Number.isInteger(numbers[0])||numbers[0]<0||numbers[0]>120)return {ok:false,reason:"سن باید به صورت یک عدد صحیح از صفر تا ۱۲۰ اعلام شود."};
+      age.value=String(numbers[0]);
+    }
+    return {ok:true,fields};
+  }
+  function reportRenderSectionReview(){
+    const review=$("reportGeneralReview"),section=reportSections[reportSectionIndex],raw=$("reportDictation").value.trim();
+    review.hidden=false;review.replaceChildren();
+    if(!reportSectionFieldSpecs[section.key]){
+      const message=document.createElement("p");message.textContent="برای این بخش، ابزار بررسی اختصاصی نتایج یا PCI را استفاده کنید.";review.appendChild(message);return;
+    }
+    const result=reportParseSectionFields(section.key,raw);
+    if(!result.ok){const message=document.createElement("p");message.textContent=result.reason;review.appendChild(message);return;}
+    if(!result.fields.length){const message=document.createElement("p");message.textContent="فیلد دارای برچسب روشن پیدا نشد. برای جلوگیری از ثبت اشتباه، چیزی به فرم منتقل نشد.";review.appendChild(message);return;}
+    const heading=document.createElement("p");heading.textContent="پیش‌نمایش فیلدهای استخراج‌شده؛ هنوز در فرم ثبت نشده‌اند.";review.appendChild(heading);
+    result.fields.forEach(field=>{const line=document.createElement("p");line.textContent=field.label+": "+field.value;review.appendChild(line);});
+    const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید پزشک و انتقال به فرم";
+    button.addEventListener("click",()=>{
+      const conflicts=result.fields.filter(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');return input&&input.value.trim();});
+      if(conflicts.length&&!confirm("برای "+conflicts.map(field=>field.label).join("، ")+" مقدار قبلی وجود دارد. جایگزین شوند؟"))return;
+      if(!confirm("آیا مقادیر نمایش‌داده‌شده را تأیید و به فرم منتقل می‌کنید؟"))return;
+      result.fields.forEach(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');if(input)input.value=field.value;});
+      button.disabled=true;button.textContent="با تأیید پزشک به فرم منتقل شد";
+      $("reportSectionStatus").textContent="فیلدهای تأییدشده منتقل شدند؛ لطفاً فرم را بازبینی کنید.";
+    });
+    review.appendChild(button);
+  }
+  $("reportAnalyzeSection").addEventListener("click",reportRenderSectionReview);
   function reportFindStenosisCandidates(raw){
     const text=reportNormalizeDigits(raw), found=[];
     if(/به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|other than|بدون تنگی|فاقد تنگی|نرمال|طبیعی|no stenosis|normal/i.test(text))return found;
@@ -1171,7 +1265,7 @@
       $("reportSectionStatus").textContent="پاسخ دریافت شد؛ برای ثبت بگویید «ثبت پاسخ» یا دکمه ثبت پاسخ را لمس کنید.";
       return;
     }
-    const reportCommand=normalizeSpeech(heard).toLowerCase();if(reportModeSelected&&(reportCommand.includes("تحلیل pci")||reportCommand.includes("بررسی pci")||reportCommand.includes("تحلیل آنژیوپلاستی"))){$("reportAnalyzePci").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل نتایج")||reportCommand.includes("بررسی نتایج"))){$("reportAnalyzeFindings").click();return;}if(reportModeSelected&&(reportCommand.includes("پرینت کن")||reportCommand.includes("چاپ کن")||reportCommand.includes("چاپ گزارش"))){$("reportPrint").click();return;}
+    const reportCommand=normalizeSpeech(heard).toLowerCase();if(reportModeSelected&&(reportCommand.includes("تحلیل بخش")||reportCommand.includes("بررسی بخش"))){$("reportAnalyzeSection").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل pci")||reportCommand.includes("بررسی pci")||reportCommand.includes("تحلیل آنژیوپلاستی"))){$("reportAnalyzePci").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل نتایج")||reportCommand.includes("بررسی نتایج"))){$("reportAnalyzeFindings").click();return;}if(reportModeSelected&&(reportCommand.includes("پرینت کن")||reportCommand.includes("چاپ کن")||reportCommand.includes("چاپ گزارش"))){$("reportPrint").click();return;}
     if(reportActive){const command=reportCommand;if(command.includes("بخش بعدی")||command==="بعدی"){reportSaveSection();if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
     if(modeSelectionPending){
       const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
