@@ -29,6 +29,7 @@ assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions
 assert.match(main, /syntax-segment-map|syntaxscore\.org\/images\/lefth\.png|syntaxscore\.org\/images\/righth\.png/, "The SYNTAX segment question displays the official dominance-specific coronary diagrams.");
 assert.match(html, /syntax-segment-map-frame|segment-map-hotspot/, "The published page contains the interactive coronary diagram layer.");
 assert.match(main, /className="syntax-segment-table"/, "The segment picker retains the selectable segment list.");
+assert.match(main, /class="segment-checkbox"/, "The selectable segment list displays visible checkboxes.");
 assert.match(main, /mapImage\.src=dominance==="چپ غالب"\?"https:\/\/syntaxscore\.org\/images\/lefth\.png":"https:\/\/syntaxscore\.org\/images\/righth\.png"/, "The image follows the selected left/right dominance.");
 assert.match(main, /setAttribute\("class","segment-map-hotspot"\)/, "Every applicable diagram segment has a touch hotspot.");
 assert.match(main, /panel\.querySelectorAll\("\[data-segment\]"\)/, "A shared selection sync updates both map hotspots and list rows.");
