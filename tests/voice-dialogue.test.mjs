@@ -127,6 +127,55 @@ assertDiagramGeometryConnected("rcaLeft");
 assertDiagramGeometryConnected("leftRight");
 assertDiagramGeometryConnected("leftLeft");
 
+function sampleSvgPath(d) {
+  const tokens = d.match(/[MC]|-?\\d+(?:\\.\\d+)?/g) || [];
+  const points = [];
+  let i = 0, current = [0, 0];
+  while (i < tokens.length) {
+    const command = tokens[i++];
+    if (command === "M") {
+      current = [Number(tokens[i++]), Number(tokens[i++])];
+      points.push(current);
+    } else if (command === "C") {
+      const p0 = current;
+      const p1 = [Number(tokens[i++]), Number(tokens[i++])];
+      const p2 = [Number(tokens[i++]), Number(tokens[i++])];
+      const p3 = [Number(tokens[i++]), Number(tokens[i++])];
+      for (let step = 1; step <= 200; step++) {
+        const t = step / 200, u = 1 - t;
+        points.push([
+          u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+          u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]
+        ]);
+      }
+      current = p3;
+    } else {
+      throw new Error("Unsupported SVG path command: " + command);
+    }
+  }
+  return points;
+}
+function assertBranchesStartOnParent(name, parentSegment, branchSegments) {
+  const start = main.indexOf(`const ${name}=diagram(`);
+  const end = main.indexOf("\\n      const ", start + 1);
+  const source = main.slice(start, end < 0 ? undefined : end);
+  const parent = source.match(new RegExp(`data-segment="${parentSegment}"[^>]+d="([^"]+)"`));
+  assert.ok(parent, `${name}: parent segment ${parentSegment} exists.`);
+  const parentPoints = sampleSvgPath(parent[1]);
+  for (const segment of branchSegments) {
+    const branch = source.match(new RegExp(`data-segment="${segment}"[^>]+d="M(-?\\\\d+(?:\\\\.\\\\d+)?) (-?\\\\d+(?:\\\\.\\\\d+)?)`));
+    assert.ok(branch, `${name}: branch segment ${segment} exists.`);
+    const point = [Number(branch[1]), Number(branch[2])];
+    const distance = Math.min(...parentPoints.map(p => Math.hypot(p[0]-point[0], p[1]-point[1])));
+    assert.ok(distance <= 1.5, `${name}: branch ${segment} must originate on parent ${parentSegment}; nearest distance was ${distance.toFixed(2)} SVG units.`);
+  }
+}
+for (const name of ["leftRight","leftLeft"]) {
+  assertBranchesStartOnParent(name, "11", ["12a","12b"]);
+  assertBranchesStartOnParent(name, "13", ["14","14a","14b"]);
+}
+
+
 assert.deepEqual(diagramPathTopology("rcaRight"), [
   ["1","ostium","rca-mid-1"],["2","rca-mid-1","rca-mid-2"],["3","rca-mid-2","crux"],
   ["4","crux","right-pda"],["16","crux","right-pl"],["16a","right-pl-a-origin","right-pl-a"],
