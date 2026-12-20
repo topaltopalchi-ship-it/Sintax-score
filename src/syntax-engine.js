@@ -42,6 +42,13 @@ function junctionIntersectsSegments(value, segments, junctions) {
   return !!junction && junction.some(segment => (segments || []).includes(segment));
 }
 
+function junctionAllowedForDominance(value, junctions, dominance) {
+  const key = String(value || "").split(/[\\/,\\s]+/).filter(Boolean).join("/");
+  const junction = junctions.find(j => j.join("/") === key);
+  const weights = SEGMENT_WEIGHTS[dominance] || {};
+  return !!junction && junction.every(segment => Object.prototype.hasOwnProperty.call(weights, segment));
+}
+
 function validateCase(data) {
   const errors = [];
   if (!data || !["right","left"].includes(data.dominance)) {
@@ -91,12 +98,12 @@ function validateCase(data) {
       const medina = String(f.medina || "").replace(/[^01]/g, "");
       if (!VALID_MEDINA[medina]) errors.push("ضایعه " + n + ": طبقه‌بندی مدینا معتبر نیست.");
       if (!isBool(f.bifurcationAngleLess70)) errors.push("ضایعه " + n + ": زاویه دوشاخه مشخص نشده است.");
-      if (!isAllowedJunction(f.bifurcationJunction, BIFURCATION_JUNCTIONS) || !junctionIntersectsSegments(f.bifurcationJunction, l.segments, BIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل دوشاخه با سگمنت درگیر تطبیق ندارد.");
+      if (!isAllowedJunction(f.bifurcationJunction, BIFURCATION_JUNCTIONS) || !junctionAllowedForDominance(f.bifurcationJunction, BIFURCATION_JUNCTIONS, data.dominance) || !junctionIntersectsSegments(f.bifurcationJunction, l.segments, BIFURCATION_JUNCTIONS)) errors.push("ضایعه " + n + ": محل دوشاخه با سگمنت درگیر تطبیق ندارد.");
     }
     if (f.trifurcation) {
       if (!Number.isInteger(f.trifurcationDiseasedSegments) || f.trifurcationDiseasedSegments < 1 || f.trifurcationDiseasedSegments > 4)
         errors.push("ضایعه " + n + ": تعداد سگمنت‌های درگیر سه‌شاخه باید ۱ تا ۴ باشد.");
-      if (!isAllowedJunction(f.trifurcationJunction, TRIFURCATION_JUNCTIONS) || !junctionIntersectsSegments(f.trifurcationJunction, l.segments, TRIFURCATION_JUNCTIONS)) {
+      if (!isAllowedJunction(f.trifurcationJunction, TRIFURCATION_JUNCTIONS) || !junctionAllowedForDominance(f.trifurcationJunction, TRIFURCATION_JUNCTIONS, data.dominance) || !junctionIntersectsSegments(f.trifurcationJunction, l.segments, TRIFURCATION_JUNCTIONS)) {
         errors.push("ضایعه " + n + ": محل سه‌شاخه با سگمنت درگیر تطبیق ندارد.");
       } else {
         const junctionKey = String(f.trifurcationJunction || "").split(/[\/,\s]+/).filter(Boolean).join("/");
