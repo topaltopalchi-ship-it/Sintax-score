@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 const html = fs.readFileSync("docs/index.html", "utf8");
 const publicHtml = fs.readFileSync("public/index.html", "utf8");
+assert.match(html, /<style>[\s\S]*?<\/style>\s*<\/head>\s*<body>/, "The stylesheet must close before the body so the browser renders the app markup.");
 assert.equal(publicHtml, html, "Cloudflare and GitHub Pages must serve the same voice-first questionnaire.");
 assert.doesNotMatch(publicHtml, /ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "Cloudflare must not retain the legacy manual lesion-entry form.");
 const main = html.match(/<script>\s*([\s\S]*?)\s*<\/script>/)?.[1];
