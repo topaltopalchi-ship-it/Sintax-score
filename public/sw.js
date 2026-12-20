@@ -1,5 +1,5 @@
 const APP_BASE = new URL(".", self.location.href).pathname;
-const APP_CACHE = "cardio-voice-app-v112";
+const APP_CACHE = "cardio-voice-app-v113";
 const TTS_CACHE = "cardio-voice-tts-parisa-v1";
 const APP_FILES = [APP_BASE, APP_BASE + "index.html", APP_BASE + "manifest.webmanifest", APP_BASE + "syntax-engine.js"];
 
