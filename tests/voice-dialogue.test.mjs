@@ -99,6 +99,7 @@ assert.match(main, /قُطرِ " \+ vesselName/,
 
 assert.match(main, /answers\[lesionPrefix\+"totalOcclusion"\]==="بله"/);
 assert.match(main, /q\.key\.endsWith\("_stenosisPercent"\) && answers\[lesionPrefix\+"totalOcclusion"\]==="بله"\) continue/, "A total occlusion skips the ordinary stenosis percentage question.");
+assert.match(main, /stenosisPercent:answers\[p\+"totalOcclusion"\]==="بله"\?100:/, "A total occlusion is passed to the scoring engine as 100 percent without asking a redundant percentage question.");
 assert.match(main, /if\(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\)\)/, "A CTO may only select its starting segment.");
 
 const totalOcclusion = main.indexOf('questions.push({ key: k + "totalOcclusion"');
