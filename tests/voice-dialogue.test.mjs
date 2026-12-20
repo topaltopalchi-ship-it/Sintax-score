@@ -31,6 +31,8 @@ assert.match(html, /syntax-segment-map-frame|segment-map-hotspot/, "The publishe
 assert.match(main, /className="syntax-segment-table"/, "The segment picker retains the selectable segment list.");
 assert.match(main, /class="segment-checkbox"/, "The selectable segment list displays visible checkboxes.");
 assert.match(main, /mapImage\.src=dominance==="چپ غالب"\?"https:\/\/syntaxscore\.org\/images\/lefth\.png":"https:\/\/syntaxscore\.org\/images\/righth\.png"/, "The image follows the selected left/right dominance.");
+assert.match(main, /mapImage\.loading="eager"/, "The active segment diagram loads immediately instead of waiting for lazy loading.");
+assert.match(main, /segment-map-image-fallback/, "If the official diagram cannot load, the app explains that voice and list selection remain available.");
 assert.match(main, /setAttribute\("class","segment-map-hotspot"\)/, "Every applicable diagram segment has a touch hotspot.");
 assert.match(main, /"13":\[211,118\].*"14":\[237,132\].*"15":\[291,192\]/, "Left coronary diagram hotspots align with official segment marker positions.");
 assert.match(main, /"16c":\[166,116\]/, "Right-dominance RCA branch hotspot aligns with the official diagram.");
