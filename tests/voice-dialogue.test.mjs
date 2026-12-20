@@ -39,7 +39,7 @@ const rcaLeftSource = main.slice(rcaLeftStart, leftRightStart);
 const leftRightSource = main.slice(leftRightStart, leftLeftStart);
 const leftLeftSource = main.slice(leftLeftStart, diagramRenderStart);
 
-for (const [segment, origin] of [["12a","M52 76"],["12b","M46 94"],["14","M48 145"],["14a","M62 177"],["14b","M82 198"]]) {
+for (const [segment, origin] of [["12a","M52 76"],["12b","M47 95"],["14","M48 145"],["14a","M62 178"],["14b","M81 201"]]) {
   assert.match(leftLeftSource, new RegExp('data-segment="' + segment + '"[^>]+d="' + origin.replace(/ /g, " ") ),
     "Left-dominant diagram uses the corrected LCX branch origin for segment " + segment + ".");
 }
@@ -168,13 +168,13 @@ assert.match(main, /data-segment="14b" data-from="cx-pl-3"/,
 
 assert.match(main, /data-segment="12a"[^>]+d="M52 76/,
   "OM1 originates on the proximal LCX parent course.");
-assert.match(main, /data-segment="12b"[^>]+d="M46 94/,
+assert.match(main, /data-segment="12b"[^>]+d="M47 95/,
   "OM2 originates farther down the LCX parent course.");
 assert.match(main, /data-segment="14"[^>]+d="M48 145/,
   "Left posterolateral segment 14 originates on distal LCX.");
-assert.match(main, /data-segment="14a"[^>]+d="M62 177/,
+assert.match(main, /data-segment="14a"[^>]+d="M62 178/,
   "Left posterolateral segment 14a originates on distal LCX.");
-assert.match(main, /data-segment="14b"[^>]+d="M82 198/,
+assert.match(main, /data-segment="14b"[^>]+d="M81 201/,
   "Left posterolateral segment 14b originates on distal LCX.");
 
 
