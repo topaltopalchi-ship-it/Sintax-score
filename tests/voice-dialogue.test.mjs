@@ -148,6 +148,15 @@ assert.match(main, /candidate\.index\+field\.suffix/, "Missing detail checks are
 assert.match(main, /const field=reportDetailPending\.fields\[0\]/, "The follow-up asks only the next missing field.");
 assert.match(main, /value\.includes\("نامشخص"\)/, "The physician can explicitly mark an unknown detail instead of guessing.");
 
+assert.match(html, /id="reportPciRows"/, "PCI details have a dedicated per-intervention table.");
+assert.match(html, /id="reportAddPciRow"/, "The physician can add a separate row for each PCI intervention.");
+assert.match(main, /function reportAddPciRow\(/, "PCI intervention rows are created through a dedicated row builder.");
+for (const field of ["vessel","balloonDiameter","balloonLength","balloonPressure","inflations","stentDiameter","stentLength","stentPressure","postDilation","otherDevices","outcome"]) {
+  assert.ok(main.includes('data-pci","'+field+'"'), "PCI rows include the "+field+" field.");
+}
+assert.match(main, /key:"pci",title:"جزئیات آنژیوپلاستی \(PCI\)"/, "The voice dialogue includes a separate PCI section.");
+assert.match(html, /هر ردیف مربوط به یک مداخله روی یک رگ\/ضایعه است/, "The form explains that each PCI row is linked to its vessel/lesion.");
+
 console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
