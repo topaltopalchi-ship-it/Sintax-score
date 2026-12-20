@@ -1085,7 +1085,7 @@
         for(const match of text.matchAll(re)){
           const start=match.index+(latin?match[1].length:0),end=start+(latin?match[2].length:match[0].length);
           const before=text.slice(Math.max(0,start-18),start),after=text.slice(end,Math.min(text.length,end+12));
-          if(/(?:بدون|فاقد|عدم|no)\s*$/i.test(before)||/^\\s*(?:ندارد|منفی|negative|absent)\\b/i.test(after))continue;
+          if(/(?:بدون|فاقد|عدم|without|denies|no)\s*$/i.test(before)||/^[\s:：،,-]*(?:ندارد|منفی|negative|absent|no\b|نمی.?کشد)/i.test(after))continue;
           found=true;break;
         }
         if(found){checks.push(check);break;}
