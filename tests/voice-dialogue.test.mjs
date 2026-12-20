@@ -203,9 +203,9 @@ assert.equal(reportParsePciUtterance("Proximal LAD balloon 2 x 15 and balloon 2.
 assert.equal(reportParsePciUtterance("Proximal LAD without any device measurements").ok, false,
   "A vessel name without a labeled PCI measurement is not accepted.");
 
-assert.match(main, /command\.includes\("تحلیل pci"\)/, "The report dialogue accepts a spoken command to analyze PCI dictation.");
-assert.match(main, /command\.includes\("تحلیل نتایج"\)/, "The report dialogue accepts a spoken command to analyze angiographic findings.");
-assert.match(main, /command\.includes\("پرینت کن"\)/, "The report dialogue accepts a spoken print command.");
+assert.match(main, /reportCommand\.includes\("تحلیل pci"\)/, "The report dialogue accepts a spoken command to analyze PCI dictation.");
+assert.match(main, /reportCommand\.includes\("تحلیل نتایج"\)/, "The report dialogue accepts a spoken command to analyze angiographic findings.");
+assert.match(main, /reportCommand\.includes\("پرینت کن"\)/, "The report dialogue accepts a spoken print command.");
 assert.match(main, /\$\("reportPrint"\)\.click\(\)/, "Spoken printing still uses the existing physician confirmation flow.");
 
 const reportCommandPosition = main.indexOf("const reportCommand=normalizeSpeech(heard).toLowerCase()");
