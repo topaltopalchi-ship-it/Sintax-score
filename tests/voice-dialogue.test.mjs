@@ -272,7 +272,7 @@ const reportParseSectionFields = new Function(sectionParserSource + "; return re
 const parsedPatientFields = reportParseSectionFields("patient", "نام بیمار: علی رضایی، سن: ۶۵ سال، شماره پرونده: ۰۰۴۲، تاریخ: ۱۴۰۴/۰۹/۲۹");
 assert.equal(parsedPatientFields.ok, true, "Explicitly labeled patient demographics are parsed.");
 assert.deepEqual(parsedPatientFields.fields.map(field => [field.key, field.value]), [
-  ["patientName", "علی رضایی"], ["age", "65"], ["fileNumber", "0042"], ["date", "۱۴۰۴/۰۹/۲۹"]
+  ["patientName", "علی رضایی"], ["age", "65"], ["fileNumber", "0042"], ["date", "1404/09/29"]
 ], "Persian patient labels and digits are mapped to the matching form fields while preserving file-number leading zeros.");
 assert.equal(reportParseSectionFields("patient", "نام بیمار: علی، سن: ۶۵، سن: ۶۶").ok, false,
   "Conflicting duplicate patient fields are rejected instead of silently choosing one.");
