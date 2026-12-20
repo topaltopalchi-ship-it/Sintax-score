@@ -70,7 +70,7 @@
 .report-table input,.report-table select{width:100%;min-width:0;border:0;border-radius:0;padding:3px 2px;background:#fff;color:#17212b;font:10px Arial;text-align:center}
 .report-lower{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.report-notes textarea{width:100%;min-height:55px;background:#fff;color:#17212b;border:1px solid #b8c0c8;border-radius:2px;font:11px Arial;padding:6px}
 .report-dialogue{direction:rtl;background:#101e31;color:#edf5ff;border:1px solid #365573;border-radius:12px;padding:12px;margin:12px 0}
-.report-dialogue textarea{min-height:74px}.report-dialogue .btn{margin:3px}.report-section-status{font-size:12px;color:#42d6c3}
+.report-dialogue textarea{min-height:74px}.report-dialogue .btn{margin:3px}.report-section-status{font-size:12px;color:#42d6c3}.report-transcript-preview{font-size:12px;color:#e5edf7;white-space:pre-wrap;margin:8px 0;padding:8px;border:1px solid #365573;border-radius:8px;min-height:28px}
 .report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .report-ptca-placeholder{border:1px dashed #7b8794;padding:8px;margin-top:8px;color:#475569;font-size:11px;text-align:center}
 @media(max-width:650px){.report-topgrid,.report-lower{grid-template-columns:1fr}.report-shell{padding:9px}.report-fields{grid-template-columns:1fr 1fr}}
@@ -175,7 +175,8 @@
   <div class="report-dialogue">
     <h3 class="section-title">گفت‌وگوی صوتی و متنی گزارش آنژیوگرافی</h3>
     <p id="reportPrompt" class="current-question">برای شروع، بخش مشخصات بیمار را انتخاب کنید.</p>
-    <div class="report-section-status" id="reportSectionStatus">پاسخ می‌تواند صوتی یا متنی باشد؛ متن خام دیکته‌شده در بخش مربوط ذخیره می‌شود.</div>
+    <div class="report-section-status" id="reportSectionStatus">پاسخ می‌تواند صوتی یا متنی باشد؛ متن خام هر بخش نگهداری می‌شود و بدون تأیید پزشک به فیلدهای پزشکی منتقل نمی‌شود.</div>
+    <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
     <textarea id="reportDictation" placeholder="پاسخ پزشک را اینجا تایپ کنید یا با میکروفون بیان کنید..."></textarea>
     <div class="report-actions"><button class="btn" id="reportStart">شروع گفت‌وگوی گزارش</button><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
   </div>
@@ -864,6 +865,7 @@
 
   // Angiography report mode: five free-dictation sections with a matching printable hospital sheet.
   let reportActive=false, reportSectionIndex=0;
+  const reportTranscripts={};
   const reportSections=[
     {key:"patient",title:"مشخصات بیمار",prompt:"لُطفاً مُشَخَّصاتِ بیمار را یک‌جا اعلام کنید.",target:"patientName"},
     {key:"history",title:"سوابق بیماری",prompt:"لُطفاً سوابق بیماری و عوامل خطر بیمار را توضیح دهید.",target:"riskOther"},
@@ -871,28 +873,53 @@
     {key:"findings",title:"نتایج آنژیوگرافی",prompt:"لُطفاً رگ‌های دارای ضایعه و جزئیات هر ضایعه را اعلام کنید. اگر همه عروق و شاخه‌های فرم طبیعی هستند، بگویید تمام عروق نرمال هستند.",target:""},
     {key:"recommendation",title:"توصیه و دستورات پزشک",prompt:"لُطفاً نتیجه، توصیه‌ها و دستورات نهایی خود را اعلام کنید.",target:"recommendation"}
   ];
-  function reportSpeakPrompt(){const section=reportSections[reportSectionIndex];$("reportPrompt").textContent=section.prompt;$("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از ۵: "+section.title;speakPrompt(section.prompt);}
-  function reportAppendDictation(value){const box=$("reportDictation");const text=String(value||"").trim();if(!text)return;box.value+=(box.value?" ":"")+text;box.dispatchEvent(new Event("input",{bubbles:true}));$("reportSectionStatus").textContent="گفتار دریافت شد؛ برای ثبت و رفتن به بخش بعدی، دکمه مربوط را بزنید.";}
-  function reportStart(){reportActive=true;reportSectionIndex=0;$("reportShell").classList.add("active");reportSpeakPrompt();$("reportDictation").focus();}
-  function reportSaveSection(){const section=reportSections[reportSectionIndex];const text=$("reportDictation").value.trim();if(!text)return;
-    if(section.key==="patient"){const name=text.match(/نام بیمار\s*[:：]?\s*([^،,؛؛.]+)/i);const age=text.match(/(\d{1,3})\s*(?:ساله|سال)/);const file=text.match(/(?:پرونده|شماره پرونده)\s*[:：]?\s*([\d۰-۹-]+)/);if(name)$('[data-report="patientName"]').value=name[1].trim();if(age)$('[data-report="age"]').value=age[1];if(file)$('[data-report="fileNumber"]').value=file[1];}
-    if(section.key==="history"){$('[data-report="riskOther"]').value=text;}
-    if(section.key==="equipment"){const t=text;const set=(key,re)=>{const m=t.match(re);if(m)$('[data-report="'+key+'"]').value=m[1];};set("approach",/(رادیال راست|رادیال چپ|فمورال راست|فمورال چپ|RFA|LFA|RRA|LRA)/i);set("jl",/JL\s*(?:سایز)?\s*([0-9]+)/i);set("jr",/JR\s*(?:سایز)?\s*([0-9]+)/i);set("pigtail",/Pigtail\s*(?:سایز)?\s*([0-9]+)/i);set("contrast",/(?:کنتراست|ماده حاجب|contrast)\s*[:：]?\s*([^،,؛]+)/i);}
-    if(section.key==="findings"){
-      const normalized=text.toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200cـ]/g," ");
-      const allNormal=/(تمام|همه|کلیه).{0,35}(عروق|رگ).{0,25}(نرمال|طبیعی)/.test(normalized)||/(عروق کرونری|کرونرها).{0,25}(همگی|همه).{0,12}(نرمال|طبیعی)/.test(normalized);
-      if(allNormal){document.querySelectorAll("[data-vessel$='-stenosis']").forEach(input=>input.value="NL");}
-      else{$('[data-report="result"]').value=text;}
-    }
-    if(section.key==="recommendation"){$('[data-report="recommendation"]').value=text;}
+  function reportSpeakPrompt(){
+    const section=reportSections[reportSectionIndex];
+    $("reportPrompt").textContent=section.prompt;
+    $("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از ۵: "+section.title+" — پاسخ خام ذخیره می‌شود؛ ثبت ساختاریافته نیازمند بازبینی پزشک است.";
+    $("reportTranscriptPreview").textContent=reportTranscripts[section.key]?"متن ثبت‌شده قبلی: "+reportTranscripts[section.key]:"هنوز پاسخی برای این بخش ثبت نشده است.";
+    speakPrompt(section.prompt);
   }
-  function reportMove(delta){reportSaveSection();reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));$("reportDictation").value="";reportSpeakPrompt();}
+  function reportAppendDictation(value){
+    const box=$("reportDictation"),text=String(value||"").trim();
+    if(!text)return;
+    box.value+=(box.value?" ":"")+text;
+    box.dispatchEvent(new Event("input",{bubbles:true}));
+    $("reportSectionStatus").textContent="گفتار دریافت شد؛ قبل از رفتن به بخش بعد، متن را بررسی کنید.";
+  }
+  function reportStart(){
+    reportActive=true;reportSectionIndex=0;
+    $("reportShell").classList.add("active");
+    $("reportDictation").value=reportTranscripts.patient||"";
+    reportSpeakPrompt();$("reportDictation").focus();
+  }
+  function reportSaveSection(){
+    const section=reportSections[reportSectionIndex],text=$("reportDictation").value.trim();
+    if(!text)return;
+    reportTranscripts[section.key]=text;
+    if(section.key==="findings"){
+      const normalized=text.toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200cـ]/g," ").replace(/[.!؟،؛]/g," ").replace(/\s+/g," ").trim();
+      const exclusion=/(به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|except for|other than)/i.test(normalized);
+      const lesionMention=/(تنگی|ضایعه|استنوز|stenosis|lesion|occlusion|انسداد|درگیری)/i.test(normalized);
+      const explicitAllNormal=/^(?:(?:تمام|همه|کلیه)\s+(?:عروق|رگ(?:ها)?)(?:\s+کرونری)?\s+(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|(?:عروق|رگ(?:ها)?)\s+(?:کرونری\s+)?(?:همگی\s+)?(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|all\s+(?:coronary\s+)?(?:arteries|vessels)\s+(?:are\s+)?normal)$/i.test(normalized);
+      if(explicitAllNormal&&!exclusion&&!lesionMention){
+        document.querySelectorAll("[data-vessel$='-stenosis']").forEach(input=>input.value="NL");
+        $("reportSectionStatus").textContent="عبارت صریح «تمام عروق طبیعی هستند» تشخیص داده شد؛ فقط ستون درصد تنگی همه ردیف‌ها NL شد. لطفاً صحت این ثبت را بازبینی کنید.";
+      }else{
+        $("reportSectionStatus").textContent="متن نتایج ذخیره شد؛ هیچ درصد تنگی یا مشخصه ضایعه‌ای به‌صورت خودکار حدس زده نشد. لطفاً جدول عروق را با گفته پزشک تکمیل و تطبیق دهید.";
+      }
+    }else{
+      $("reportSectionStatus").textContent="متن این بخش ذخیره شد؛ هیچ فیلد پزشکی به‌صورت حدسی تکمیل نشد. لطفاً اطلاعات را در خانه‌های مربوط وارد و بازبینی کنید.";
+    }
+    $("reportTranscriptPreview").textContent="متن ثبت‌شده: "+text;
+  }
+  function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));$("reportDictation").value="";reportSpeakPrompt();}
   $("reportStart").addEventListener("click",reportStart);
-  $("reportPrev").addEventListener("click",()=>reportMove(-1));
-  $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1)reportMove(1);else $("reportSectionStatus").textContent="پنج بخش تکمیل شد؛ گزارش را بازبینی کنید.";});
+  $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
+  $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent="پنج بخش تکمیل شد؛ متن‌ها و تمام خانه‌های گزارش را پزشک باید بازبینی کند.";});
   $("reportFinish").addEventListener("click",()=>{reportSaveSection();reportActive=false;$("reportSectionStatus").textContent="دیکته پایان یافت. همه مقادیر را با فرم اصلی تطبیق دهید و سپس چاپ کنید.";speakPrompt("دیکته گزارش پایان یافت. لطفاً گزارش را بازبینی و تأیید کنید.");});
   $("reportPrint").addEventListener("click",()=>{if(confirm("آیا گزارش را بازبینی و برای چاپ تأیید کرده‌اید؟"))window.print();});
-  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم پاک شود؟")){$("reportShell").querySelectorAll("input,textarea").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportDictation").value="";}});
+  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;}});
   const vesselNames=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
   $("reportVesselRows").innerHTML=vesselNames.map((name,i)=>'<tr><td>'+name+'</td><td><input aria-label="'+name+' percent stenosis" data-vessel="'+i+'-stenosis"></td><td><input aria-label="'+name+' lesion specifications" data-vessel="'+i+'-spec"></td><td><input aria-label="'+name+' lesion length" data-vessel="'+i+'-length"></td><td><input aria-label="'+name+' runoff" data-vessel="'+i+'-runoff"></td><td><input aria-label="'+name+' TIMI" data-vessel="'+i+'-timi"></td></tr>').join("");
   
