@@ -22,6 +22,10 @@
     .hint{font-size:12px;color:var(--muted);margin:8px 0 0}.status{font-size:12px;color:var(--teal);min-height:22px;margin-top:8px}
     .question-panel{margin-top:12px;padding:13px;border:1px solid #365573;border-radius:14px;background:#0b1728}
     .current-question{font-weight:bold;font-size:15px;line-height:1.9;margin-bottom:12px}
+    .voice-answer-guide{display:flex;align-items:center;gap:11px;padding:11px 12px;margin:0 0 12px;border:1px solid #287d75;border-radius:12px;background:#103b42;color:#d9fffa}
+    .voice-answer-icon{font-size:25px;line-height:1}
+    .voice-answer-guide strong{display:block;font-size:14px}
+    .voice-answer-guide small{display:block;margin-top:3px;color:#a8d7d2;font-size:11px;line-height:1.7}
     .answer-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .answer-choices .btn{min-height:44px;padding:8px;font-size:14px}
     .answer-choices .btn[aria-pressed="true"]{background:#1b806f;border-color:#65d8c4;color:#fff}
@@ -64,6 +68,7 @@
     <details style="margin-top:8px;font-size:12px;color:#9db0c8"><summary>گزارش فنی تشخیص صدا (برای عیب‌یابی)</summary><textarea id="speechDebug" readonly rows="7" style="margin-top:8px;direction:ltr;text-align:left;font-family:monospace;font-size:11px" placeholder="پس از یک آزمایش کوتاه، رویدادهای خام تشخیص صدا اینجا ثبت می‌شوند."></textarea><button class="btn secondary" id="clearSpeechDebug" type="button" style="margin-top:6px">پاک‌کردن گزارش فنی</button></details>
     <div id="questionPanel" class="question-panel" hidden>
       <div id="currentQuestion" class="current-question"></div>
+      <div class="voice-answer-guide"><span class="voice-answer-icon" aria-hidden="true">🎙</span><span><strong>پاسخ را با صدا بگویید</strong><small>پارسا پاسخ شما را می‌شنود؛ دکمه‌های زیر فقط روش جایگزین هستند.</small></span></div>
       <div id="answerChoices" class="answer-choices"></div>
       <div id="answerEntry" class="answer-entry" hidden>
         <input id="answerInput" type="text" inputmode="text" autocomplete="off" placeholder="پاسخ را وارد کنید">
