@@ -30,7 +30,7 @@ assert.match(main, /syntax-segment-map|syntaxscore\.org\/images\/lefth\.png|synt
 assert.match(html, /syntax-segment-map-frame|segment-map-hotspot/, "The published page contains the interactive coronary diagram layer.");
 assert.match(main, /className="syntax-segment-table"/, "The segment picker retains the selectable segment list.");
 assert.match(main, /mapImage\.src=dominance==="چپ غالب"\?"https:\/\/syntaxscore\.org\/images\/lefth\.png":"https:\/\/syntaxscore\.org\/images\/righth\.png"/, "The image follows the selected left/right dominance.");
-assert.match(main, /className="segment-map-hotspot"/, "Every applicable diagram segment has a touch hotspot.");
+assert.match(main, /setAttribute\("class","segment-map-hotspot"\)/, "Every applicable diagram segment has a touch hotspot.");
 assert.match(main, /panel\.querySelectorAll\("\[data-segment\]"\)/, "A shared selection sync updates both map hotspots and list rows.");
 assert.match(main, /heading\.textContent="سگمنت‌های درگیر را از فهرست زیر انتخاب کنید/, "The segment picker uses a text-only instruction.");
 
