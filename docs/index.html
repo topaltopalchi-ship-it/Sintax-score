@@ -1,4 +1,4 @@
-<!doctype html>
+      selected.forEach(vessel=>questions.push({key:"vesselCount_"+vessel,prompt:"در "+labels[vessel]+" چند ضایعه وجود دارد؟",type:"count"}));
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -239,7 +239,7 @@
     if(q.key==="affectedVessels"){
       const selected=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
       answers.selectedVessels=selected;
-      selected.forEach(vessel=>questions.push({key:"vesselCount_"+vessel,prompt:"در "+vessel+" چند ضایعه وجود دارد؟",type:"count"}));
+      const labels={"RCA":"کرونر راست","LAD":"نزولی قدامی چپ","LCX":"سیرکومفلکس","Left Main":"تنهٔ اصلی چپ","شاخه اینترمدیت":"راموس"};
       askNext();return;
     }
     if(/^vesselCount_/.test(q.key)){
@@ -273,29 +273,28 @@
       diffuseDiseaseSegments: "بیماریِ مُنْتَشِر؛ کُدام سِگمِنت‌ها؟"
     };
     if (spoken[key]) return spoken[key];
-    if (/^lesion\d+_vessel$/.test(key)) return "رَگِ ضایِعهٔ " + n + " کُدام اَست؟";
     if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + "؛ کُدام سِگمِنت‌ها؟";
     if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + "؟";
     if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ رَگ، یِک و نُیم میلی‌مِتر یا بیشتَر؟";
-    if (/^lesion\d+_totalOcclusion$/.test(key)) return "اِنْسِدادِ کامِل اَست؟ تایم‌آی‌اِم‌آی صِفْر؟";
+    if (/^lesion\\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون در این رَگ کامِلاً قَطْع شُدِه اَست؟";
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
-    if (/^lesion\d+_bluntStump$/.test(key)) return "اِستامپِ بِلانت وجود دارد؟";
-    if (/^lesion\d+_bridging$/.test(key)) return "کُلاتِرالِ بِریجینگ وجود دارد؟";
+    if (/^lesion\\d+_bluntStump$/.test(key)) return "اِنْتِهایِ اِنْسِداد، گِرد و گُرد‌شُدِه اَست؟";
+    if (/^lesion\\d+_bridging$/.test(key)) return "رَگ‌هایِ جانِبیِ باریک، از رویِ مَحَلِ اِنْسِداد عُبور می‌کُنَند؟";
 
     if (/^lesion\d+_distalVisibility$/.test(key)) return "بینِ مَحَلِ اِنْسِداد و اَوَّلین سِگمِنتِ قابِلِ مُشاهِدِه، چَند سِگمِنت نامَشْهود اَست؟";
     if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی با قُطرِ کَمْتَر یا بیشتَر اَز یِک و نُیم میلی‌مِتر وجود دارد؟";
     if (/^lesion\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
     if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
     if (/^lesion\d+_bifurcation$/.test(key)) return "دوشاخِگی وجود دارد؟";
-    if (/^lesion\d+_medina$/.test(key)) return "کِلاسِ مِدینا چیست؟ سَه رَقَم.";
+    if (/^lesion\\d+_medina$/.test(key)) return "اَلْگویِ سَه‌رَقَمیِ تَنگیِ دوشاخِگی چیست؟";
     if (/^lesion\d+_bifurcationAngle$/.test(key)) return "زاوِیِهٔ دوشاخِگی کَمْتَر اَز هَفْتاد دَرَجِه اَست؟";
     if (/^lesion\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
-    if (/^lesion\d+_aortoOstial$/.test(key)) return "ضایِعه آئورْتو اُستیال اَست؟";
+    if (/^lesion\\d+_aortoOstial$/.test(key)) return "آیا ضایِعه نَزْدیکِ مَنشَأِ رَگ از آئورْت اَست؟";
     if (/^lesion\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
-    if (/^lesion\d+_tortuosity$/.test(key)) return "یِک خَمِ نود دَرَجِه یا سِه خَمِ چِهل‌وپَنج دَرَجِه؟";
+    if (/^lesion\\d+_tortuosity$/.test(key)) return "آیا رَگ پیش اَز ضایِعه، خَم‌خوردِگیِ شَدید دارد؟";
     if (/^lesion\d+_length20$/.test(key)) return "طولِ تَنگی بیش اَز بیسْت میلی‌مِتر؟";
-    if (/^lesion\d+_calcification$/.test(key)) return "کَلْسیفیکاسیونِ شَدید، دَر بیش اَز یِک نَما؟";
-    if (/^lesion\d+_thrombus$/.test(key)) return "تُرومْبوزِ داخِلِ لُومِن؟";
+    if (/^lesion\\d+_calcification$/.test(key)) return "آیا دَر چَند نَما، رَسوبِ کَلسیمِ شَدید دَر دیوارِهٔ رَگ دیده می‌شَوَد؟";
+    if (/^lesion\\d+_thrombus$/.test(key)) return "آیا داخِلِ رَگ لَختِهٔ خون وجود دارد؟";
     return q.prompt || "";
   }
   async function speakPrompt(message) {
@@ -354,8 +353,8 @@
       i++;
       const k = "lesion" + i + "_";
       answers[k+"vessel"]=group.vessel;
-      questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
       questions.push({ key: k + "totalOcclusion", prompt: "آیا جریان خون در این رگ کاملاً قطع شده است؟", type: "yesno" });
+      questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
       questions.push({ key: k + "stenosisPercent", prompt: "درصد تنگی ضایعه " + i + "؟", type: "stenosis" });
       questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ، ۱٫۵ میلی‌متر یا بیشتر است؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
