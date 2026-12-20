@@ -10,6 +10,7 @@ assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
 assert.match(main, /key:"vesselCount_"\+vessel/);
 assert.match(main, /answers\[k\+"vessel"\]=group\.vessel/);
 assert.match(main, /answers\[lesionPrefix\+"totalOcclusion"\]==="بله"/);
+assert.match(main, /if\(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\)\)/, "A CTO may only select its starting segment.");
 
 const totalOcclusion = main.indexOf('questions.push({ key: k + "totalOcclusion"');
 const stenosis = main.indexOf('questions.push({ key: k + "stenosisPercent"');
