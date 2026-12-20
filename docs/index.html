@@ -240,6 +240,7 @@
       const selected=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
       answers.selectedVessels=selected;
       const labels={"RCA":"کرونر راست","LAD":"نزولی قدامی چپ","LCX":"سیرکومفلکس","Left Main":"تنهٔ اصلی چپ","شاخه اینترمدیت":"راموس"};
+      selected.forEach(vessel=>questions.push({key:"vesselCount_"+vessel,prompt:"در "+labels[vessel]+" چند ضایعه وجود دارد؟",type:"count"}));
       askNext();return;
     }
     if(/^vesselCount_/.test(q.key)){
