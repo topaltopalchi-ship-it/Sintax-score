@@ -327,3 +327,18 @@ test("CTO in an RCA posterolateral segment excludes diffuse disease in the RCA t
   assert.equal(result.score,null);
   assert.match(result.errors.join(" "),/در رگی ثبت شده که انسداد کامل دارد/);
 });
+
+test("all segment weights match the published SYNTAX Score I dominance tables", () => {
+  assert.deepEqual(SEGMENT_WEIGHTS.right, {
+    "1":1,"2":1,"3":1,"4":1,"5":5,"6":3.5,"7":2.5,"8":1,
+    "9":1,"9a":1,"10":0.5,"10a":0.5,"11":1.5,"12":1,"12a":1,
+    "12b":1,"13":0.5,"14":0.5,"14a":0.5,"14b":0.5,
+    "16":0.5,"16a":0.5,"16b":0.5,"16c":0.5
+  });
+  assert.deepEqual(SEGMENT_WEIGHTS.left, {
+    "1":0,"2":0,"3":0,"5":6,"6":3.5,"7":2.5,"8":1,
+    "9":1,"9a":1,"10":0.5,"10a":0.5,"11":2.5,"12":1,
+    "12a":1,"12b":1,"13":1.5,"14":1,"14a":1,"14b":1,"15":1
+  });
+});
+
