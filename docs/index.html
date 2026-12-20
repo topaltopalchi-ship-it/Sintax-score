@@ -297,7 +297,7 @@
       dominance: "سیستِمِ کُرونِری، راست‌غالِب اَست یا چَپ‌غالِب؟",
       serialLesionsPresent: "آیا در یک رَگ، چَند ضایِعهٔ پُشتِ سَرِ هَم وجود دارد؟",
       serialLesionsGrouped: "آیا فاصِلِهٔ دو ضایِعه کَمْتَر اَز سَه بَرابَرِ قُطرِ رَگ اَست؟",
-      lesionCount: "چَند ضایِعه؟",
+      lesionCount: "تَعدادِ ضایِعه‌ها چَند اَست؟",
       leftMainStenosis: "آیا تَنهٔ اَصلیِ چَپ تَنگی دارد؟",
       leftMainPercent: "دَرَصَدِ تَنگیِ تَنهٔ اَصلیِ چَپ چَند اَست؟",
       leftMainDiameter: "قُطرِ تَنهٔ اَصلیِ چَپ، یک و نیم میلی‌متر یا بیشتر است؟",
@@ -311,24 +311,24 @@
     if (/^lesion\d+_segments$/.test(key)) return "ضایِعهٔ " + n + " دَر " + vesselName + "؛ کُدام سِگْمِنْتْ‌ها؟";
     if (/^lesion\d+_stenosisPercent$/.test(key)) return "دَرَصَدِ تَنگیِ ضایِعهٔ " + n + " دَر " + vesselName + " چَند اَست؟";
     if (/^lesion\d+_vesselDiameterAtLeast15$/.test(key)) return "قُطرِ " + vesselName + "، یک و نیم میلی‌متر یا بیشتر است؟";
-    if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون دَر ضایِعهٔ " + n + " دَر " + vesselName + " کامِلاً قَطْع شُدِه اَست؟";
+    if (/^lesion\d+_totalOcclusion$/.test(key)) return "آیا جَرَیانِ خون دَر " + vesselName + " کامِلاً قَطع شُدِه اَست؟";
     if (/^lesion\d+_occlusionAge$/.test(key)) return "سِنِ اِنْسِداد؛ بیش اَز سَه ماه، کَمْتَر اَز سَه ماه، یا نامَشْخَص؟";
     if (/^lesion\d+_bluntStump$/.test(key)) return "اِنْتِهایِ اِنْسِداد، گِرد و گُرد‌شُدِه اَست؟";
     if (/^lesion\d+_bridging$/.test(key)) return "رَگ‌هایِ جانِبیِ باریک، از رویِ مَحَلِ اِنْسِداد عُبور می‌کُنَند؟";
 
     if (/^lesion\d+_distalVisibility$/.test(key)) return "بینِ مَحَلِ اِنْسِداد و اَوَّلین سِگْمِنْتِْ قابِلِ مُشاهِدِه، چَند سِگْمِنْتْ نامَشْهود اَست؟";
     if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی با قُطرِ کَمْتَر یا بیشتَر اَز یِک و نُیم میلی‌مِتر وجود دارد؟";
-    if (/^lesion\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
+    if (/^lesion\d+_trifurcation$/.test(key)) return "آیا اِنْشِعابِ سَه‌شاخِگی وجود دارد؟";
     if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
-    if (/^lesion\d+_bifurcation$/.test(key)) return "دوشاخِگی وجود دارد؟";
+    if (/^lesion\d+_bifurcation$/.test(key)) return "آیا اِنْشِعابِ دوشاخِگی وجود دارد؟";
     if (/^lesion\d+_medina$/.test(key)) return "اَلْگویِ سَه‌رَقَمیِ تَنگیِ دوشاخِگی چیست؟";
     if (/^lesion\d+_bifurcationAngle$/.test(key)) return "زاوِیِهٔ دوشاخِگی کَمْتَر اَز هَفْتاد دَرَجِه اَست؟";
     if (/^lesion\d+_bifurcationJunction$/.test(key)) return "مَحَلِ دوشاخِگی کُدام اَست؟";
-    if (/^lesion\d+_aortoOstial$/.test(key)) return "آیا ضایِعه نَزْدیکِ مَنشَأِ رَگ از آئورْت اَست؟";
+    if (/^lesion\d+_aortoOstial$/.test(key)) return "آیا ضایِعه نَزْدیکِ مَنشَأِ رَگ از AORT اَست؟";
     if (/^lesion\d+_aortoOstialDoubleOstium$/.test(key)) return "دو دَهانِهٔ مُسْتَقِل وجود دارد؟";
     if (/^lesion\d+_tortuosity$/.test(key)) return "پیش اَز ضایِعه، آیا رَگ یِک خَمِ نَوَد دَرَجِه یا بیشتَر دارد، یا دست‌کَم سِ خَم، هَرکُدام بینِ چِهِل و پَنج تا نَوَد دَرَجِه؟";
     if (/^lesion\d+_length20$/.test(key)) return "طولِ تَنگی بیش اَز بیسْت میلی‌مِتر؟";
-    if (/^lesion\d+_calcification$/.test(key)) return "آیا دَر چَند نَما، رَسوبِ کَلسیمِ شَدید دَر دیوارِهٔ رَگ دیده می‌شَوَد؟";
+    if (/^lesion\d+_calcification$/.test(key)) return "آیا دَر چَند نَما، روسوبِ کَلسیمِ شَدید دَر دیوارِهٔ رَگ دیده می‌شَوَد؟";
     if (/^lesion\d+_thrombus$/.test(key)) return "آیا داخِلِ رَگ لَختِهٔ خون وجود دارد؟";
     return q.prompt || "";
   }
