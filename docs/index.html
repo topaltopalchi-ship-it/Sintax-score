@@ -40,6 +40,16 @@
     footer{text-align:center;color:#7187a2;font-size:11px;margin-top:18px}
     @media(max-width:520px){.wrap{padding:14px 11px 35px}.grid,.score{grid-template-columns:1fr}.tag{font-size:10px}.hero,.card{padding:14px}}
 
+
+.syntax-segment-map{position:static;align-self:stretch;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
+.syntax-segment-map-frame{position:relative;width:100%;max-width:680px;margin:0 auto;line-height:0}
+.syntax-segment-map-frame img{display:block;width:100%;height:auto;border-radius:6px}
+.syntax-segment-map-frame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.segment-map-hotspot{fill:rgba(0,0,0,0);stroke:rgba(0,0,0,0);stroke-width:2;cursor:pointer;pointer-events:all}
+.segment-map-hotspot.selected{fill:rgba(35,190,166,.55);stroke:#11bfa8;stroke-width:3}
+.segment-map-hotspot:focus{outline:none;stroke:#0b8f82;stroke-width:3}
+.syntax-segment-map .segment-picker-heading{margin-bottom:7px}
+@media(max-width:600px){.syntax-segment-map{position:static;grid-row:auto}.syntax-segment-map-frame{width:100%}}
 </style>
 </head>
 <body>
@@ -183,8 +193,8 @@
       const labels={"1":"RCA proximal","2":"RCA mid","3":"RCA distal","4":"Right posterior descending","16":"Right posterolateral","16a":"Right posterolateral branch 1","16b":"Right posterolateral branch 2","16c":"Right posterolateral branch 3","5":"Left main","6":"LAD proximal","7":"LAD mid","8":"LAD apical","9":"First diagonal","9a":"Additional first diagonal","10":"Second diagonal","10a":"Additional second diagonal","11":"Proximal circumflex","12":"Intermediate / anterolateral","12a":"Obtuse marginal","12b":"Obtuse marginal","13":"Distal circumflex","14":"Left posterolateral","14a":"Left posterolateral","14b":"Left posterolateral","15":"Posterior descending"};
       const panel=document.createElement("div");panel.className="syntax-segment-picker";
       const table=document.createElement("div");table.className="syntax-segment-table";
-      const heading=document.createElement("div");heading.className="segment-picker-heading";heading.textContent="سگمنت‌های درگیر را از فهرست زیر انتخاب کنید؛ می‌توانید چند گزینه را با لمس یا گفتار انتخاب کنید.";
-      const isLesionSegmentQuestion=/^lesion\d+_segments$/.test(q.key||"");
+      const heading=document.createElement("div");heading.className="segment-picker-heading";heading.textContent="سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید؛ هر سه روش هم‌زمان هماهنگ هستند.";
+      const isLesionSegmentQuestion=/^lesion\\d+_segments$/.test(q.key||"");
       const dominance=answers.dominance;
       const applicableRows=segmentRows.filter(([group,name,seg])=>{
         if(!isLesionSegmentQuestion)return true;
@@ -193,19 +203,32 @@
         return true;
       });
       const applicableSegments=new Set(applicableRows.map(row=>row[2]));
+      const map=document.createElement("div");map.className="syntax-segment-map";
+      const mapTitle=document.createElement("div");mapTitle.className="segment-picker-heading";mapTitle.textContent="برای انتخاب مستقیم، شمارهٔ سگمنت را روی تصویر لمس کنید.";
+      const mapFrame=document.createElement("div");mapFrame.className="syntax-segment-map-frame";
+      const mapImage=document.createElement("img");mapImage.alt=dominance==="چپ غالب"?"نقشهٔ سگمنت‌های کرونری در غلبهٔ چپ، برگرفته از وب‌سایت رسمی SYNTAX Score":"نقشهٔ سگمنت‌های کرونری در غلبهٔ راست، برگرفته از وب‌سایت رسمی SYNTAX Score";mapImage.loading="lazy";mapImage.src=dominance==="چپ غالب"?"https://syntaxscore.org/images/lefth.png":"https://syntaxscore.org/images/righth.png";
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 424 200");svg.setAttribute("role","group");svg.setAttribute("aria-label","انتخاب لمسی سگمنت‌های کرونری");
+      const mapPoints={"1":[47,31],"2":[33,113],"3":[71,169],"4":[116,188],"16":[118,135],"16a":[134,180],"16b":[155,164],"16c":[165,141],"5":[211,34],"6":[275,51],"7":[345,94],"8":[369,180],"9":[340,34],"9a":[379,67],"10":[388,91],"10a":[406,121],"11":[220,61],"12":[258,67],"12a":[265,89],"12b":[267,118],"13":[212,141],"14":[238,139],"14a":[255,160],"14b":[260,181],"15":[291,180]};
+      Object.entries(mapPoints).forEach(([seg,point])=>{
+        if(!applicableSegments.has(seg))return;
+        const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");circle.setAttribute("cx",point[0]);circle.setAttribute("cy",point[1]);circle.setAttribute("r","13");circle.setAttribute("class","segment-map-hotspot");circle.setAttribute("data-segment",seg);circle.setAttribute("tabindex","0");circle.setAttribute("role","button");circle.setAttribute("aria-label","سگمنت "+seg);
+        const title=document.createElementNS("http://www.w3.org/2000/svg","title");title.textContent="انتخاب سگمنت "+seg;circle.appendChild(title);svg.appendChild(circle);
+      });
+      mapFrame.append(mapImage,svg);map.append(mapTitle,mapFrame);
       let lastGroup="";
       applicableRows.forEach(([group,name,seg])=>{
         if(group!==lastGroup){const g=document.createElement("div");g.className="segment-group-label";g.textContent=group;table.appendChild(g);lastGroup=group;}
-        const row=document.createElement("button");row.type="button";row.className="segment-table-row";row.dataset.segment=seg;row.innerHTML='<span>'+group+'</span><span>'+name+'</span><b>'+seg+'</b>';table.appendChild(row);
+        const row=document.createElement("button");row.type="button";row.className="segment-table-row";row.dataset.segment=seg;row.setAttribute("aria-pressed","false");row.innerHTML='<span>'+group+'</span><span>'+name+'</span><b>'+seg+'</b>';table.appendChild(row);
       });
       const selectedLabel=document.createElement("div");selectedLabel.className="segment-selected-label";selectedLabel.textContent="سگمنت‌های انتخاب‌شده: هیچ‌کدام";
-      panel.append(heading,table,selectedLabel);choices.appendChild(panel);
+      panel.append(heading,map,table,selectedLabel);choices.appendChild(panel);
       function sync(){
         panel.querySelectorAll("[data-segment]").forEach(el=>{const on=selected.has(el.dataset.segment);el.classList.toggle("selected",on);if(el.tagName==="BUTTON")el.setAttribute("aria-pressed",String(on));});
         selectedLabel.textContent="سگمنت‌های انتخاب‌شده: "+(selected.size?[...selected].join("، "):"هیچ‌کدام");
       }
       activeSegmentPicker = {q, selected, sync};
       panel.querySelectorAll("[data-segment]").forEach(el=>el.addEventListener("click",()=>{const seg=el.dataset.segment;if(selected.has(seg))selected.delete(seg);else selected.add(seg);sync();}));
+      panel.querySelectorAll(".segment-map-hotspot").forEach(el=>el.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();el.dispatchEvent(new Event("click"));}}));
       if(q.key==="diffuseDiseaseSegments") add("هیچ‌کدام","هیچ‌کدام");
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت سگمنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لطفاً حداقل یک سگمنت را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
