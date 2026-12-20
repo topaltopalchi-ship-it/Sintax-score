@@ -979,6 +979,24 @@
         if(!confirm("آیا پزشک تأیید می‌کند که "+candidate.name+" دارای "+candidate.percent+" درصد تنگی است؟"))return;
         input.value=String(candidate.percent);
         button.disabled=true;button.textContent="ثبت شد";
+        const detailFields=[
+          {suffix:"-spec",label:"نوع و مشخصات ضایعه"},
+          {suffix:"-length",label:"طول ضایعه"},
+          {suffix:"-runoff",label:"وضعیت شاخه‌های انتهایی (Runoff)"},
+          {suffix:"-timi",label:"درجه جریان خون (TIMI Flow)"}
+        ];
+        const missing=detailFields.filter(field=>{
+          const el=document.querySelector('[data-vessel="'+candidate.index+field.suffix+'"]');
+          return el&&!el.value.trim();
+        });
+        if(missing.length){
+          const question="برای "+candidate.name+"، لطفاً "+missing.map(field=>field.label).join("، ")+" را اعلام کنید. مواردی را که قابل تعیین نیستند، نامشخص بگویید؛ حدس نزنید.";
+          $("reportSectionStatus").textContent="اطلاعات درصد تنگی ثبت شد. پرسش تکمیلی فقط برای خانه‌های خالی همین رگ آماده است.";
+          $("reportPrompt").textContent=question;
+          speakPrompt(question);
+        }else{
+          $("reportSectionStatus").textContent="فیلدهای مربوط به این رگ تکمیل‌اند؛ مورد تکمیلی خالی باقی نمانده است.";
+        }
       });
       row.appendChild(button);review.appendChild(row);
     });
