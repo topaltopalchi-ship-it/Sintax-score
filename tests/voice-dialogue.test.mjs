@@ -121,7 +121,7 @@ const stenosisParserStart = main.indexOf("function reportFindStenosisCandidates"
 const stenosisParserEnd = main.indexOf("function reportRenderFindingsReview", stenosisParserStart);
 assert.ok(parserStart >= 0 && parserHelpersEnd > parserStart && stenosisParserStart > parserHelpersEnd && stenosisParserEnd > stenosisParserStart, "The review parser and its isolated helpers are present.");
 const stenosisParserSource = main.slice(parserStart, parserHelpersEnd) + main.slice(stenosisParserStart, stenosisParserEnd);
-const { reportFindStenosisCandidates } = new Function(stenosisParserSource + "; return { reportFindStenosisCandidates };")();
+const { reportFindStenosisCandidates } = new Function("const $=()=>({addEventListener(){}});\n" + stenosisParserSource + "; return { reportFindStenosisCandidates };")();
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% stenosis").map(x => [x.name, x.percent]), [["Proximal LAD", 70]]);
 assert.deepEqual(reportFindStenosisCandidates("Mid RCA 80 percent stenosis").map(x => [x.name, x.percent]), [["Mid RCA", 80]]);
 assert.deepEqual(reportFindStenosisCandidates("Proximal LCX ۷۵ درصد").map(x => [x.name, x.percent]), [["Proximal LCX", 75]]);
