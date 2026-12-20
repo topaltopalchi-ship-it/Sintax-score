@@ -137,7 +137,7 @@ assert.deepEqual(reportFindStenosisCandidates("Proximal LAD normal 70%"), [], "N
 
 
 assert.match(main, /const detailFields=\[/, "After a stenosis is confirmed, the app checks the related lesion-detail fields.");
-assert.match(main, /field\.suffix\)\]'/, "Missing detail checks are scoped to the confirmed vessel row.");
+assert.match(main, /candidate\.index\+field\.suffix/, "Missing detail checks are scoped to the confirmed vessel row.");
 assert.match(main, /missing\.map\(field=>field\.label\)\.join\("، "\)/, "Only missing fields are included in the follow-up question.");
 assert.match(main, /مواردی را که قابل تعیین نیستند، نامشخص بگویید؛ حدس نزنید/, "The follow-up explicitly asks the physician not to guess unknown details.");
 
