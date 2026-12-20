@@ -39,6 +39,13 @@ assert.match(main, /data-segment="16"/, "The map includes right posterolateral s
 assert.match(main, /data-segment="16a"/, "The map includes right posterolateral branch 16a.");
 assert.match(main, /data-segment="16b"/, "The map includes right posterolateral branch 16b.");
 assert.match(main, /data-segment="16c"/, "The map includes right posterolateral branch 16c.");
+assert.match(main, /نقشهٔ شماتیک درخت کرونر و سگمنت‌های SYNTAX/, "The map is explicitly identified as a schematic coronary tree.");
+assert.match(main, /<text x="35" y="18">RCA<\/text>/, "The schematic labels the right coronary artery.");
+assert.match(main, /<text x="285" y="28">LM \/ LAD<\/text>/, "The schematic labels the left main and LAD system.");
+assert.match(main, /<text x="235" y="315">LCX<\/text>/, "The schematic labels the circumflex system.");
+const mapMarkerIds = [...main.matchAll(/data-segment="([^"]+)"/g)].map(match => match[1]);
+assert.equal(mapMarkerIds.length, 25, "The coronary map contains all 25 SYNTAX segment markers.");
+assert.equal(new Set(mapMarkerIds).size, 25, "Every SYNTAX map segment marker is unique.");
 assert.match(main, /\["RCA","Posterior descending \(PDA\)","4"\]/, "The table includes right PDA segment 4.");
 assert.match(main, /\["RCA","Posterolateral from RCA","16"\]/, "The table includes right PL segment 16.");
 assert.match(main, /\["RCA","Posterolateral branch 1","16a"\]/, "The table includes segment 16a.");
