@@ -207,3 +207,12 @@ assert.match(main, /command\.includes\("تحلیل pci"\)/, "The report dialogue
 assert.match(main, /command\.includes\("تحلیل نتایج"\)/, "The report dialogue accepts a spoken command to analyze angiographic findings.");
 assert.match(main, /command\.includes\("پرینت کن"\)/, "The report dialogue accepts a spoken print command.");
 assert.match(main, /\$\("reportPrint"\)\.click\(\)/, "Spoken printing still uses the existing physician confirmation flow.");
+
+const reportCommandPosition = main.indexOf("const reportCommand=normalizeSpeech(heard).toLowerCase()");
+const reportActivePosition = main.indexOf("if(reportActive){const command=reportCommand", reportCommandPosition);
+assert.ok(reportCommandPosition >= 0 && reportActivePosition > reportCommandPosition,
+  "Report commands are checked before the active-dictation-only branch, so print remains available after dictation ends.");
+assert.match(main, /reportActive=true;reportModeSelected=true/,
+  "Selecting report mode persists a report-mode flag for post-dictation voice commands.");
+assert.match(main, /reportActive=false;reportModeSelected=false/,
+  "Clearing the report resets the report-mode flag.");
