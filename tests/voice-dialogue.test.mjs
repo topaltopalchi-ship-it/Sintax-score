@@ -24,6 +24,10 @@ assert.match(main, /function selectedLesionSegments\(\)/, "A lesion can select m
 assert.match(main, /className="syntax-segment-picker"/, "Voice segment questions render an integrated segment picker.");
 assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
+assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
+assert.match(main, /picker\.selected\.add\(x\)/, "Spoken segment answers are merged into the visible selection.");
+assert.match(main, /ثبت سگمنت‌ها/, "The doctor can confirm combined voice and touch segment selections by voice.");
+
 assert.match(main, /یا روی شماره‌ها در جدول و نقشه لمس کنید/, "The segment question explicitly offers touch selection.");
 assert.match(main, /replace\(\/\(\?:نه\|نُه\)\\s\*\(\?:آ\|اِی\|ای\)\/g, "9a"\)/, "Speech input recognizes the spoken 9a segment.");
 
