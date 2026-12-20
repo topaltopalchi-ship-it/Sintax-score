@@ -893,11 +893,11 @@
     let stored=value;
     if(value.includes("نامشخص")||/unknown|not known/i.test(value))stored="نامشخص";
     else if(field.suffix==="-length"){
-      const m=normalized.match(/(?:^|\\s)(\\d+(?:\\.\\d+)?)(?=\\s|$)/);
+      const m=normalized.match(/(?:^|\s)(\d+(?:\.\d+)?)(?=\s|$)/);
       if(!m||Number(m[1])<=0||Number(m[1])>200){$("reportSectionStatus").textContent="طول ضایعه را با عدد و در صورت امکان میلی‌متر بیان کنید؛ حدس زده نمی‌شود.";return;}
       stored=m[1]+(/میلی.?متر|mm/i.test(value)?" mm":"");
     }else if(field.suffix==="-timi"){
-      const m=normalized.match(/(?:TIMI\\s*)?([0-3])(?:\\s*درجه)?/i);
+      const m=normalized.match(/(?:TIMI\s*)?([0-3])(?:\s*درجه)?/i);
       if(!m){$("reportSectionStatus").textContent="درجه TIMI باید یکی از اعداد صفر تا سه باشد یا «نامشخص» گفته شود.";return;}
       stored=m[1];
     }
