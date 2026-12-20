@@ -50,7 +50,7 @@
 
   <section class="hero">
     <h2>ثبت هوشمند گزارش آنژیوگرافی</h2>
-    <p>اطلاعات را با صدای پزشک ثبت کنید یا به‌صورت دستی وارد نمایید. داده‌ها فعلاً فقط در همین صفحه نگهداری می‌شوند.</p>
+    <p>اطلاعات را با صدای پزشک و در قالب سؤال‌های مرحله‌ای ثبت کنید. داده‌ها فعلاً فقط در همین صفحه نگهداری می‌شوند.</p>
   </section>
 
   <section class="card">
@@ -80,33 +80,7 @@
   </section>
 
   <section class="card">
-    <h3 class="section-title">۲. ثبت ضایعه عروق کرونر</h3>
-    <div class="grid">
-      <div class="field"><label for="vessel">قلمرو رگ</label><select id="vessel"><option value="RCA">RCA - کرونر راست</option><option value="LM">LM - تنهٔ اصلی چپ</option><option value="LAD">LAD - نزولی قدامی چپ</option><option value="LCX">LCX - سیرکومفلکس</option></select></div>
-      <div class="field"><label for="stenosis">درصد تنگی</label><input id="stenosis" type="number" min="0" max="100" placeholder="مثلاً 70"></div>
-      <div class="field"><label for="length">طول ضایعه (میلی‌متر)</label><input id="length" type="number" min="0" step="0.5" placeholder="در صورت اطلاع"></div>
-    </div>
-    <div class="field segment-picker"><label>سگمنت‌های درگیر این ضایعه (انتخاب چندگانه)</label>
-      <div class="segment-groups">
-        <fieldset><legend>RCA · کرونر راست</legend><div class="segment-options">
-          <label><input type="checkbox" name="lesionSegment" value="1"> 1 پروگزیمال</label><label><input type="checkbox" name="lesionSegment" value="2"> 2 میانی</label><label><input type="checkbox" name="lesionSegment" value="3"> 3 دیستال</label><label><input type="checkbox" name="lesionSegment" value="4"> 4 شاخهٔ PDA</label><label><input type="checkbox" name="lesionSegment" value="16"> 16 شاخهٔ PL</label><label><input type="checkbox" name="lesionSegment" value="16a"> 16a</label><label><input type="checkbox" name="lesionSegment" value="16b"> 16b</label><label><input type="checkbox" name="lesionSegment" value="16c"> 16c</label>
-        </div></fieldset>
-        <fieldset><legend>LM · تنهٔ اصلی چپ</legend><div class="segment-options"><label><input type="checkbox" name="lesionSegment" value="5"> 5 تنهٔ اصلی چپ</label></div></fieldset>
-        <fieldset><legend>LAD · نزولی قدامی چپ</legend><div class="segment-options">
-          <label><input type="checkbox" name="lesionSegment" value="6"> 6 پروگزیمال</label><label><input type="checkbox" name="lesionSegment" value="7"> 7 میانی</label><label><input type="checkbox" name="lesionSegment" value="8"> 8 اپیکال</label><label><input type="checkbox" name="lesionSegment" value="9"> 9 دیاگونال اول</label><label><input type="checkbox" name="lesionSegment" value="9a"> 9a شاخهٔ اضافی اول</label><label><input type="checkbox" name="lesionSegment" value="10"> 10 دیاگونال دوم</label><label><input type="checkbox" name="lesionSegment" value="10a"> 10a شاخهٔ اضافی دوم</label>
-        </div></fieldset>
-        <fieldset><legend>LCX · سیرکومفلکس و شاخه‌ها</legend><div class="segment-options">
-          <label><input type="checkbox" name="lesionSegment" value="11"> 11 پروگزیمال</label><label><input type="checkbox" name="lesionSegment" value="12"> 12 اینترمدیت</label><label><input type="checkbox" name="lesionSegment" value="12a"> 12a مارژینال اول</label><label><input type="checkbox" name="lesionSegment" value="12b"> 12b مارژینال دوم</label><label><input type="checkbox" name="lesionSegment" value="13"> 13 دیستال</label><label><input type="checkbox" name="lesionSegment" value="14"> 14 شاخهٔ PL چپ</label><label><input type="checkbox" name="lesionSegment" value="14a"> 14a</label><label><input type="checkbox" name="lesionSegment" value="14b"> 14b</label><label><input type="checkbox" name="lesionSegment" value="15"> 15 شاخهٔ PDA چپ‌غالب</label>
-        </div></fieldset>
-      </div>
-      <small class="sub">در سیستم راست‌غالب، سگمنت ۴ معمولاً PDA است؛ در سیستم چپ‌غالب، سگمنت ۱۵ PDA است. انتخاب سگمنت‌ها مستقل از فیلتر رگ انجام می‌شود.</small>
-    </div>
-    <div class="row"><button class="btn" id="addLesion">افزودن ضایعه</button><button class="btn secondary" id="cancelLesionEdit" hidden>لغو ویرایش</button><button class="btn secondary" id="clearLesions">پاک کردن فهرست</button></div>
-    <div id="lesionList"><div class="empty">هنوز ضایعه‌ای ثبت نشده است.</div></div>
-  </section>
-
-  <section class="card">
-    <h3 class="section-title">۳. برآورد امتیاز و جمع‌بندی</h3>
+    <h3 class="section-title">۲. برآورد امتیاز و جمع‌بندی</h3>
     <div class="score">
       <div class="scorebox"><b>SYNTAX Score I</b><span id="syntaxScoreValue">پس از تکمیل داده‌ها محاسبه می‌شود.</span></div>
       <div class="scorebox"><b>SYNTAX Score II</b><span>در این نسخه محاسبه نمی‌شود.</span></div>
@@ -929,39 +903,6 @@
     });
   }
   $("testSpeaker").addEventListener("click", () => speakTest("سلام. این یک آزمایش صدای پاسخ‌دهنده نرم‌افزار سینتکس است. آیا صدای فارسی واضح و قابل فهم است؟"));
-  const lesions = [];
-  let editingLesionIndex = -1;
-  const vesselLabels = {RCA:"RCA · کرونر راست",LM:"LM · تنهٔ اصلی چپ",LAD:"LAD · نزولی قدامی چپ",LCX:"LCX · سیرکومفلکس"};
-  const segmentLabels = {"1":"RCA پروگزیمال","2":"RCA میانی","3":"RCA دیستال","4":"PDA راست","5":"تنهٔ اصلی چپ","6":"LAD پروگزیمال","7":"LAD میانی","8":"LAD اپیکال","9":"دیاگونال اول","9a":"شاخهٔ اضافی دیاگونال اول","10":"دیاگونال دوم","10a":"شاخهٔ اضافی دیاگونال دوم","11":"LCX پروگزیمال","12":"اینترمدیت","12a":"مارژینال اول","12b":"مارژینال دوم","13":"LCX دیستال","14":"PL چپ","14a":"شاخهٔ PL چپ","14b":"شاخهٔ PL چپ","15":"PDA چپ","16":"PL راست","16a":"شاخهٔ PL راست","16b":"شاخهٔ PL راست","16c":"شاخهٔ PL راست"};
-  function selectedLesionSegments(){return [...document.querySelectorAll('input[name="lesionSegment"]:checked')].map(x=>x.value);}
-  function setLesionSegments(values){const selected=new Set(values||[]);document.querySelectorAll('input[name="lesionSegment"]').forEach(x=>{x.checked=selected.has(x.value);});}
-  function resetLesionEditor(){editingLesionIndex=-1;$("vessel").value="RCA";$("stenosis").value="";$("length").value="";setLesionSegments([]);$("addLesion").textContent="افزودن ضایعه";$("cancelLesionEdit").hidden=true;}
-  function renderLesions() {
-    const list = $("lesionList");
-    if (!lesions.length) { list.innerHTML = '<div class="empty">هنوز ضایعه‌ای ثبت نشده است.</div>'; return; }
-    list.innerHTML = "";
-    lesions.forEach((item, index) => {
-      const div = document.createElement("div"); div.className = "lesion";
-      const title = document.createElement("strong"); title.textContent = "ضایعه "+(index+1)+" · "+vesselLabels[item.vessel];
-      const details = document.createElement("div"); details.textContent = "سگمنت‌ها: "+item.segments.join("، ")+" · تنگی: "+item.stenosis+"%"+(item.length?" · طول: "+item.length+" mm":"");
-      const actions=document.createElement("div");actions.className="row";
-      const edit=document.createElement("button");edit.className="btn secondary";edit.textContent="ویرایش";
-      edit.addEventListener("click",()=>{editingLesionIndex=index;$("vessel").value=item.vessel;$("stenosis").value=item.stenosis;$("length").value=item.length||"";setLesionSegments(item.segments);$("addLesion").textContent="ذخیرهٔ تغییرات";$("cancelLesionEdit").hidden=false;status("ضایعه برای ویرایش بارگذاری شد.");window.scrollTo({top:$("vessel").getBoundingClientRect().top+window.scrollY-100,behavior:"smooth"});});
-      const remove=document.createElement("button");remove.className="btn secondary";remove.textContent="حذف";remove.addEventListener("click",()=>{lesions.splice(index,1);if(editingLesionIndex===index)resetLesionEditor();renderLesions();});
-      actions.append(edit,remove);div.append(title,details,actions);list.appendChild(div);
-    });
-  }
-  $("addLesion").addEventListener("click", () => {
-    const stenosis=Number($("stenosis").value),segments=selectedLesionSegments();
-    if(!$("stenosis").value||!Number.isFinite(stenosis)||stenosis<0||stenosis>100){status("درصد تنگی را بین صفر تا ۱۰۰ وارد کنید.");$("stenosis").focus();return;}
-    if(!segments.length){status("حداقل یک سگمنت برای این ضایعه انتخاب کنید.");return;}
-    const item={vessel:$("vessel").value,segments,stenosis,length:$("length").value};
-    if(editingLesionIndex>=0){lesions[editingLesionIndex]=item;status("تغییرات ضایعه ذخیره شد.");}
-    else{lesions.push(item);status("ضایعه به فهرست اضافه شد.");}
-    resetLesionEditor();renderLesions();
-  });
-  $("cancelLesionEdit").addEventListener("click",resetLesionEditor);
-  $("clearLesions").addEventListener("click",()=>{lesions.length=0;resetLesionEditor();renderLesions();status("فهرست ضایعات پاک شد.");});
   function syncTtsControls(ready) {
     $("startVoice").disabled = !SpeechRecognition;
     $("testSpeaker").disabled = !ready;
