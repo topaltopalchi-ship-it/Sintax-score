@@ -8,6 +8,13 @@ new Function(main);
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
 assert.match(main, /key:"vesselCount_"\+vessel/);
+assert.match(main, /const first=selected\[0\]/, "Ask only the first selected vessel count initially.");
+assert.match(main, /addLesionQuestions\(\[\{vessel,count\}\],priorCount,isLast\)/,
+  "Complete lesions for the current vessel before asking the next vessel.");
+assert.match(main, /const next=selected\[currentIndex\+1\]/, "Next vessel is queued after current vessel lesions.");
+assert.match(main, /یک خَمِ نَوَد دَرَجِه یا بیشتَر[\s\S]*?سِ خَم[\s\S]*?چِهِل و پَنج تا نَوَد دَرَجِه/,
+  "Tortuosity prompt states the full SYNTAX angle criteria.");
+assert.match(main, /\.replace\(\/سَه\/g,"سِ"\)/, "Only the spoken TTS string changes سه to سِ.");
 assert.match(main, /answers\[k\+"vessel"\]=group\.vessel/);
 assert.match(main, /answers\[lesionPrefix\+"totalOcclusion"\]==="بله"/);
 assert.match(main, /if\(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\)\)/, "A CTO may only select its starting segment.");
