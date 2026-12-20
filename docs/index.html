@@ -117,7 +117,7 @@
     const source = String(text);
     // Strip Persian diacritics first: older prompts contain vocalization marks
     // between letters, which made the previous short-prompt matcher miss them.
-    const plain = source.replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, "").replace(/\\s+/g, " ");
+    const plain = source.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/\s+/g, " ");
     if ((plain.includes("غالب") && (plain.includes("قلب") || plain.includes("کرونر"))) ||
         (plain.includes("خون") && plain.includes("رسان")) ||
         /dominance/i.test(plain)) return "غلبهٔ سیستم کرونری راست است یا چپ؟";
@@ -358,8 +358,8 @@
       questions.push({ key: k + "segments", prompt: "ضایعه " + i + "؛ کدام سگمنت؟", type: "segments" });
       questions.push({ key: k + "vesselDiameterAtLeast15", prompt: "قطر رگ، ۱٫۵ میلی‌متر یا بیشتر است؟", type: "yesno" });
       questions.push({ key: k + "occlusionAge", prompt: "سن انسداد؟", type: "occlusionAge", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bluntStump", prompt: "استامپ blunt است؟", type: "yesno", parent: k + "totalOcclusion" });
-      questions.push({ key: k + "bridging", prompt: "کولاترال bridging وجود دارد؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bluntStump", prompt: "آیا سرِ بستهٔ انسداد، گرد و صاف است؟", type: "yesno", parent: k + "totalOcclusion" });
+      questions.push({ key: k + "bridging", prompt: "آیا رگ‌های جانبی باریک از روی محل انسداد عبور می‌کنند؟", type: "yesno", parent: k + "totalOcclusion" });
 
       questions.push({ key: k + "distalVisibility", prompt: "بین محل انسداد و اولین سگمنت قابل مشاهده، چند سگمنت نامشهود است؟", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "شاخه در محل انسداد؟", type: "text", parent: k + "totalOcclusion" });
@@ -367,15 +367,15 @@
       questions.push({ key: k + "trifurcationJunction", prompt: "محل سه‌شاخه؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
       questions.push({ key: k + "bifurcation", prompt: "دوشاخه؟", type: "yesno" });
       questions.push({ key: k + "bifurcationWithin3mm", prompt: "تنگی تا ۳ میلی‌متری دوشاخه است؟", type: "yesno", parent: k + "bifurcation" });
-      questions.push({ key: k + "medina", prompt: "کلاس Medina؟ سه رقم.", type: "text", parent: k + "bifurcationWithin3mm" });
+      questions.push({ key: k + "medina", prompt: "الگوی سه‌رقمی درگیری دوشاخه چیست؟", type: "text", parent: k + "bifurcationWithin3mm" });
       questions.push({ key: k + "bifurcationAngle", prompt: "زاویه دوشاخه کمتر از ۷۰ درجه است؟", type: "yesno", parent: k + "bifurcationWithin3mm" });
       questions.push({ key: k + "bifurcationJunction", prompt: "محل دوشاخه؟", type: "junction", parent: k + "bifurcationWithin3mm", options: ["5/6/11","6/7/9","7/8/10","11/13/12a","13/14/14a","3/4/16","13/14/15"] });
-      questions.push({ key: k + "aortoOstial", prompt: "ضایعه آئورتوستئال است؟", type: "yesno" });
+      questions.push({ key: k + "aortoOstial", prompt: "آیا ضایعه در فاصلهٔ حداکثر سه میلی‌متری دهانهٔ رگ از آئورت قرار دارد؟", type: "yesno" });
       questions.push({ key: k + "aortoOstialDoubleOstium", prompt: "رگ دو دهانه مستقل دارد؟", type: "yesno", parent: k + "aortoOstial" });
-      questions.push({ key: k + "tortuosity", prompt: "یک خم ≥۹۰° یا سه خم ≥۴۵°؟", type: "yesno" });
+      questions.push({ key: k + "tortuosity", prompt: "آیا پیش از ضایعه، یک خم ۹۰ درجه یا دست‌کم سه خم ۴۵ درجه وجود دارد؟", type: "yesno" });
       questions.push({ key: k + "length20", prompt: "طول تنگی بیش از ۲۰ میلی‌متر؟", type: "yesno" });
-      questions.push({ key: k + "calcification", prompt: "کلسیفیکاسیون شدید در چند نما؟", type: "yesno" });
-      questions.push({ key: k + "thrombus", prompt: "ترومبوز داخل لومن؟", type: "yesno" });
+      questions.push({ key: k + "calcification", prompt: "آیا رسوب شدید کلسیم در دیوارهٔ رگ، در بیش از یک نمای تصویربرداری دیده می‌شود؟", type: "yesno" });
+      questions.push({ key: k + "thrombus", prompt: "آیا داخل مجرای رگ لختهٔ خون دیده می‌شود؟", type: "yesno" });
     }
     questions.push({
       key: "diffuseDiseasePresent",
