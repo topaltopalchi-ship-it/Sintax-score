@@ -211,7 +211,7 @@
       const map=document.createElement("div");map.className="syntax-segment-map";
       const mapTitle=document.createElement("div");mapTitle.className="segment-picker-heading";mapTitle.textContent="برای انتخاب مستقیم، شمارهٔ سگمنت را روی تصویر لمس کنید.";
       const mapFrame=document.createElement("div");mapFrame.className="syntax-segment-map-frame";
-      const mapImage=document.createElement("img");mapImage.alt=dominance==="چپ غالب"?"نقشهٔ سگمنت‌های کرونری در غلبهٔ چپ، برگرفته از وب‌سایت رسمی SYNTAX Score":"نقشهٔ سگمنت‌های کرونری در غلبهٔ راست، برگرفته از وب‌سایت رسمی SYNTAX Score";mapImage.loading="lazy";mapImage.src=dominance==="چپ غالب"?"https://syntaxscore.org/images/lefth.png":"https://syntaxscore.org/images/righth.png";
+      const mapImage=document.createElement("img");mapImage.alt=dominance==="چپ غالب"?"نقشهٔ سگمنت‌های کرونری در غلبهٔ چپ، برگرفته از وب‌سایت رسمی SYNTAX Score":"نقشهٔ سگمنت‌های کرونری در غلبهٔ راست، برگرفته از وب‌سایت رسمی SYNTAX Score";mapImage.loading="eager";mapImage.decoding="async";mapImage.src=dominance==="چپ غالب"?"https://syntaxscore.org/images/lefth.png":"https://syntaxscore.org/images/righth.png";
       const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 424 200");svg.setAttribute("role","group");svg.setAttribute("aria-label","انتخاب لمسی سگمنت‌های کرونری");
       const mapPoints={"1":[45,31],"2":[31,113],"3":[68,170],"4":[117,185],"16":[119,130],"16a":[143,183],"16b":[160,160],"16c":[166,116],"5":[212,36],"6":[273,52],"7":[344,94],"8":[368,180],"9":[341,39],"9a":[379,66],"10":[388,96],"10a":[405,123],"11":[220,62],"12":[256,73],"12a":[262,91],"12b":[263,118],"13":[211,118],"14":[237,132],"14a":[250,153],"14b":[265,174],"15":[291,192]};
       Object.entries(mapPoints).forEach(([seg,point])=>{
@@ -219,7 +219,7 @@
         const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");circle.setAttribute("cx",point[0]);circle.setAttribute("cy",point[1]);circle.setAttribute("r","13");circle.setAttribute("class","segment-map-hotspot");circle.setAttribute("data-segment",seg);circle.setAttribute("tabindex","0");circle.setAttribute("role","button");circle.setAttribute("aria-label","سگمنت "+seg);
         const title=document.createElementNS("http://www.w3.org/2000/svg","title");title.textContent="انتخاب سگمنت "+seg;circle.appendChild(title);svg.appendChild(circle);
       });
-      mapFrame.append(mapImage,svg);map.append(mapTitle,mapFrame);
+      mapImage.addEventListener("error",()=>{mapFrame.classList.add("segment-map-image-unavailable");const note=document.createElement("div");note.className="segment-map-image-fallback";note.textContent="تصویر مرجع بارگذاری نشد؛ انتخاب سگمنت‌ها از فهرست و گفتار همچنان فعال است.";mapFrame.appendChild(note);});mapFrame.append(mapImage,svg);map.append(mapTitle,mapFrame);
       let lastGroup="";
       applicableRows.forEach(([group,name,seg])=>{
         if(group!==lastGroup){const g=document.createElement("div");g.className="segment-group-label";g.textContent=group;table.appendChild(g);lastGroup=group;}
