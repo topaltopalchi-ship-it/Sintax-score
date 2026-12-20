@@ -878,7 +878,7 @@
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
   const reportTranscripts={};
-  let reportDetailPending=null, reportDetailBuffer="";
+  let reportDetailPending=null, reportDetailBuffer="", reportMissingFieldPending=null, reportMissingFieldBuffer="";
   function reportAskNextDetail(){
     if(!reportDetailPending)return;
     const field=reportDetailPending.fields[0];
@@ -923,7 +923,7 @@
     if(!confirm("مقدار «"+stored+"» در فیلد «"+field.label+"» برای "+reportDetailPending.name+" ثبت شود؟"))return;
     input.value=stored;reportDetailPending.fields.shift();reportAskNextDetail();
   }
-  function reportSubmitDetailFromBox(){if(reportDetailPending)reportCommitDetail($("reportDictation").value);}
+  function reportSubmitDetailFromBox(){if(reportDetailPending)reportCommitDetail($("reportDictation").value);else if(reportMissingFieldPending)reportCommitMissingSectionField($("reportDictation").value);}
 
   const reportSections=[
     {key:"patient",title:"مشخصات بیمار",prompt:"لُطفاً نامِ بیمار، تاریخ، سِن، شُمارهٔ پَرونده، کُد و نامِ پِزشکان را با ذِکرِ عُنوانِ هر فیلد، یک‌جا اِعلام کنید.",target:"patientName"},
@@ -1102,6 +1102,71 @@
     });
     return {ok:true,fields,checks};
   }
+  function reportAskNextMissingSectionField(){
+    if(!reportMissingFieldPending)return;
+    while(reportMissingFieldPending.fields.length){
+      const candidate=reportMissingFieldPending.fields[0];
+      const input=document.querySelector('[data-report="'+candidate.key+'"]');
+      if(input&&!input.value.trim())break;
+      reportMissingFieldPending.fields.shift();
+    }
+    const field=reportMissingFieldPending.fields[0];
+    if(!field){
+      const section=reportSections.find(item=>item.key===reportMissingFieldPending.sectionKey);
+      reportMissingFieldPending=null;reportMissingFieldBuffer="";
+      $("reportSectionStatus").textContent="پرسش‌های تکمیلیِ فیلدهای خالیِ بخش "+(section?section.title:"")+" پایان یافت؛ لطفاً فرم را بازبینی کنید.";
+      $("reportPrompt").textContent="فیلدهای خالی بررسی شدند؛ فرم را بازبینی کنید.";
+      speakPrompt("پرسش‌های تکمیلی پایان یافت. لطفاً فرم را بازبینی کنید.");
+      return;
+    }
+    reportMissingFieldBuffer="";$("reportDictation").value="";
+    const question="لُطفاً "+field.label+" را اِعلام کنید. اگر مَجهول است، بگویید نامَشخّص؛ اگر قابلِ اِعمال نیست، بگویید قابلِ اِعمال نیست. برای گذشتن از این مورد بگویید رد کن.";
+    $("reportPrompt").textContent=question;
+    $("reportSectionStatus").textContent="پرسش تکمیلیِ فیلد خالی؛ پاسخ را صوتی یا تایپی وارد و سپس ثبت کنید.";
+    speakPrompt(question);
+  }
+  function reportStartMissingSectionFields(sectionKey){
+    const specs=reportSectionFieldSpecs[sectionKey]||[];
+    const missing=specs.filter(field=>{
+      const input=document.querySelector('[data-report="'+field.key+'"]');
+      return input&&!input.value.trim();
+    });
+    if(!missing.length){
+      $("reportSectionStatus").textContent="فیلدهای متنیِ تعریف‌شده برای این بخش خالی نیستند؛ لطفاً فرم را بازبینی کنید.";
+      return;
+    }
+    reportMissingFieldPending={sectionKey,fields:missing.slice()};
+    reportAskNextMissingSectionField();
+  }
+  function reportCommitMissingSectionField(raw){
+    if(!reportMissingFieldPending)return;
+    const field=reportMissingFieldPending.fields[0],input=document.querySelector('[data-report="'+field.key+'"]');
+    const value=String(raw||"").trim();
+    if(/^رد کن$|^skip$/i.test(value)){
+      reportMissingFieldPending.fields.shift();reportAskNextMissingSectionField();return;
+    }
+    if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ مقدار را اعلام کنید، «نامشخص» بگویید یا «رد کن».";return;}
+    if(!input){$("reportSectionStatus").textContent="فیلد مقصد پیدا نشد؛ پاسخ ثبت نشد.";return;}
+    let stored=value;
+    if(/^(نامشخص|unknown|not known)$/i.test(value))stored="Unknown";
+    else if(/^(قابل اعمال نیست|قابلِ اعمال نیست|اعمال نمی‌شود|not applicable|n\/a)$/i.test(value))stored="N/A";
+    if(field.key==="age"&&stored!=="Unknown"&&stored!=="N/A"){
+      const normalized=reportNormalizeDigits(stored);
+      const numbers=[...normalized.matchAll(/\d+(?:\.\d+)?/g)].map(match=>Number(match[0]));
+      if(numbers.length!==1||!Number.isInteger(numbers[0])||numbers[0]<0||numbers[0]>120){
+        $("reportSectionStatus").textContent="سن باید یک عدد صحیح از صفر تا ۱۲۰ باشد؛ یا «نامشخص» اعلام کنید.";
+        return;
+      }
+      stored=String(numbers[0]);
+    }
+    if(input.value.trim()){
+      reportAskNextMissingSectionField();return;
+    }
+    if(!confirm("مقدار «"+stored+"» برای فیلد «"+field.label+"» ثبت شود؟"))return;
+    input.value=stored;
+    reportMissingFieldPending.fields.shift();
+    reportAskNextMissingSectionField();
+  }
   function reportRenderSectionReview(){
     const review=$("reportGeneralReview"),section=reportSections[reportSectionIndex],raw=$("reportDictation").value.trim();
     review.hidden=false;review.replaceChildren();
@@ -1122,7 +1187,8 @@
       result.fields.forEach(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');if(input)input.value=field.value;});
       result.checks.forEach(check=>{if(check.group==="report-check"){const input=document.querySelector('[data-report-check="'+check.value+'"]');if(input)input.checked=true;return;}const group=document.querySelector('[data-checkgroup="'+check.group+'"]');const input=group&&[...group.querySelectorAll("input[type=checkbox]")].find(item=>item.value===check.value);if(input)input.checked=true;});
       button.disabled=true;button.textContent="با تأیید پزشک به فرم منتقل شد";
-      $("reportSectionStatus").textContent="فیلدهای تأییدشده منتقل شدند؛ لطفاً فرم را بازبینی کنید.";
+      $("reportSectionStatus").textContent="فیلدهای تأییدشده منتقل شدند؛ فیلدهای متنیِ خالی همین بخش یکی‌یکی پرسیده می‌شوند.";
+      reportStartMissingSectionFields(section.key);
     });
     review.appendChild(button);
   }
@@ -1261,7 +1327,7 @@
   $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ متن‌ها و تمام خانه‌های گزارش را پزشک باید بازبینی کند.";});
   $("reportFinish").addEventListener("click",()=>{reportSaveSection();reportActive=false;$("reportSectionStatus").textContent="دیکته پایان یافت. همه مقادیر را با فرم اصلی تطبیق دهید و سپس چاپ کنید.";speakPrompt("دیکته گزارش پایان یافت. لطفاً گزارش را بازبینی و تأیید کنید.");});
   $("reportPrint").addEventListener("click",()=>{if(confirm("آیا گزارش را بازبینی و برای چاپ تأیید کرده‌اید؟"))window.print();});
-  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;reportActive=false;reportModeSelected=false;}});
+  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;reportActive=false;reportModeSelected=false;reportDetailPending=null;reportDetailBuffer="";reportMissingFieldPending=null;reportMissingFieldBuffer="";}});
   const vesselNames=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
   $("reportVesselRows").innerHTML=vesselNames.map((name,i)=>'<tr><td>'+name+'</td><td><input aria-label="'+name+' percent stenosis" data-vessel="'+i+'-stenosis"></td><td><input aria-label="'+name+' lesion specifications" data-vessel="'+i+'-spec"></td><td><input aria-label="'+name+' lesion length" data-vessel="'+i+'-length"></td><td><input aria-label="'+name+' runoff" data-vessel="'+i+'-runoff"></td><td><input aria-label="'+name+' TIMI" data-vessel="'+i+'-timi"></td></tr>').join("");
   
@@ -1292,6 +1358,16 @@
       return;
     }
     if(speaking)return;
+    if(reportMissingFieldPending){
+      const command=normalizeSpeech(heard).toLowerCase().trim();
+      if(command.includes("لغو پرسش")){reportMissingFieldPending=null;reportMissingFieldBuffer="";$("reportSectionStatus").textContent="پرسش‌های تکمیلی لغو شدند؛ خانه‌های خالی بدون حدس باقی ماندند.";return;}
+      if(command==="رد کن"||command==="skip"){reportCommitMissingSectionField("رد کن");return;}
+      if(command.includes("ثبت پاسخ")||command==="ثبت"){reportCommitMissingSectionField(reportMissingFieldBuffer);return;}
+      reportMissingFieldBuffer+=(reportMissingFieldBuffer?" ":"")+heard;
+      $("reportDictation").value=reportMissingFieldBuffer;
+      $("reportSectionStatus").textContent="پاسخ دریافت شد؛ برای ثبت بگویید «ثبت پاسخ» یا دکمه ثبت پاسخ را لمس کنید.";
+      return;
+    }
     if(reportDetailPending){
       const command=normalizeSpeech(heard).toLowerCase();
       if(command.includes("ثبت پاسخ")||command==="ثبت"){reportCommitDetail(reportDetailBuffer);return;}
