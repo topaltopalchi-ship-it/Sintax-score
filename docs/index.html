@@ -1317,6 +1317,10 @@
     if(balloonPressure.length===1)values.balloonPressure=balloonPressure[0][1];
     if(stentPressure.length===1)values.stentPressure=stentPressure[0][1];
     if(inflations.length===1)values.inflations=inflations[0][1]||inflations[0][2];
+    const negativeMeasurement=/(?:بالن|balloon|استنت|stent|فشار\\s*(?:بالن|استنت|بازکردن)?|تعداد\\s*بادکردن|دفعات\\s*بادکردن|inflations?)\\s*[:：]?\\s*[-−]\\s*\\d/i;
+    if(negativeMeasurement.test(text)){
+      return {ok:false,reason:"مقدار منفی برای قطر، طول، فشار یا تعداد دفعات بادکردن قابل قبول نیست؛ عدد را اصلاح کنید."};
+    }
     const positiveKeys=["balloonDiameter","balloonLength","balloonPressure","stentDiameter","stentLength","stentPressure"];
     for(const key of positiveKeys){
       if(values[key]!==undefined&&(!Number.isFinite(Number(values[key]))||Number(values[key])<=0)){
