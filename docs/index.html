@@ -177,7 +177,6 @@
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
     else if(q.type==="vessel"){["RCA","LAD","LCX","Left Main","شاخه اینترمدیت"].forEach(value=>add(value,value));}
     else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
-    else if(q.type==="number"){if(q.key.endsWith("_trifurcationSegments")){for(let n=1;n<=4;n++)add(String(n),String(n));}else{for(let n=0;n<=30;n++)add(String(n),String(n));}}
     else if(q.type==="segments"){
       const selected=new Set();
       const allowed=["1","2","3","4","5","6","7","8","9","9a","10","10a","11","12","12a","12b","13","14","14a","14b","15","16","16a","16b","16c"];
@@ -265,7 +264,6 @@
     if (/^lesion\d+_distalVisibility$/.test(key)) return "چَند سِگمِنتِ دیستال نامَشْهود اَست؟";
     if (/^lesion\d+_sideBranch$/.test(key)) return "دَر مَحَلِ اِنْسِداد، شاخِهٔ جانِبی با قُطرِ کَمْتَر یا بیشتَر اَز یِک و نُیم میلی‌مِتر وجود دارد؟";
     if (/^lesion\d+_trifurcation$/.test(key)) return "سَه‌شاخِگی وجود دارد؟";
-    if (/^lesion\d+_trifurcationSegments$/.test(key)) return "چَند سِگمِنتِ سَه‌شاخِگی تَنگیِ پَنجاه دَرْصَد یا بیشتَر دارد؟";
     if (/^lesion\d+_trifurcationJunction$/.test(key)) return "مَحَلِ سَه‌شاخِگی کُدام اَست؟";
     if (/^lesion\d+_bifurcation$/.test(key)) return "دوشاخِگی وجود دارد؟";
     if (/^lesion\d+_medina$/.test(key)) return "کِلاسِ مِدینا چیست؟ سَه رَقَم.";
@@ -344,7 +342,6 @@
       questions.push({ key: k + "distalVisibility", prompt: "چند سگمنت دیستال پنهان؟", type: "number", parent: k + "totalOcclusion" });
       questions.push({ key: k + "sideBranch", prompt: "شاخه در محل انسداد؟", type: "text", parent: k + "totalOcclusion" });
       questions.push({ key: k + "trifurcation", prompt: "سه‌شاخه؟", type: "yesno" });
-      questions.push({ key: k + "trifurcationSegments", prompt: "سه‌شاخه: چند سگمنت با تنگی ≥۵۰٪؟", type: "number", parent: k + "trifurcation" });
       questions.push({ key: k + "trifurcationJunction", prompt: "محل سه‌شاخه؟", type: "junction", parent: k + "trifurcation", options: ["3/4/16/16a","5/6/11/12","11/12a/12b/13","6/7/9/9a","7/8/10/10a"] });
       questions.push({ key: k + "bifurcation", prompt: "دوشاخه؟", type: "yesno" });
       questions.push({ key: k + "bifurcationWithin3mm", prompt: "تنگی تا ۳ میلی‌متری دوشاخه است؟", type: "yesno", parent: k + "bifurcation" });
@@ -389,6 +386,11 @@
     for(let i=1;i<=count;i++){
       const p="lesion"+i+"_";
       const side=answers[p+"sideBranch"];
+      const lesionSegments=segments(answers[p+"segments"]);
+      const trifurcationJunction=answers[p+"trifurcationJunction"];
+      const trifurcationDiseasedSegments=trifurcationJunction
+        ? String(trifurcationJunction).split("/").filter(segment=>lesionSegments.includes(segment)).length
+        : undefined;
       lesions.push({
         stenosisPercent:answers[p+"stenosisPercent"]===undefined?null:Number(answers[p+"stenosisPercent"]),
         vesselDiameterAtLeast15:answers[p+"vesselDiameterAtLeast15"]===undefined?undefined:yes(answers[p+"vesselDiameterAtLeast15"]),
@@ -411,7 +413,7 @@
           bifurcationAngleLess70:answers[p+"bifurcationAngle"]===undefined?undefined:yes(answers[p+"bifurcationAngle"]),
           bifurcationJunction:answers[p+"bifurcationJunction"],
           trifurcation:answers[p+"trifurcation"]===undefined?false:yes(answers[p+"trifurcation"]),
-          trifurcationDiseasedSegments:answers[p+"trifurcationSegments"]===undefined?undefined:Number(answers[p+"trifurcationSegments"]),
+           trifurcationDiseasedSegments,
           trifurcationJunction:answers[p+"trifurcationJunction"]
         }
       });
@@ -473,15 +475,27 @@
       const lesionPrefix = q.key.match(/^(lesion\d+_)/)?.[1];
       if (lesionPrefix && ((answers[lesionPrefix + "stenosisPercent"] !== undefined && Number(answers[lesionPrefix + "stenosisPercent"]) < 50) || answers[lesionPrefix + "vesselDiameterAtLeast15"] === "خیر")) continue;
       if (q.parent && answers[q.parent] !== "بله") continue;
+      const junctionSets = {
+        bifurcation: [["5","6","11"],["6","7","9"],["7","8","10"],["11","13","12a"],["13","14","14a"],["3","4","16"],["13","14","15"]],
+        trifurcation: [["3","4","16","16a"],["5","6","11","12"],["11","12a","12b","13"],["6","7","9","9a"],["7","8","10","10a"]]
+      };
+      const junctionQuestion = q.key.match(/^(lesion\\d+_)(bifurcation|trifurcation)$/);
+      if (junctionQuestion) {
+        const prefix = junctionQuestion[1];
+        const selectedSegments = String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());
+        const candidates = junctionSets[junctionQuestion[2]].filter(set=>set.some(segment=>selectedSegments.includes(segment)));
+        if (!candidates.length) continue;
+      }
+      if (q.key.endsWith("_bifurcationJunction") || q.key.endsWith("_trifurcationJunction")) {
+        const kind=q.key.endsWith("_bifurcationJunction")?"bifurcation":"trifurcation";
+        const prefix=q.key.replace(/_(bifurcation|trifurcation)Junction$/,"_");
+        const selectedSegments=String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());
+        q.options=junctionSets[kind].filter(set=>set.some(segment=>selectedSegments.includes(segment))).map(set=>set.join("/"));
+      }
       if (q.key.endsWith("_aortoOstialDoubleOstium")) {
         const prefix=q.key.replace("_aortoOstialDoubleOstium","_");
         const segs=String(answers[prefix+"segments"]||"").split(",").map(x=>x.trim());
         if (segs.some(x=>["1","5"].includes(x)) || !segs.some(x=>["6","11"].includes(x))) continue;
-      }
-      if (q.key.endsWith("_trifurcation") || q.key.endsWith("_bifurcation")) {
-        const prefix = q.key.replace(/_(trifurcation|bifurcation)$/, "_");
-        if (answers[prefix + "totalOcclusion"] === "بله" &&
-            !["هر دو اندازه", "فقط شاخه بزرگ"].includes(answers[prefix + "sideBranch"])) continue;
       }
       if (q.conditional && answers[q.key] === undefined) { /* ask normally */ }
       if(/^lesion\d+_segments$/.test(q.key)){
