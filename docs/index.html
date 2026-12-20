@@ -184,6 +184,8 @@
     <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
     <div class="report-actions"><button class="btn secondary" id="reportAnalyzeFindings" type="button">بررسی متن نتایج و پیشنهاد فیلدها</button></div>
     <div id="reportFindingsReview" class="report-review" hidden aria-live="polite"></div>
+    <div class="report-actions"><button class="btn secondary" id="reportAnalyzePci" type="button">تحلیل گفتار PCI و پیش‌نمایش</button></div>
+    <div id="reportPciReview" class="report-review" hidden aria-live="polite"></div>
     <textarea id="reportDictation" placeholder="پاسخ پزشک را اینجا تایپ کنید یا با میکروفون بیان کنید..."></textarea>
     <div class="report-actions"><button class="btn secondary" id="reportSubmitDetail" type="button">ثبت پاسخ تکمیلی</button></div>
     <div class="report-actions"><button class="btn" id="reportStart">شروع گفت‌وگوی گزارش</button><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
@@ -1050,6 +1052,50 @@
   $("reportAnalyzeFindings").addEventListener("click",reportRenderFindingsReview);
   $("reportSubmitDetail").addEventListener("click",reportSubmitDetailFromBox);
 
+  function reportParsePciUtterance(raw){
+    const text=reportNormalizeDigits(raw), found=[];
+    for(let i=0;i<reportVesselAliases.length;i++){
+      const aliases=reportVesselAliases[i].aliases;
+      if(aliases.some(alias=>{
+        const a=reportNormalizeDigits(alias),latin=/^[A-Za-z0-9]/.test(a);
+        return (latin?new RegExp("(^|[^A-Za-z0-9])"+reportEscapeRegExp(a)+"(?=$|[^A-Za-z0-9])","i"):new RegExp(reportEscapeRegExp(a),"i")).test(text);
+      }))found.push({index:i,name:reportVesselAliases[i].name});
+    }
+    if(found.length!==1)return {ok:false,reason:"باید دقیقاً یک رگ یا سگمنت مشخص بیان شود."};
+    const values={vessel:found[0].name};
+    const number="(\\d+(?:\\.\\d+)?)";
+    const balloon=[...text.matchAll(new RegExp("(?:بالن|balloon)[^\\d]{0,24}"+number+"\\s*(?:در|x|×)\\s*"+number,"gi"))];
+    const stent=[...text.matchAll(new RegExp("(?:استنت|stent)[^\\d]{0,24}"+number+"\\s*(?:در|x|×)\\s*"+number,"gi"))];
+    if(balloon.length>1||stent.length>1)return {ok:false,reason:"برای بالن یا استنت بیش از یک اندازه پیدا شد؛ هر مداخله را جداگانه بیان کنید."};
+    if(balloon.length===1){values.balloonDiameter=balloon[0][1];values.balloonLength=balloon[0][2];}
+    if(stent.length===1){values.stentDiameter=stent[0][1];values.stentLength=stent[0][2];}
+    const balloonPressure=[...text.matchAll(new RegExp("(?:فشار\\s*(?:بالن|balloon)|(?:بالن|balloon)\\s*فشار)[^\\d]{0,12}"+number,"gi"))];
+    const stentPressure=[...text.matchAll(new RegExp("(?:فشار\\s*(?:استنت|stent|بازکردن)|(?:استنت|stent)\\s*فشار)[^\\d]{0,12}"+number,"gi"))];
+    const inflations=[...text.matchAll(/(?:تعداد بادکردن|دفعات بادکردن|بادکردن|inflations?)\s*(?:بالن)?\s*(\d+)|\b(\d+)\s*(?:بار|times)\b/gi)];
+    if(balloonPressure.length>1||stentPressure.length>1||inflations.length>1)return {ok:false,reason:"یکی از فشارها یا تعداد دفعات بادکردن مبهم یا چندگانه است."};
+    if(balloonPressure.length===1)values.balloonPressure=balloonPressure[0][1];
+    if(stentPressure.length===1)values.stentPressure=stentPressure[0][1];
+    if(inflations.length===1)values.inflations=inflations[0][1]||inflations[0][2];
+    if(!balloon.length&&!stent.length&&!balloonPressure.length&&!stentPressure.length&&!inflations.length)return {ok:false,reason:"اندازه یا فشار مشخص و برچسب‌دار بالن/استنت پیدا نشد."};
+    return {ok:true,values};
+  }
+  function reportRenderPciReview(){
+    const review=$("reportPciReview"),raw=reportSectionIndex===5?$("reportDictation").value:(reportTranscripts.pci||"");
+    const result=reportParsePciUtterance(raw);review.hidden=false;review.replaceChildren();
+    const message=document.createElement("p");message.textContent=result.ok?"پیش‌نمایش پیشنهادی؛ هنوز در جدول ثبت نشده است.":result.reason;review.appendChild(message);
+    if(!result.ok)return;
+    const labels={vessel:"رگ",balloonDiameter:"قطر بالن (mm)",balloonLength:"طول بالن (mm)",balloonPressure:"فشار بالن (atm)",inflations:"تعداد بادکردن",stentDiameter:"قطر استنت (mm)",stentLength:"طول استنت (mm)",stentPressure:"فشار بازکردن استنت (atm)"};
+    Object.keys(result.values).forEach(key=>{const p=document.createElement("p");p.textContent=labels[key]+": "+result.values[key];review.appendChild(p);});
+    const confirmButton=document.createElement("button");confirmButton.type="button";confirmButton.className="btn";confirmButton.textContent="تأیید پزشک و افزودن ردیف PCI";
+    confirmButton.addEventListener("click",()=>{
+      if(!confirm("آیا تمام مقادیر نمایش‌داده‌شده را تأیید می‌کنید؟ فقط همین مقادیر ثبت می‌شوند."))return;
+      reportAddPciRow();const rows=$("reportPciRows").querySelectorAll("tr"),row=rows[rows.length-1];
+      Object.entries(result.values).forEach(([key,value])=>{const field=row.querySelector('[data-pci="'+key+'"]');if(field)field.value=value;});
+      confirmButton.disabled=true;confirmButton.textContent="با تأیید پزشک به جدول افزوده شد";
+    });
+    review.appendChild(confirmButton);
+  }
+  $("reportAnalyzePci").addEventListener("click",reportRenderPciReview);
   function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));$("reportDictation").value="";reportSpeakPrompt();}
   $("reportStart").addEventListener("click",reportStart);
   $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
