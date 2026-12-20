@@ -1055,7 +1055,7 @@
     const fields=[];
     unique.forEach((hit,index)=>{
       const next=unique[index+1];
-      const rawValue=text.slice(hit.end,next?next.start:text.length).replace(/^[\\s:：=—-]+|[\\s،,;؛.]+$/g,"").trim();
+      const rawValue=text.slice(hit.end,next?next.start:text.length).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();
       if(!rawValue)return;
       counts[hit.key]=(counts[hit.key]||0)+1;
       fields.push({key:hit.key,label:hit.label,value:rawValue});
@@ -1063,7 +1063,7 @@
     if(Object.values(counts).some(count=>count>1))return {ok:false,reason:"برای یک فیلد بیش از یک مقدار بیان شده است؛ لطفاً هر فیلد را فقط یک بار و واضح اعلام کنید."};
     const age=fields.find(field=>field.key==="age");
     if(age){
-      const numbers=[...age.value.matchAll(/\\d+(?:\\.\\d+)?/g)].map(match=>Number(match[0]));
+      const numbers=[...age.value.matchAll(/\d+(?:\.\d+)?/g)].map(match=>Number(match[0]));
       if(numbers.length!==1||!Number.isInteger(numbers[0])||numbers[0]<0||numbers[0]>120)return {ok:false,reason:"سن باید به صورت یک عدد صحیح از صفر تا ۱۲۰ اعلام شود."};
       age.value=String(numbers[0]);
     }
