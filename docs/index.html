@@ -173,7 +173,7 @@
     const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
     if(!q){panel.hidden=true;return;}
 
-    panel.hidden=false;$("currentQuestion").textContent=correctPersianPrompt(q.prompt);choices.replaceChildren();entry.hidden=true;input.value="";
+    panel.hidden=false;const visiblePrompt=q.type==="dominance"?"غلبهٔ سیستم کرونری راست است یا چپ؟":q.prompt;$("currentQuestion").textContent=correctPersianPrompt(visiblePrompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
     else if(q.type==="occlusionAge"){add("بیش از سه ماه","over3months");add("کمتر از سه ماه","under3months");add("نامشخص","unknown");}
