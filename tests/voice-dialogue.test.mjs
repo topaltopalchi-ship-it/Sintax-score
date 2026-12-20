@@ -216,3 +216,17 @@ assert.match(main, /reportActive=true;reportModeSelected=true/,
   "Selecting report mode persists a report-mode flag for post-dictation voice commands.");
 assert.match(main, /reportActive=false;reportModeSelected=false/,
   "Clearing the report resets the report-mode flag.");
+
+const pciReviewStart = main.indexOf("function reportRenderPciReview");
+const pciReviewEnd = main.indexOf('$("reportAnalyzePci").addEventListener', pciReviewStart);
+assert.ok(pciReviewStart >= 0 && pciReviewEnd > pciReviewStart,
+  "PCI review UI exists as a distinct preview-and-confirm stage.");
+const pciReviewSource = main.slice(pciReviewStart, pciReviewEnd);
+assert.match(pciReviewSource, /پیش‌نمایش پیشنهادی؛ هنوز در جدول ثبت نشده است/,
+  "Parsed PCI values are explicitly presented as an uncommitted preview.");
+const pciConfirmIndex = pciReviewSource.indexOf('confirm("آیا تمام مقادیر نمایش‌داده‌شده را تأیید می‌کنید؟');
+const pciInsertIndex = pciReviewSource.indexOf("reportAddPciRow()");
+assert.ok(pciConfirmIndex >= 0 && pciInsertIndex > pciConfirmIndex,
+  "A PCI row cannot be added before the physician confirms the preview.");
+assert.match(pciReviewSource, /confirmButton\.disabled=true/,
+  "The PCI preview confirmation button is disabled after successful insertion to prevent duplicate rows.");
