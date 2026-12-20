@@ -50,6 +50,11 @@
 .segment-map-hotspot:focus{outline:none;stroke:#0b8f82;stroke-width:3}
 .syntax-segment-map .segment-picker-heading{margin-bottom:7px}
 @media(max-width:600px){.syntax-segment-map{position:static;grid-row:auto}.syntax-segment-map-frame{width:100%}}
+
+.segment-table-row{grid-template-columns:38px minmax(0,1fr) 42px 22px}
+.segment-table-row .segment-checkbox{width:17px;height:17px;border:2px solid #91a1b5;border-radius:4px;display:inline-grid;place-items:center;justify-self:center;background:#081525}
+.segment-table-row.selected .segment-checkbox{background:#17bda6;border-color:#17bda6}
+.segment-table-row.selected .segment-checkbox::after{content:"✓";font-size:13px;font-weight:900;color:#061a20;line-height:1}
 </style>
 </head>
 <body>
@@ -218,7 +223,7 @@
       let lastGroup="";
       applicableRows.forEach(([group,name,seg])=>{
         if(group!==lastGroup){const g=document.createElement("div");g.className="segment-group-label";g.textContent=group;table.appendChild(g);lastGroup=group;}
-        const row=document.createElement("button");row.type="button";row.className="segment-table-row";row.dataset.segment=seg;row.setAttribute("aria-pressed","false");row.innerHTML='<span>'+group+'</span><span>'+name+'</span><b>'+seg+'</b>';table.appendChild(row);
+        const row=document.createElement("button");row.type="button";row.className="segment-table-row";row.dataset.segment=seg;row.setAttribute("aria-pressed","false");row.innerHTML='<span>'+group+'</span><span>'+name+'</span><b>'+seg+'</b><span class="segment-checkbox" aria-hidden="true"></span>';table.appendChild(row);
       });
       const selectedLabel=document.createElement("div");selectedLabel.className="segment-selected-label";selectedLabel.textContent="سگمنت‌های انتخاب‌شده: هیچ‌کدام";
       panel.append(heading,map,table,selectedLabel);choices.appendChild(panel);
