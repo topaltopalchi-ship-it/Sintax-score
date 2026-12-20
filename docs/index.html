@@ -168,6 +168,7 @@
   const recentFinalTranscripts = new Map();
   let sessionActive = false, modeSelectionPending = false, questionIndex = -1, questions = [], answers = {};
   let pendingAnswerTimer = null, pendingAnswerQuestion = null, pendingAnswerText = "";
+  let activeSegmentPicker = null;
   let ttsReadyPromise = null;
   const yesWords = ["بله", "آره", "بلی", "yes"];
   const noWords = ["خیر", "نه", "نخیر", "no"];
@@ -187,6 +188,7 @@
     try { recognition.stop(); } catch (_) {}
   }
   function renderQuestion(q) {
+    activeSegmentPicker = null;
     const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
     if(!q){panel.hidden=true;return;}
 
@@ -230,6 +232,7 @@
         panel.querySelectorAll("[data-segment]").forEach(el=>{const on=selected.has(el.dataset.segment);el.classList.toggle("selected",on);if(el.tagName==="BUTTON")el.setAttribute("aria-pressed",String(on));});
         selectedLabel.textContent="سگمنت‌های انتخاب‌شده: "+(selected.size?[...selected].join("، "):"هیچ‌کدام");
       }
+      activeSegmentPicker = {q, selected, sync};
       panel.querySelectorAll("[data-segment]").forEach(el=>el.addEventListener("click",()=>{const seg=el.dataset.segment;if(selected.has(seg))selected.delete(seg);else selected.add(seg);sync();}));
       if(q.key==="diffuseDiseaseSegments") add("هیچ‌کدام","هیچ‌کدام");
       const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت سگمنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لطفاً حداقل یک سگمنت را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
@@ -254,6 +257,22 @@
     }
     if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
     status("پاسخ شنیده شد: «" + part + "»؛ در حال بررسی…");
+    if(q.type==="segments"){
+      const command=normalizeSpeech(part).toLowerCase().replace(/[\\u200c\\u200fـ]/g," ").replace(/\\s+/g," ").trim();
+      const picker=activeSegmentPicker;
+      if(!picker||picker.q!==q){status("جدول و نقشهٔ سگمنت در دسترس نیست؛ لطفاً سؤال را دوباره باز کنید.");return;}
+      if(/^(ثبت|ثبت سگمنت|ثبت سگمنت ها|ثبت سگمنتها|تمام|تموم|پایان|ادامه)$/.test(command)){
+        if(picker.selected.size) submitAnswer(q,[...picker.selected].join(", "));
+        else status("ابتدا شمارهٔ سگمنت را بگویید یا روی نقشه لمس کنید.");
+        return;
+      }
+      const parsed=interpretAnswer(q,pendingAnswerText);
+      if(parsed===null){status("شمارهٔ سگمنت تشخیص داده نشد؛ شماره را واضح بگویید یا روی نقشه لمس کنید.");return;}
+      String(parsed).split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>picker.selected.add(x));
+      picker.sync();
+      status("سگمنت‌های گفته‌شده ثبت موقت شدند. می‌توانید سگمنت دیگری بگویید یا لمس کنید؛ برای پایان بگویید «ثبت سگمنت‌ها» یا دکمهٔ ثبت را لمس کنید.");
+      return;
+    }
     if(q.type==="vessels"){
       const command=normalizeSpeech(part).toLowerCase().replace(/[\u200c\u200fـ]/g," ").trim();
       if(/^(ثبت|ثبت رگ|ثبت رگ ها|ثبت رگها|تمام|تموم|پایان|ادامه)$/i.test(command)){
