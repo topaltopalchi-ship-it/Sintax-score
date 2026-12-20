@@ -161,6 +161,17 @@ assert.match(main, /data-segment="14a" data-from="cx-pl-2"/,
 assert.match(main, /data-segment="14b" data-from="cx-pl-3"/,
   "Posterolateral segment 14b is a separate side branch, not a continuation of 14a.");
 
+assert.match(main, /data-segment="12a"[^>]+d="M52 76/,
+  "OM1 originates on the proximal LCX parent course.");
+assert.match(main, /data-segment="12b"[^>]+d="M46 94/,
+  "OM2 originates farther down the LCX parent course.");
+assert.match(main, /data-segment="14"[^>]+d="M48 145/,
+  "Left posterolateral segment 14 originates on distal LCX.");
+assert.match(main, /data-segment="14a"[^>]+d="M62 177/,
+  "Left posterolateral segment 14a originates on distal LCX.");
+assert.match(main, /data-segment="14b"[^>]+d="M82 198/,
+  "Left posterolateral segment 14b originates on distal LCX.");
+
 
 
 assert.match(main, /\["RCA","Posterior descending \(PDA\)","4"\]/, "The table includes right PDA segment 4.");
