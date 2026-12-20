@@ -227,6 +227,15 @@
   function acceptAnswer(q,answer){
 
     answers[q.key]=answer;
+    if(/^lesion\\d+_segments$/.test(q.key)){
+      const prefix=q.key.replace("_segments","");
+      const chosen=String(answer).split(",").map(x=>x.trim()).filter(Boolean);
+      if(answers[prefix+"_totalOcclusion"]==="بله" && chosen.length>1){
+        delete answers[q.key];
+        const p="بَرایِ اِنْسِدادِ کامِل، فَقَط سِگْمِنْتِْ مَحَلِ شُروعِ اِنْسِداد را اِنْتِخاب کُنید؛ سِگْمِنْتْ‌هایِ پَس اَز اِنْسِداد را اِنْتِخاب نَکُنید.";
+        q.prompt=p;renderQuestion(q);speakPrompt(p);return;
+      }
+    }
     if(q.key.endsWith("_totalOcclusion")&&answer==="بله"){
       const sk=q.key.replace("_totalOcclusion","_segments");
       const segs=(answers[sk]||"").split(",").map(x=>x.trim()).filter(Boolean);
