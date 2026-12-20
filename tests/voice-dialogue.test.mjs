@@ -28,6 +28,22 @@ assert.match(main, /سیستم کرونری چپ ـ چپ‌غالب/, "The map i
 assert.match(main, /segment-diagram-grid/, "The four diagrams are arranged in a responsive grid.");
 assert.match(main, /markers\.map\(\(\[seg,x,y\]\)/, "Each of the four SVG diagrams renders its own selectable segment markers.");
 assert.match(main, /\["15",94,203\]/, "The left-dominant left coronary diagram includes PDA segment 15.");
+
+const rcaLeftStart = main.indexOf('const rcaLeft=diagram');
+const leftRightStart = main.indexOf('const leftRight=diagram');
+const leftLeftStart = main.indexOf('const leftLeft=diagram');
+const diagramRenderStart = main.indexOf('map.innerHTML', leftLeftStart);
+assert.ok(rcaLeftStart >= 0 && leftRightStart > rcaLeftStart && leftLeftStart > leftRightStart && diagramRenderStart > leftLeftStart,
+  "All four dominance-specific coronary diagrams are present in order.");
+const rcaLeftSource = main.slice(rcaLeftStart, leftRightStart);
+const leftRightSource = main.slice(leftRightStart, leftLeftStart);
+const leftLeftSource = main.slice(leftLeftStart, diagramRenderStart);
+assert.doesNotMatch(rcaLeftSource, /data-segment="(?:4|16|16a|16b|16c)"/,
+  "Left-dominant RCA diagram does not display right-dominant PDA or posterolateral segments.");
+assert.doesNotMatch(leftRightSource, /data-segment="15"/,
+  "Right-dominant left coronary diagram does not display left-dominant PDA segment 15.");
+assert.match(leftLeftSource, /data-segment="15"/,
+  "Left-dominant left coronary diagram displays PDA segment 15.");
 assert.match(main, /\["4",126,199\]/, "The right-dominant RCA diagram includes PDA segment 4.");
 assert.match(main, /\["16",158,128\]/, "The right-dominant RCA diagram includes posterolateral segment 16.");
 assert.match(main, /\["16a",192,167\]/, "The right-dominant RCA diagram includes segment 16a.");
