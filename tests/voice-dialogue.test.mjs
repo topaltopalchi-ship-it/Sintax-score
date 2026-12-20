@@ -33,6 +33,13 @@ assert.match(main, /\["16",158,128\]/, "The right-dominant RCA diagram includes 
 assert.match(main, /\["16a",192,167\]/, "The right-dominant RCA diagram includes segment 16a.");
 assert.match(main, /\["16b",220,139\]/, "The right-dominant RCA diagram includes segment 16b.");
 assert.match(main, /\["16c",210,93\]/, "The right-dominant RCA diagram includes segment 16c.");
+assert.match(main, /\["1",46,16\]/, "RCA segment 1 marker is placed on its proximal vessel path.");
+assert.match(main, /\["16",158,128\]/, "RCA segment 16 marker is placed on its posterolateral path.");
+assert.match(main, /\["16b",220,139\]/, "RCA segment 16b marker is placed on its branch path.");
+assert.match(main, /\["5",31,21\]/, "Left main segment 5 marker is placed on its vessel path.");
+assert.match(main, /\["6",91,44\]/, "LAD segment 6 marker is placed on its vessel path.");
+assert.match(main, /\["12b",70,131\]/, "OM segment 12b marker is placed on its vessel path.");
+assert.match(main, /\["13",49,151\]/, "LCX segment 13 marker is placed on its vessel path.");
 assert.match(main, /className="syntax-segment-map"/, "The picker includes a coronary segment map.");
 assert.match(main, /شمارهٔ سگمنت‌ها را با صدا اعلام کنید/, "The segment question explicitly offers voice selection.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice and touch selections share the same active segment set.");
