@@ -241,7 +241,7 @@
     const lesion = key.match(/^lesion(\d+)_/);
     const n = lesion ? lesion[1] : "";
     const spoken = {
-      dominance: "مَنْشَأِ PDA؛ آر سی اِی یا اِل سی اِکس؟",
+      dominance: "سیستِمِ کُرونِری، راست‌غالِب اَست یا چَپ‌غالِب؟",
       serialLesionsPresent: "ضایِعاتِ سِریال وجود دارد؟",
       serialLesionsGrouped: "فاصِلِهٔ ضایِعاتِ سِریال کَمْتَر اَز سَه قُطرِ مَرْجَع اَست؟",
       lesionCount: "چَند ضایِعه؟",
@@ -369,7 +369,7 @@
   }
   function buildQuestions(lesionCount) {
     questions = [
-      { key: "dominance", prompt: "منشأ PDA؛ RCA یا LCX؟", type: "dominance" },
+      { key: "dominance", prompt: "غلبهٔ سیستم کرونری راست است یا چپ؟", type: "dominance" },
       { key: "serialLesionsPresent", prompt: "ضایعات سریال وجود دارد؟", type: "yesno" },
       { key: "serialLesionsGrouped", prompt: "فاصله ضایعات سریال کمتر از ۳ قطر مرجع است؟", type: "yesno", parent: "serialLesionsPresent" },
       { key: "lesionCount", prompt: "چند ضایعه؟", type: "count" }
