@@ -261,7 +261,7 @@
       const count=Number(answer);
       const priorCount=selected.slice(0,currentIndex).reduce((sum,name)=>sum+Number(answers["vesselCount_"+name]||0),0);
       const isLast=currentIndex===selected.length-1;
-      addLesionQuestions([{vessel,count}],priorCount,!isLast);
+      addLesionQuestions([{vessel,count}],priorCount,isLast);
       answers.lesionCount=String(priorCount+count+(isLast?0:selected.slice(currentIndex+1).reduce((sum,name)=>sum+Number(answers["vesselCount_"+name]||0),0)));
       if(!isLast){
         const next=selected[currentIndex+1];
