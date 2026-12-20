@@ -203,6 +203,15 @@ assert.equal(reportParsePciUtterance("Proximal LAD balloon 2 x 15 and balloon 2.
 assert.equal(reportParsePciUtterance("Proximal LAD without any device measurements").ok, false,
   "A vessel name without a labeled PCI measurement is not accepted.");
 
+const parsedFullPci = reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; stent 3 x 18; پس اتساع: انجام شد؛ ابزارهای دیگر: IVUS؛ نتیجه نهایی: TIMI 3 و بدون عارضه");
+assert.equal(parsedFullPci.ok, true, "A clearly labeled PCI utterance with post-dilation, additional devices and outcome is accepted.");
+assert.equal(parsedFullPci.values.postDilation, "انجام شد", "Post-dilation details are extracted into the PCI preview.");
+assert.equal(parsedFullPci.values.otherDevices, "IVUS", "Additional devices are extracted into the PCI preview.");
+assert.equal(parsedFullPci.values.outcome, "TIMI 3 و بدون عارضه", "Final result and complications are extracted into the PCI preview.");
+assert.equal(reportParsePciUtterance("Proximal LAD balloon 2.5 x 15; پس اتساع: انجام شد؛ پس اتساع: انجام نشد").ok, false,
+  "Repeated conflicting post-dilation notes are rejected as ambiguous.");
+
+
 assert.match(main, /reportCommand\.includes\("تحلیل pci"\)/, "The report dialogue accepts a spoken command to analyze PCI dictation.");
 assert.match(main, /reportCommand\.includes\("تحلیل نتایج"\)/, "The report dialogue accepts a spoken command to analyze angiographic findings.");
 assert.match(main, /reportCommand\.includes\("پرینت کن"\)/, "The report dialogue accepts a spoken print command.");
