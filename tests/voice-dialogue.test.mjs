@@ -341,3 +341,9 @@ const sectionReviewPosition = main.indexOf("function reportRenderSectionReview")
 const missingStartPosition = main.indexOf("reportStartMissingSectionFields(section.key)", sectionReviewPosition);
 assert.ok(missingStartPosition > sectionReviewPosition,
   "Missing-field questions start only after the physician approves the extracted section preview.");
+
+const approvedReviewStart = main.indexOf("button.addEventListener(\"click\",()=>{", main.indexOf("function reportRenderSectionReview"));
+const preserveTranscriptPosition = main.indexOf("reportSaveSection();", approvedReviewStart);
+const beginMissingFollowupPosition = main.indexOf("reportStartMissingSectionFields(section.key)", approvedReviewStart);
+assert.ok(approvedReviewStart >= 0 && preserveTranscriptPosition > approvedReviewStart && beginMissingFollowupPosition > preserveTranscriptPosition,
+  "The original dictated section is saved before the follow-up question clears the dictation box.");
