@@ -293,7 +293,12 @@
         else status("ابتدا نام رگ یا رگ‌های درگیر را بگویید.");
         return;
       }
-      status("رگ شنیده شد. نام رگ بعدی را هم بگویید؛ برای پایان بگویید «ثبت رگ‌ها» یا دکمهٔ ثبت را لمس کنید. تا آن زمان به سؤال بعدی نمی‌روم.");
+      status("رگ یا رگ‌های گفته‌شده دریافت شد؛ پس از مکث کوتاه، خودکار ثبت می‌شود. برای ثبت فوری می‌توانید بگویید «ثبت رگ‌ها».");
+      pendingAnswerTimer=window.setTimeout(()=>{
+        const text=pendingAnswerText, target=pendingAnswerQuestion;
+        pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
+        if(target && questions[questionIndex]===target) submitAnswer(target,text);
+      },2000);
       return;
     }
     pendingAnswerTimer=window.setTimeout(()=>{
