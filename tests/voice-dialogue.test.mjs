@@ -141,7 +141,7 @@ assert.match(main, /function reportAskNextDetail\(/, "Missing vessel details are
 assert.match(main, /function reportCommitDetail\(/, "A separate handler parses and commits each follow-up answer.");
 assert.match(main, /if\(reportDetailPending\)\{/, "Follow-up speech is intercepted before general report dictation.");
 assert.match(main, /reportDetailBuffer\+=\(reportDetailBuffer\?" ":""\)\+heard/, "The spoken follow-up answer is buffered separately from the main findings transcript.");
-assert.match(main, /id="reportSubmitDetail"/, "The physician can submit a typed follow-up answer.");
+assert.match(html, /id="reportSubmitDetail"/, "The physician can submit a typed follow-up answer.");
 assert.match(main, /reportAskNextDetail\(\);/, "The workflow advances to the next missing detail after confirmation.");
 
 assert.match(main, /candidate\.index\+field\.suffix/, "Missing detail checks are scoped to the confirmed vessel row.");
