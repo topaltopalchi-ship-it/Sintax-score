@@ -953,18 +953,30 @@
     $("reportDictation").value=reportTranscripts.patient||"";
     reportSpeakPrompt();$("reportDictation").focus();
   }
+  function reportIsExplicitAllNormal(raw){
+    const normalized=String(raw||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200cـ]/g," ").replace(/[.!؟،؛]/g," ").replace(/\s+/g," ").trim();
+    const exclusion=/(به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|except for|other than)/i.test(normalized);
+    const lesionMention=/(تنگی|ضایعه|استنوز|stenosis|lesion|occlusion|انسداد|درگیری)/i.test(normalized);
+    const explicitAllNormal=/^(?:(?:تمام|همه|کلیه)\s+(?:عروق|رگ(?:ها)?)(?:\s+کرونری)?\s+(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|(?:عروق|رگ(?:ها)?)\s+(?:کرونری\s+)?(?:همگی\s+)?(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|all\s+(?:coronary\s+)?(?:arteries|vessels)\s+(?:are\s+)?normal)$/i.test(normalized);
+    return explicitAllNormal&&!exclusion&&!lesionMention;
+  }
   function reportSaveSection(){
     const section=reportSections[reportSectionIndex],text=$("reportDictation").value.trim();
     if(!text)return;
     reportTranscripts[section.key]=text;
     if(section.key==="findings"){
-      const normalized=text.toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u200cـ]/g," ").replace(/[.!؟،؛]/g," ").replace(/\s+/g," ").trim();
-      const exclusion=/(به جز|بجز|به استثنا|به غیر از|غیر از|مگر|except|except for|other than)/i.test(normalized);
-      const lesionMention=/(تنگی|ضایعه|استنوز|stenosis|lesion|occlusion|انسداد|درگیری)/i.test(normalized);
-      const explicitAllNormal=/^(?:(?:تمام|همه|کلیه)\s+(?:عروق|رگ(?:ها)?)(?:\s+کرونری)?\s+(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|(?:عروق|رگ(?:ها)?)\s+(?:کرونری\s+)?(?:همگی\s+)?(?:کاملا\s+)?(?:نرمال|طبیعی)(?:\s+(?:هستند|است|می باشند|میباشند))?|all\s+(?:coronary\s+)?(?:arteries|vessels)\s+(?:are\s+)?normal)$/i.test(normalized);
-      if(explicitAllNormal&&!exclusion&&!lesionMention){
-        document.querySelectorAll("[data-vessel$='-stenosis']").forEach(input=>input.value="NL");
-        $("reportSectionStatus").textContent="عبارت صریح «تمام عروق طبیعی هستند» تشخیص داده شد؛ فقط ستون درصد تنگی همه ردیف‌ها NL شد. لطفاً صحت این ثبت را بازبینی کنید.";
+      if(reportIsExplicitAllNormal(text)){
+        const stenosisInputs=[...document.querySelectorAll("[data-vessel$='-stenosis']")];
+        const conflicts=stenosisInputs.filter(input=>input.value.trim()&&input.value.trim().toUpperCase()!=="NL");
+        const question=conflicts.length
+          ?"عبارت «تمام عروق طبیعی هستند» بیان شده است، اما برای "+conflicts.length+" ردیف مقدار قبلی وجود دارد. آیا پزشک تأیید می‌کند همه مقادیر قبلی با NL جایگزین شوند؟"
+          :"آیا پزشک تأیید می‌کند درصد تنگی تمام ردیف‌های عروق در فرم با NL ثبت شود؟";
+        if(confirm(question)){
+          stenosisInputs.forEach(input=>input.value="NL");
+          $("reportSectionStatus").textContent="با تأیید پزشک، فقط ستون درصد تنگی ردیف‌های موجود در فرم با NL تکمیل شد؛ سایر جزئیات تغییر نکردند.";
+        }else{
+          $("reportSectionStatus").textContent="ثبت NL انجام نشد؛ مقادیر قبلی حفظ شدند. در صورت نیاز، جدول عروق را دستی بازبینی کنید.";
+        }
       }else{
         $("reportSectionStatus").textContent="متن نتایج ذخیره شد؛ هیچ درصد تنگی یا مشخصه ضایعه‌ای به‌صورت خودکار حدس زده نشد. لطفاً جدول عروق را با گفته پزشک تکمیل و تطبیق دهید.";
       }
