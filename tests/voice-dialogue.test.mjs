@@ -134,14 +134,25 @@ const expectedLeftTopology = [
   ["5","left-ostium","lm-junction"],["6","lm-junction","lad-mid"],["7","lad-mid","lad-distal"],
   ["8","lad-distal","apex"],["9","lad-mid","diag-1"],["9a","lad-mid","diag-1a"],
   ["10","lad-distal","diag-2"],["10a","lad-distal","diag-2a"],["11","lm-junction","cx-junction"],
-  ["12","lm-junction","ramus"],["12a","cx-junction","om-1"],["12b","cx-junction","om-2"],
-  ["13","cx-junction","cx-crux"],["14","cx-crux","left-pl"],["14a","left-pl","left-pl-a"],
-  ["14b","left-pl-a","left-pl-b"]
+  ["12","lm-junction","ramus"],["12a","cx-mid-1","om-1"],["12b","cx-mid-2","om-2"],
+  ["13","cx-junction","cx-crux"],["14","cx-pl-1","left-pl"],["14a","cx-pl-2","left-pl-a"],
+  ["14b","cx-pl-3","left-pl-b"]
 ];
 assert.deepEqual(diagramPathTopology("leftRight"), expectedLeftTopology,
   "Right-dominant left coronary paths preserve LM, LAD, diagonal, circumflex and obtuse-marginal branches.");
 assert.deepEqual(diagramPathTopology("leftLeft"), [...expectedLeftTopology,["15","cx-crux","left-pda"]],
   "Left dominance adds PDA segment 15 from the distal circumflex crux.");
+
+assert.match(main, /data-segment="12a" data-from="cx-mid-1"/,
+  "Obtuse marginal segment 12a branches from the proximal circumflex course.");
+assert.match(main, /data-segment="12b" data-from="cx-mid-2"/,
+  "Obtuse marginal segment 12b branches farther along the circumflex course.");
+assert.match(main, /data-segment="14" data-from="cx-pl-1"/,
+  "Posterolateral segment 14 branches from the distal circumflex trunk.");
+assert.match(main, /data-segment="14a" data-from="cx-pl-2"/,
+  "Posterolateral segment 14a is a separate side branch, not a continuation of 14.");
+assert.match(main, /data-segment="14b" data-from="cx-pl-3"/,
+  "Posterolateral segment 14b is a separate side branch, not a continuation of 14a.");
 
 
 
