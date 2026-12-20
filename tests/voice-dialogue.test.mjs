@@ -71,8 +71,11 @@ assert.match(main, /choice\.includes\("گزارش"\)/,
   "Speech can select the report path.");
 assert.match(main, /function renderModeChoice\(/,
   "The mode question is also available as on-screen buttons.");
-assert.match(main, /مسیر گزارش پزشکی هنوز در این نسخه پیاده‌سازی نشده است/,
-  "The unfinished report workflow is disclosed honestly.");
+assert.match(main, /const reportSections=/, "The five-part angiography report dialogue is available.");
+assert.match(main, /reportTranscripts\[section.key\]=text/, "Each section preserves the physician original dictation.");
+assert.match(main, /هیچ درصد تنگی یا مشخصه ضایعه‌ای به‌صورت خودکار حدس زده نشد/, "Uncertain lesion details are never guessed into structured fields.");
+assert.match(main, /explicitAllNormal&&!exclusion&&!lesionMention/, "All-vessels-normal is applied only to an explicit unqualified normal statement.");
+assert.match(main, /reportStart\(\);status\("گزارش آنژیوگرافی فعال شد/, "The report mode launches the five-section report workflow.");
 assert.match(main, /const first=selected\[0\]/, "Ask only the first selected vessel count initially.");
 assert.match(main, /addLesionQuestions\(\[\{vessel,count\}\],priorCount,isLast\)/,
   "Complete lesions for the current vessel before asking the next vessel.");
