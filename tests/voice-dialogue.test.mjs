@@ -311,6 +311,22 @@ assert.deepEqual(parsedRecommendationFields.fields.map(field => [field.key, fiel
   ["result", "CAD دو رگی"], ["recommendation", "بررسی برای CABG"]
 ], "Result and physician recommendation are extracted separately without generating a recommendation.");
 
+const parsedOtherData = reportParseSectionFields("findings",
+  "Dominancy: right; LVEF: 55%; LV Size: normal; MR Severity: mild; Regional Wall motion abnormality: none; LV (preangio): 120/10; Aorta: normal");
+assert.deepEqual(parsedOtherData.fields.map(field => [field.key, field.value]), [
+  ["dominancy", "right"], ["lvef", "55%"], ["lvSizeOther", "normal"],
+  ["mrSeverity", "mild"], ["rwma", "none"], ["lvPreangio", "120/10"], ["aorta", "normal"]
+], "All seven Other Data fields are extracted by explicit labels for physician review.");
+
+assert.match(main, /findings:\s*\[\s*\{key:"dominancy"/,
+  "The findings section has explicit missing-field specifications for Other Data.");
+assert.match(main, /reportParseSectionFields\("findings",raw\)/,
+  "The findings review parses Other Data separately from stenosis candidates.");
+assert.match(main, /آیا مقادیر نمایش‌داده‌شده در بخش Other Data را تأیید می‌کنید\؟/,
+  "Other Data values require explicit physician confirmation before transfer.");
+assert.match(main, /reportStartMissingSectionFields\("findings"\)/,
+  "After confirmation, only still-empty Other Data fields enter the adaptive follow-up queue.");
+
 
 const missingFollowupStart = main.indexOf("function reportAskNextMissingSectionField");
 const missingFollowupEnd = main.indexOf("function reportRenderSectionReview", missingFollowupStart);
