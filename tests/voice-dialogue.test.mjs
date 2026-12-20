@@ -108,6 +108,24 @@ assert.ok(totalOcclusion >= 0 && totalOcclusion < stenosis && stenosis < segment
 assert.match(main, /سِگْمِنْتْ/);
 assert.match(main, /replace\(\/\\s\+\/g, " "\)/, "Persian prompt whitespace normalization uses a real whitespace regex.");
 assert.doesNotMatch(main, /تایم‌آی‌اِم‌آی صِفْر/);
+
+assert.match(html, /id="reportAnalyzeFindings"/, "The angiography findings review action is available.");
+assert.match(main, /function reportFindStenosisCandidates/, "Finding extraction uses a dedicated conservative parser.");
+assert.match(main, /آیا پزشک تأیید می‌کند/, "No stenosis suggestion is written without explicit physician confirmation.");
+assert.match(main, /if\(input\.value\.trim\(\)&&!confirm/, "Existing stenosis values require replacement confirmation.");
+
+const parserStart = main.indexOf("const reportVesselAliases=");
+const parserEnd = main.indexOf("function reportRenderFindingsReview", parserStart);
+assert.ok(parserStart >= 0 && parserEnd > parserStart, "The review parser is present.");
+const { reportFindStenosisCandidates } = new Function(main.slice(parserStart, parserEnd) + "; return { reportFindStenosisCandidates };")();
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% stenosis").map(x => [x.name, x.percent]), [["Proximal LAD", 70]]);
+assert.deepEqual(reportFindStenosisCandidates("Mid RCA 80 percent stenosis").map(x => [x.name, x.percent]), [["Mid RCA", 80]]);
+assert.deepEqual(reportFindStenosisCandidates("Proximal LCX ۷۵ درصد").map(x => [x.name, x.percent]), [["Proximal LCX", 75]]);
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Mid RCA 80%"), [], "Ambiguous multi-vessel statements are not auto-split.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 120%"), [], "Out-of-range percentages are rejected.");
+assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% except"), [], "Exception wording suppresses suggestions.");
+assert.deepEqual(reportFindStenosisCandidates("LAD lesion without a stated percentage"), [], "Missing percentages are never inferred.");
+
 console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
