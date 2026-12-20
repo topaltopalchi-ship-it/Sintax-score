@@ -98,6 +98,7 @@ assert.match(main, /قُطرِ " \+ vesselName/,
   "Spoken vessel diameter prompt identifies the selected vessel.");
 
 assert.match(main, /answers\[lesionPrefix\+"totalOcclusion"\]==="بله"/);
+assert.match(main, /q\.key\.endsWith\("_stenosisPercent"\) && answers\[lesionPrefix\+"totalOcclusion"\]==="بله"\) continue/, "A total occlusion skips the ordinary stenosis percentage question.");
 assert.match(main, /if\(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\)\)/, "A CTO may only select its starting segment.");
 
 const totalOcclusion = main.indexOf('questions.push({ key: k + "totalOcclusion"');
