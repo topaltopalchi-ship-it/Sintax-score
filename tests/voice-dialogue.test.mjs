@@ -331,6 +331,10 @@ assert.match(main, /آیا مقادیر نمایش‌داده‌شده در بخ
   "Other Data values require explicit physician confirmation before transfer.");
 assert.match(main, /reportStartMissingSectionFields\("findings"\)/,
   "After confirmation, only still-empty Other Data fields enter the adaptive follow-up queue.");
+assert.match(main, /پرسش خانه‌های خالی Other Data/,
+  "When no Other Data values are parsed, the physician can explicitly start questions for the remaining empty fields.");
+assert.match(main, /if\(!otherData\.ok\|\|!otherData\.fields\.length\)/,
+  "The missing-field fallback is available both for an empty parse and an ambiguous parse.");
 
 
 const missingFollowupStart = main.indexOf("function reportAskNextMissingSectionField");
