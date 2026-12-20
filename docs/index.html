@@ -257,7 +257,7 @@
     if(pendingAnswerTimer) window.clearTimeout(pendingAnswerTimer);
     status("پاسخ شنیده شد: «" + part + "»؛ در حال بررسی…");
     if(q.type==="segments"){
-      const command=normalizeSpeech(part).toLowerCase().replace(/[\\u200c\\u200fـ]/g," ").replace(/\\s+/g," ").trim();
+      const command=normalizeSpeech(part).toLowerCase().replace(/[\u200c\u200fـ]/g," ").replace(/\s+/g," ").trim();
       const picker=activeSegmentPicker;
       if(!picker||picker.q!==q){status("جدول و نقشهٔ سگمنت در دسترس نیست؛ لطفاً سؤال را دوباره باز کنید.");return;}
       if(/^(ثبت|ثبت سگمنت|ثبت سگمنت ها|ثبت سگمنتها|تمام|تموم|پایان|ادامه)$/.test(command)){
