@@ -38,7 +38,7 @@ assert.match(main, /Keep every segment selectable regardless of dominance/, "Dom
 assert.doesNotMatch(main, /allowed\.delete\("15"\)|allowed\.delete\("16c"\)/, "No coronary segment is removed from the voice choices by dominance.");
 assert.match(main, /ثبت سگمنت‌ها/, "The doctor can confirm combined voice and touch segment selections by voice.");
 
-assert.match(main, /یا روی شماره‌ها در جدول و نقشه لمس کنید/, "The segment question explicitly offers touch selection.");
+assert.match(main, /یا روی نشانگرها لمس کنید/, "The four coronary diagrams explicitly offer touch selection.");
 assert.match(main, /replace\(\/\(\?:نه\|نُه\)\\s\*\(\?:آ\|اِی\|ای\)\/g, "9a"\)/, "Speech input recognizes the spoken 9a segment.");
 
 assert.match(main, /data-segment="15"/, "The map includes left-dominant PDA segment 15.");
