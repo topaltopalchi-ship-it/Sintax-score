@@ -318,6 +318,11 @@ assert.deepEqual(parsedOtherData.fields.map(field => [field.key, field.value]), 
   ["mrSeverity", "mild"], ["rwma", "none"], ["lvPreangio", "120/10"], ["aorta", "normal"]
 ], "All seven Other Data fields are extracted by explicit labels for physician review.");
 
+const parsedOtherIndication = reportParseSectionFields("equipment", "Other indication: suspected coronary disease");
+assert.deepEqual(parsedOtherIndication.fields.map(field => [field.key, field.value]), [
+  ["indicationOther", "suspected coronary disease"]
+], "The free-text Others field under Main Indication is included in equipment-section follow-up.");
+
 assert.match(main, /findings:\s*\[\s*\{key:"dominancy"/,
   "The findings section has explicit missing-field specifications for Other Data.");
 assert.match(main, /reportParseSectionFields\("findings",raw\)/,
