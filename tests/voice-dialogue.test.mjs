@@ -33,7 +33,13 @@ assert.match(main, /ثبت سگمنت‌ها/, "The doctor can confirm combined 
 assert.match(main, /یا روی شماره‌ها در جدول و نقشه لمس کنید/, "The segment question explicitly offers touch selection.");
 assert.match(main, /replace\(\/\(\?:نه\|نُه\)\\s\*\(\?:آ\|اِی\|ای\)\/g, "9a"\)/, "Speech input recognizes the spoken 9a segment.");
 
-assert.match(main, /data-segment="15"/, "The map includes segment 15.");
+assert.match(main, /data-segment="15"/, "The map includes left-dominant PDA segment 15.");
+for (const segment of ["4", "16", "16a", "16b", "16c"]) {
+  assert.match(main, new RegExp(`data-segment="${segment.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\assert.match(main, /data-segment="15"/, "The map includes segment 15.");
+assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");")}"`), `The coronary map includes segment ${segment}.`);
+  assert.match(main, new RegExp(`\\["RCA"[^\\]]*"${segment}"\\]`), `The segment table includes right-coronary branch ${segment}.`);
+}
+assert.match(main, /سگمنت‌های ۴ و ۱۶ تا ۱۶c/, "The picker explains dominance-dependent PDA and posterolateral anatomy.");
 assert.match(main, /segment-table-row/, "A numbered segment table is rendered alongside the map.");
 assert.doesNotMatch(main, /answers\.dominance==="چپ غالب"\) \["4","16"/, "Dominance does not hide unrelated segment choices.");
 
