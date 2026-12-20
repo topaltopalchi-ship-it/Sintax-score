@@ -76,7 +76,7 @@ function diagramPathTopology(name) {
 }
 
 function assertDiagramGeometryConnected(name) {
-  const start = main.indexOf(\`const \${name}=diagram(\`);
+  const start = main.indexOf(`const ${name}=diagram(`);
   const end = main.indexOf("\n      const ", start + 1);
   const source = main.slice(start, end < 0 ? undefined : end);
   const paths = [...source.matchAll(/<path data-segment="([^"]+)" data-from="([^"]+)" data-to="([^"]+)" d="([^"]+)"/g)];
@@ -88,11 +88,11 @@ function assertDiagramGeometryConnected(name) {
     const endPoint = coordinates.slice(-2).join(",");
     for (const [node, point] of [[from, startPoint], [to, endPoint]]) {
       if (nodes.has(node)) assert.equal(point, nodes.get(node),
-        \`\${name}: segment \${segment} must connect exactly at shared node \${node}.\`);
+        `${name}: segment ${segment} must connect exactly at shared node ${node}.`);
       else nodes.set(node, point);
     }
   }
-  assert.ok(paths.length > 0, \`\${name} has segment paths with explicit endpoints.\`);
+  assert.ok(paths.length > 0, `${name} has segment paths with explicit endpoints.`);
 }
 assertDiagramGeometryConnected("rcaRight");
 assertDiagramGeometryConnected("rcaLeft");
