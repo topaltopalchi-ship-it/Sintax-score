@@ -43,7 +43,7 @@ function junctionIntersectsSegments(value, segments, junctions) {
 }
 
 function junctionAllowedForDominance(value, junctions, dominance) {
-  const key = String(value || "").split(/[\\/,\\s]+/).filter(Boolean).join("/");
+  const key = String(value || "").split(/[\/,\s]+/).filter(Boolean).join("/");
   const junction = junctions.find(j => j.join("/") === key);
   const weights = SEGMENT_WEIGHTS[dominance] || {};
   return !!junction && junction.every(segment => Object.prototype.hasOwnProperty.call(weights, segment));
