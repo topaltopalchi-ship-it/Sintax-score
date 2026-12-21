@@ -634,6 +634,11 @@ assert.match(html, /id="reportCommitPatientStep"/, "The report provides a one-it
 assert.match(main, /const reportPatientSteps=\[([\s\S]*?)resident[\s\S]*?\]/, "Patient information is collected as ordered individual steps.");
 assert.match(main, /input\.value=String\(numbers\[0\]\)|input\.value=value/, "Each patient answer is immediately written into its matching form field.");
 assert.match(main, /reportCommitPatientStep\(heard,isConfirm\);return;/, "Patient speech is routed to the current field or the spoken confirmation gate.");
+assert.match(main, /let reportDetailAwaitingConfirmation=false/, "Angiography detail entry tracks spoken confirmation.");
+assert.match(main, /مقدار بلافاصله در خانه همین فیلد قرار می‌گیرد/, "Each lesion detail is inserted immediately into its dedicated table cell.");
+assert.match(main, /reportDetailAwaitingConfirmation&&isDetailConfirm/, "Lesion dialogue advances only after spoken physician confirmation.");
+assert.match(main, /else reportCommitDetail\(heard\)/, "A repeated answer can correct the current lesion cell before confirmation.");
+assert.match(main, /reportDetailAwaitingConfirmation&&isConfirm/, "Typed confirmation also advances the lesion detail dialogue.");
 assert.match(main, /پزشک می‌تواند دستی اصلاح کند/, "The clinician is told that each inserted value remains manually editable.");
 
 assert.match(html, /<input id="reportDictation" type="text"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
