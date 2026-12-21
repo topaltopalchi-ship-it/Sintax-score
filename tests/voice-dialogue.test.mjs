@@ -685,7 +685,7 @@ assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmat
 
 assert.match(main, /reportPatientStarted=false/, "Patient dictation waits for the physician to say شروع کنید.");
 assert.match(main, /بگویید شروع کن/, "The app speaks the start command aloud and accepts the informal command.");
-assert.match(main, /compactStart\.startsWith\("شروعکن"\)/, "The voice start command accepts شروع کن.");
+assert.match(main, /reportPatientStarted=true/, "After the start button, the app waits directly for the patient name.");
 assert.match(main, /منتظر فرمان صوتی «شروع کنید» هستیم/, "The app does not ask the first question before the start command.");
 assert.match(main, /function reportQueuePatientName\(heard\)/, "The complete patient name is buffered before saving.");
 assert.match(main, /reportPatientNameBuffer=\(reportPatientNameBuffer\+" "\+part\)/, "Recognition fragments are combined so first and last name are not split.");
