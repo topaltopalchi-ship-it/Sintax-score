@@ -702,3 +702,6 @@ assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "Th
 assert.match(main, /reportHandleCorrectionSpeech\(heard\)/, "The spoken correction command is intercepted before the active question handler.");
 
 assert.match(main, /reportQueuePatientField\(lastHeard\)/, "Recognized patient speech is routed directly from the microphone result into the active field.");
+
+assert.match(main, /function reportCheckSpokenOptions\(raw\)/, "Report checkbox options can be selected by speaking their names.");
+assert.match(main, /if\(reportCheckSpokenOptions\(heard\)\)return/, "Recognized checkbox names are handled before free-form report dictation.");
