@@ -237,7 +237,16 @@ assert.match(main, /Add intervention row/, "PCI row action has an English transl
 assert.match(main, /Each row represents one intervention on one vessel\/lesion/, "PCI instructions are translated into English.");
 
 assert.match(main, /function reportInferNarrativeFields\(sectionKey,raw\)/, "Free-form physician dictation has a dedicated narrative extraction layer.");
-assert.match(main, /پزشک می‌تواند توضیحات را طبیعی و پیوسته بیان کند/, "The report UI tells clinicians that natural continuous dictation is supported.");
+assert.match(html, /پزشک می‌تواند توضیحات را طبیعی و پیوسته بیان کند/, "The report UI tells clinicians that natural continuous dictation is supported.");
+assert.match(html, /تحلیل کل توضیحات و تفکیک به همه فیلدها/, "The report UI clearly offers one-pass extraction across the entire dictation.");
+assert.match(main, /Analyze full dictation and map all fields/, "The full-dictation action is localized in English.");
+const globalReviewStart=main.indexOf("function reportRenderSectionReview");
+const globalReviewEnd=main.indexOf("function reportFindStenosisCandidates",globalReviewStart);
+assert.ok(globalReviewStart>=0&&globalReviewEnd>globalReviewStart, "The all-section report review is isolated.");
+const globalReviewSource=main.slice(globalReviewStart,globalReviewEnd);
+assert.match(globalReviewSource, /Object\.keys\(reportSectionFieldSpecs\)\.forEach/, "One-pass review parses every report section from the same raw dictation.");
+assert.match(globalReviewSource, /reportFindStenosisCandidates\(raw\)/, "The same full dictation is also checked for coronary stenosis candidates.");
+assert.match(main, /\$\("reportAnalyzeSection"\)\.addEventListener\("click",reportRenderSectionReview\)/, "The full-dictation review button invokes the global parser.");
 const narrativeStart=main.indexOf("function reportInferNarrativeFields");
 const narrativeEnd=main.indexOf("\n  function reportParseSectionFields",narrativeStart);
 assert.ok(narrativeStart>=0&&narrativeEnd>narrativeStart,"Narrative extraction helper is isolated for regression tests.");
