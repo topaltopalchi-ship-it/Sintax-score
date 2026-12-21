@@ -687,8 +687,10 @@ assert.match(main, /reportPatientStarted=false/, "Patient dictation waits for th
 assert.match(main, /منتظر فرمان صوتی «شروع کنید» هستیم/, "The app does not ask the first question before the start command.");
 assert.match(main, /function reportQueuePatientName\(heard\)/, "The complete patient name is buffered before saving.");
 assert.match(main, /reportPatientNameBuffer=\(reportPatientNameBuffer\+" "\+part\)/, "Recognition fragments are combined so first and last name are not split.");
-assert.match(main, /},2000\)/, "The app allows a two-second pause to finish saying the full name.");
+assert.match(main, /},6000\)/, "The app waits six seconds after the last recognized name fragment before saving.");
 assert.match(main, /نام و نام خانوادگی اصلاح‌شده ثبت شد/, "The corrected full name replaces the original after re-listening.");
+assert.match(main, /reportPatientNameBuffer \? 350 : 120/, "Recognition restarts more gently while the patient name is still being collected.");
+assert.match(main, /پس از ۶ ثانیه مکث ثبت می‌شود/, "The interface explains the longer full-name capture pause.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /پاسخ ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود/, "Each patient answer is saved and the next question follows automatically.");
 assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
