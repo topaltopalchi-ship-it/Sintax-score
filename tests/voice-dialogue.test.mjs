@@ -723,3 +723,18 @@ assert.match(main, /function reportPersianIntegerValue\(raw\)/, "Patient code ac
 assert.match(main, /tokens\.length===6&&tokens\.every\(token=>Object\.prototype\.hasOwnProperty\.call\(digitWords,token\)\)/, "Patient code accepts six individually spoken Persian digit words.");
 assert.match(main, /let codeDigits=value\.replace\(\/\\D\/g,""\)/, "Patient code normalization accepts both numeric and spoken forms.");
 assert.match(main, /مراحل جلو نمی‌روند تا مقصد درست شود/, "Missing destination fields do not silently advance the patient dialogue.");
+
+assert.match(main, /if\(reportActive&&reportSections\[reportSectionIndex\]\?\.key!==\"patient\"&&reportCheckSpokenOptions\(lastHeard\)\)/,
+  "Finalized speech is routed directly to report checkboxes before dialogue guards can swallow it.");
+assert.match(main, /const key=input\.getAttribute\(\"data-report-check\"\)\|\|input\.value\|\|\"\"/,
+  "Checkboxes with data-report-check use that key rather than the browser default value 'on'.");
+assert.match(main, /s t e m i.*اس تی ای ام آی.*استمی/,
+  "STEMI supports letter-by-letter and Persian phonetic dictation.");
+assert.match(main, /n s t e m i.*ان اس تی ای ام آی/,
+  "NSTEMI supports letter-by-letter and Persian phonetic dictation.");
+assert.match(main, /ای تی تی مثبت.*تست ورزش مثبت/,
+  "Positive ETT supports spoken Persian names.");
+assert.match(main, /input\.dispatchEvent\(new Event\(\"input\"/,
+  "Checkbox changes emit input and change events for form state synchronization.");
+assert.match(main, /گزینه‌های قبلی حفظ شدند/,
+  "Selecting a new spoken checkbox preserves previously selected options.");
