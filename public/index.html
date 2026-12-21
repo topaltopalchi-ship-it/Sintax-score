@@ -1978,10 +1978,13 @@
     }
     if(reportDetailPending){
       const command=normalizeSpeech(heard).toLowerCase();
-      if(command.includes("ثبت پاسخ")||command==="ثبت"){reportCommitDetail(reportDetailBuffer);return;}
-      reportDetailBuffer+=(reportDetailBuffer?" ":"")+heard;
-      $("reportDictation").value=reportDetailBuffer;
-      $("reportSectionStatus").textContent="پاسخ دریافت شد؛ برای ثبت بگویید «ثبت پاسخ» یا دکمه ثبت پاسخ را لمس کنید.";
+      const isConfirm=/(تأیید می.?شود|تایید می.?شود|تأیید شد|تایید شد|درسته|درست است|confirmed|confirm)/i.test(command);
+      if(reportDetailAwaitingConfirmation&&isConfirm){
+        reportDetailAwaitingConfirmation=false;reportDetailPending.fields.shift();reportAskNextDetail();return;
+      }
+      // Each final speech answer is committed immediately to its own vessel field.
+      // Repeating a value before confirmation corrects that same field.
+      reportCommitDetail(heard);
       return;
     }
     const reportCommand=normalizeSpeech(heard).toLowerCase();if(reportModeSelected&&(reportCommand.includes("پایان گفتار")||reportCommand.includes("تفکیک مشخصات")||reportCommand.includes("تحلیل گفتار"))){$("reportAnalyzeSection").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل بخش")||reportCommand.includes("بررسی بخش"))){$("reportAnalyzeSection").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل pci")||reportCommand.includes("بررسی pci")||reportCommand.includes("تحلیل آنژیوپلاستی"))){$("reportAnalyzePci").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل نتایج")||reportCommand.includes("بررسی نتایج"))){$("reportAnalyzeFindings").click();return;}if(reportModeSelected&&(reportCommand.includes("پرینت کن")||reportCommand.includes("چاپ کن")||reportCommand.includes("چاپ گزارش"))){$("reportPrint").click();return;}
