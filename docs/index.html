@@ -1028,7 +1028,8 @@
 
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
-  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false;\n  let reportPciPending=null;
+  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false;
+  let reportPciPending=null;
   const reportTranscripts={};
   let reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false, reportMissingFieldPending=null, reportMissingFieldBuffer="";
   // Repeated same-segment lesions are review-only and never enter the single-value score form.
@@ -1082,6 +1083,7 @@
   }
   function reportSubmitDetailFromBox(){
     const answer=$("reportDictation").value;
+    if(reportPciPending){reportCommitPciStep(answer);return;}
     if(reportDetailPending){
       const isConfirm=/(تأیید می.?شود|تایید می.?شود|تأیید شد|تایید شد|درسته|درست است|confirmed|confirm)/i.test(answer);
       if(reportDetailAwaitingConfirmation&&isConfirm){reportDetailAwaitingConfirmation=false;reportDetailPending.fields.shift();reportAskNextDetail();}
@@ -1966,6 +1968,11 @@
       return;
     }
     if(speaking)return;
+    if(reportPciPending){
+      const command=normalizeSpeech(heard).toLowerCase().trim();
+      if(command.includes("لغو pci")||command.includes("لغو مداخله")){reportPciPending.row.remove();reportPciPending=null;$("reportSectionStatus").textContent="ورود PCI لغو شد و ردیف ناتمام حذف شد.";return;}
+      reportCommitPciStep(heard);return;
+    }
     if(reportMissingFieldPending){
       const command=normalizeSpeech(heard).toLowerCase().trim();
       if(command.includes("لغو پرسش")){reportMissingFieldPending=null;reportMissingFieldBuffer="";$("reportSectionStatus").textContent="پرسش‌های تکمیلی لغو شدند؛ خانه‌های خالی بدون حدس باقی ماندند.";return;}
