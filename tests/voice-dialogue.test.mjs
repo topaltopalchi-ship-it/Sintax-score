@@ -575,6 +575,15 @@ assert.equal(reportIsExplicitAllNormal("تمام عروق طبیعی هستند 
   "An exception to the all-normal statement must not mark all vessels normal.");
 assert.equal(reportIsExplicitAllNormal("LAD دارای 70 درصد تنگی است"), false,
   "A stenosis statement must not be mistaken for an all-normal report.");
+const repeatedLesionStart = main.indexOf("function reportFindRepeatedVesselMentions");
+const repeatedLesionEnd = main.indexOf("function reportRenderFindingsReview", repeatedLesionStart);
+assert.ok(repeatedLesionStart >= 0 && repeatedLesionEnd > repeatedLesionStart,
+  "Repeated mentions of the same vessel segment have a dedicated detector.");
+const repeatedLesionSource = main.slice(repeatedLesionStart, repeatedLesionEnd);
+assert.match(repeatedLesionSource, /counts\.set\(hit\.index/,
+  "Repeated references are counted per vessel segment without merging them into one lesion.");
+assert.match(main, /ضایعات مستقل ثبت یا امتیازدهی نمی‌شوند/,
+  "The review warns that repeated same-segment lesions cannot be independently scored in the current single-value form.");
 assert.match(main, /const conflicts=stenosisInputs\.filter/,
   "Existing non-empty stenosis values are detected before an all-normal update.");
 const allNormalConfirm = main.indexOf("if(confirm(question))", allNormalStart);
