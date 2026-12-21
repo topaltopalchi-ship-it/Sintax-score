@@ -515,15 +515,20 @@ const lesionSpeechPosition = main.indexOf("if(reportDetailPending){", missingSpe
 assert.ok(missingSpeechPosition >= 0 && lesionSpeechPosition > missingSpeechPosition,
   "Voice answers for general report follow-up are routed before lesion-specific follow-up.");
 const sectionReviewPosition = main.indexOf("function reportRenderSectionReview");
-const missingStartPosition = main.indexOf("reportStartMissingSectionFields(section.key)", sectionReviewPosition);
-assert.ok(missingStartPosition > sectionReviewPosition,
-  "Missing-field questions start only after the physician approves the extracted section preview.");
-
-const approvedReviewStart = main.indexOf("button.addEventListener(\"click\",()=>{", main.indexOf("function reportRenderSectionReview"));
-const preserveTranscriptPosition = main.indexOf("reportSaveSection();", approvedReviewStart);
-const beginMissingFollowupPosition = main.indexOf("reportStartMissingSectionFields(section.key)", approvedReviewStart);
-assert.ok(approvedReviewStart >= 0 && preserveTranscriptPosition > approvedReviewStart && beginMissingFollowupPosition > preserveTranscriptPosition,
-  "The original dictated section is saved before the follow-up question clears the dictation box.");
+const globalReviewEndPosition = main.indexOf("\n  $("reportAnalyzeSection").addEventListener", sectionReviewPosition);
+assert.ok(sectionReviewPosition >= 0 && globalReviewEndPosition > sectionReviewPosition,
+  "The full-dictation review is a distinct, testable flow.");
+const globalReviewSource = main.slice(sectionReviewPosition, globalReviewEndPosition);
+assert.match(globalReviewSource, /Object\.keys\(reportSectionFieldSpecs\)\.forEach/,
+  "The full-dictation review extracts values across every report section in one pass.");
+assert.match(globalReviewSource, /button\.addEventListener\("click",\(\)=>\{/,
+  "Extracted values are transferred only from the physician approval action.");
+assert.match(globalReviewSource, /if\(!confirm\(/,
+  "The physician must explicitly confirm before extracted values are transferred.");
+assert.match(globalReviewSource, /allFields\.forEach\(field=>\{const input=document\.querySelector/,
+  "Approved extracted fields are mapped into their corresponding report inputs.");
+assert.doesNotMatch(globalReviewSource, /reportStartMissingSectionFields/,
+  "The global review does not start section-by-section missing-field questions before completing one-pass extraction.");
 
 
 // Angiography all-normal declaration must be explicit and physician-confirmed.
