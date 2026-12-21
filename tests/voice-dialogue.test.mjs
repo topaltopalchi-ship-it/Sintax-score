@@ -380,7 +380,9 @@ assert.match(main, /reportActive=false;reportModeSelected=false/,
   "Clearing the report resets the report-mode flag.");
 
 assert.match(main, /function reportHandleCorrectionSpeech\(heard\)/, "The app recognizes the physician spoken correction command.");
-assert.match(main, /command==="اصلاح"/, "The spoken word اصلاح starts correction mode.");
+assert.match(main, /command==="اصلاح"/
+assert.match(main, /replace\(\/\[\\s‌ـ،؛.!؟\?\]\/g/, "Correction command strips whitespace and punctuation.");
+assert.match(main, /matchAll\(\/\\d\+\/g\)/, "Corrected patient ages are parsed as digits.");, "The spoken word اصلاح starts correction mode.");
 assert.match(main, /reportCorrectionPending=reportLastCommittedField/, "Correction mode targets the last saved field rather than advancing the current question.");
 assert.match(main, /target\.input\.value=parsed\.value/, "A corrected answer replaces the value in the original field.");
 assert.match(main, /لطفاً پاسخ اصلاح‌شده را بگویید/, "The app prompts the physician to repeat the corrected answer.");
