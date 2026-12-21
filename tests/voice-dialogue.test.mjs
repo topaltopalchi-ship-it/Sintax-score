@@ -235,7 +235,7 @@ assert.match(main, /const fields=\["vessel","balloonDiameter","balloonLength","b
 assert.doesNotMatch(main.slice(main.indexOf("const reportSections="), main.indexOf("function reportSpeakPrompt")), /key:"pci"/, "The diagnostic angiography voice dialogue excludes the paused PCI section.");
 assert.match(html, /هر ردیف مربوط به یک مداخله روی یک رگ\/ضایعه است/, "The form explains that each PCI row is linked to its vessel/lesion.");
 assert.match(html, /هر وسیله را در نوبت جداگانه دیکته کنید و نام همان رگ را تکرار کنید/, "The form explains how to dictate multiple PCI devices as separate rows without merging ambiguous sizes.");
-assert.match(main, /"Section "\+\(reportSectionIndex\+1\)\+" of "\+reportSections\.length\+": "\+title/, "The report section counter is localized and adapts to the number of sections.");
+assert.match(main, /const prompt=step\?[\s\S]*?section\.enPrompt\|\|section\.prompt/, "Patient steps use their own prompt while other report sections retain localized prompts.");
 assert.match(main, /reportPciRows"\)\.innerHTML="";reportAddPciRow\(\)/, "Clearing the report resets PCI rows to one blank intervention row.");
 
 assert.match(main, /enTitle:"Patient information"/, "The angiography report dialogue provides an English section title.");
