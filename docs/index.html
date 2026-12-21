@@ -1993,7 +1993,8 @@
     }
     // Do not discard finalized patient-field speech merely because the TTS flag is still settling.
     if(speaking&&!(reportActive&&reportPatientStarted&&reportSections[reportSectionIndex]?.key==="patient"))return;
-    if(reportCheckSpokenOptions(heard))return;\n    if(reportHandleCorrectionSpeech(heard))return;
+    if(reportCheckSpokenOptions(heard))return;
+    if(reportHandleCorrectionSpeech(heard))return;
     if(reportPciPending){
       const command=normalizeSpeech(heard).toLowerCase().trim();
       if(command.includes("لغو pci")||command.includes("لغو مداخله")){reportPciPending.row.remove();reportPciPending=null;$("reportSectionStatus").textContent="ورود PCI لغو شد و ردیف ناتمام حذف شد.";return;}
