@@ -208,6 +208,7 @@
     <div class="report-actions"><button class="btn secondary" id="reportSubmitDetail" type="button">ثبت پاسخ تکمیلی</button></div>
     <div class="report-actions"><button class="btn" id="reportStart">شروع گفت‌وگوی گزارش</button><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
   </div>
+  <div id="reportFinalReview" class="report-review" hidden aria-live="polite"></div>
   <div class="report-actions"><button class="btn" id="reportPrint">🖨 چاپ گزارش</button><button class="btn secondary" id="reportClear">پاک‌کردن فرم</button></div>
 </section>
 
@@ -1034,6 +1035,7 @@
   let reportDetailPending=null, reportDetailBuffer="", reportMissingFieldPending=null, reportMissingFieldBuffer="";
   // Repeated same-segment lesions are review-only and never enter the single-value score form.
   let reportMultiLesionRecords=[], reportMultiLesionSequence=0;
+  let reportFinalApproved=false;
   function reportAskNextDetail(){
     if(!reportDetailPending)return;
     const field=reportDetailPending.fields[0];
@@ -1781,9 +1783,70 @@
   $("reportStart").addEventListener("click",reportStart);
   $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
   $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ متن‌ها و تمام خانه‌های گزارش را پزشک باید بازبینی کند.";});
-  $("reportFinish").addEventListener("click",()=>{reportSaveSection();reportActive=false;$("reportSectionStatus").textContent="دیکته پایان یافت. همه مقادیر را با فرم اصلی تطبیق دهید و سپس چاپ کنید.";speakPrompt("دیکته گزارش پایان یافت. لطفاً گزارش را بازبینی و تأیید کنید.");});
-  $("reportPrint").addEventListener("click",()=>{if(confirm("آیا گزارش را بازبینی و برای چاپ تأیید کرده‌اید؟"))window.print();});
-  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;reportActive=false;reportModeSelected=false;reportDetailPending=null;reportDetailBuffer="";reportMissingFieldPending=null;reportMissingFieldBuffer="";}});
+  function reportRenderFinalReview(){
+    const panel=$("reportFinalReview");panel.hidden=false;panel.replaceChildren();reportFinalApproved=false;
+    const title=document.createElement("h3");title.textContent="بازبینی نهایی گزارش";panel.appendChild(title);
+    const fields=[...$("reportShell").querySelectorAll("[data-report]")];
+    const filled=fields.filter(input=>String(input.value||"").trim()).length;
+    const missing=fields.filter(input=>!String(input.value||"").trim());
+    const checks=[...$("reportShell").querySelectorAll('input[type="checkbox"]')];
+    const checked=checks.filter(input=>input.checked).length;
+    const vesselInputs=[...$("reportShell").querySelectorAll("[data-vessel]")];
+    const vesselFilled=vesselInputs.filter(input=>String(input.value||"").trim()).length;
+    const pciRows=[...$("reportPciRows").querySelectorAll("tr")];
+    const pciWithVessel=pciRows.filter(row=>row.querySelector('[data-pci="vessel"]')?.value).length;
+    const summary=document.createElement("p");
+    summary.textContent="فیلدهای فرم: "+filled+" مقدار ثبت‌شده از "+fields.length+"؛ خانه‌های خالی: "+missing.length+"؛ گزینه‌های علامت‌خورده: "+checked+"؛ خانه‌های جدول عروق پرشده: "+vesselFilled+" از "+vesselInputs.length+"؛ ردیف‌های PCI دارای رگ: "+pciWithVessel+" از "+pciRows.length+".";
+    panel.appendChild(summary);
+    const transcriptTitle=document.createElement("h4");transcriptTitle.textContent="وضعیت متن گفتار بخش‌ها";panel.appendChild(transcriptTitle);
+    reportSections.forEach(section=>{
+      const line=document.createElement("p");const raw=String(reportTranscripts[section.key]||"").trim();
+      line.textContent=section.title+": "+(raw?(raw.length+" نویسه ذخیره‌شده"):"بدون متن ثبت‌شده");panel.appendChild(line);
+    });
+    if(missing.length){
+      const warning=document.createElement("p");warning.textContent="توجه: "+missing.length+" فیلد خالی است. خالی بودن به‌معنای «خیر»، «نرمال» یا «نامشخص» نیست. موارد لازم را تکمیل کنید یا آگاهانه خالی بگذارید.";panel.appendChild(warning);
+      const list=document.createElement("ul");
+      missing.slice(0,20).forEach(input=>{const item=document.createElement("li");const label=input.closest("label")?.querySelector("span")?.textContent||input.getAttribute("aria-label")||input.getAttribute("data-report")||"فیلد";item.textContent=label+" — خالی";list.appendChild(item);});
+      panel.appendChild(list);
+      if(missing.length>20){const more=document.createElement("p");more.textContent="و "+(missing.length-20)+" فیلد خالی دیگر.";panel.appendChild(more);}
+    }
+    const note=document.createElement("p");note.textContent="این مرحله فقط وضعیت تکمیل فرم را نشان می‌دهد؛ هیچ مقدار پزشکی را تفسیر یا تکمیل نمی‌کند. تأیید نهایی باید پس از تطبیق متن خام، جدول عروق، یافته‌ها و جزئیات PCI انجام شود.";panel.appendChild(note);
+    const approve=document.createElement("button");approve.type="button";approve.className="btn";approve.textContent="تأیید نهایی پزشک و آماده‌سازی چاپ";
+    approve.addEventListener("click",()=>{
+      if(!confirm("آیا تمام صفحات گزارش، مقادیر، خانه‌های خالی، یافته‌های عروق و جزئیات PCI را شخصاً بازبینی کرده‌اید و تأیید می‌کنید؟"))return;
+      reportFinalApproved=true;approve.disabled=true;approve.textContent="گزارش توسط پزشک تأیید شد؛ آماده چاپ";
+      $("reportSectionStatus").textContent="تأیید نهایی ثبت شد. هر تغییری در فرم، تأیید را باطل می‌کند.";
+      $("reportPrint").focus();
+    });
+    panel.appendChild(approve);
+    const back=document.createElement("button");back.type="button";back.className="btn secondary";back.textContent="بازگشت به تکمیل گزارش";
+    back.addEventListener("click",()=>{$("reportDictation").focus();$("reportSectionStatus").textContent="به فرم بازگشتید؛ پس از اصلاح، دوباره «پایان و بازبینی» را بزنید.";});
+    panel.appendChild(back);
+  }
+  $("reportShell").addEventListener("input",event=>{
+    if(event.target.matches("[data-report],[data-vessel],[data-pci]")&&reportFinalApproved){
+      reportFinalApproved=false;
+      $("reportSectionStatus").textContent="به‌دلیل تغییر اطلاعات، تأیید نهایی قبلی باطل شد؛ پس از پایان و بازبینی دوباره تأیید کنید.";
+    }
+  });
+  $("reportShell").addEventListener("change",event=>{
+    if(event.target.matches('input[type="checkbox"],select')&&reportFinalApproved){
+      reportFinalApproved=false;
+      $("reportSectionStatus").textContent="به‌دلیل تغییر اطلاعات، تأیید نهایی قبلی باطل شد؛ پس از پایان و بازبینی دوباره تأیید کنید.";
+    }
+  });
+  $("reportFinish").addEventListener("click",()=>{
+    reportSaveSection();reportActive=false;
+    reportRenderSectionReview();reportRenderFindingsReview();reportRenderPciReview();reportRenderFinalReview();
+    $("reportSectionStatus").textContent="دیکته پایان یافت. بازبینی نهایی نمایش داده شد؛ پس از بررسی همه موارد، تأیید نهایی پزشک را بزنید.";
+    $("reportFinalReview").scrollIntoView({behavior:"smooth",block:"start"});
+    speakPrompt("دیکته گزارش پایان یافت. بازبینی نهایی نمایش داده شد. لطفاً گزارش را کامل بررسی و تأیید کنید.");
+  });
+  $("reportPrint").addEventListener("click",()=>{
+    if(!reportFinalApproved){$("reportSectionStatus").textContent="برای چاپ، ابتدا «پایان و بازبینی» و سپس «تأیید نهایی پزشک» را انجام دهید.";reportRenderFinalReview();$("reportFinalReview").scrollIntoView({behavior:"smooth",block:"start"});return;}
+    window.print();
+  });
+  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);$("reportTranscriptPreview").textContent="";reportSectionIndex=0;reportActive=false;reportModeSelected=false;reportDetailPending=null;reportDetailBuffer="";reportMissingFieldPending=null;reportMissingFieldBuffer="";reportFinalApproved=false;$("reportFinalReview").hidden=true;$("reportFinalReview").replaceChildren();}});
   const vesselNames=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
   $("reportVesselRows").innerHTML=vesselNames.map((name,i)=>'<tr><td>'+name+'</td><td><input aria-label="'+name+' percent stenosis" data-vessel="'+i+'-stenosis"></td><td><input aria-label="'+name+' lesion specifications" data-vessel="'+i+'-spec"></td><td><input aria-label="'+name+' lesion length" data-vessel="'+i+'-length"></td><td><input aria-label="'+name+' runoff" data-vessel="'+i+'-runoff"></td><td><input aria-label="'+name+' TIMI" data-vessel="'+i+'-timi"></td></tr>').join("");
   
