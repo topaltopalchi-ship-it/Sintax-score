@@ -596,3 +596,10 @@ const allNormalConfirm = main.indexOf("if(confirm(question))", allNormalStart);
 const allNormalWrite = main.indexOf('stenosisInputs.forEach(input=>input.value="NL")', allNormalStart);
 assert.ok(allNormalConfirm >= 0 && allNormalWrite > allNormalConfirm,
   "No NL values are written unless the physician confirms the all-normal statement.");
+
+assert.match(html, /id="reportFinalReview"/, "The report has a dedicated final review panel.");
+assert.match(main, /function reportRenderFinalReview\(\)/, "Final review summarizes report completion and missing fields.");
+assert.match(main, /reportRenderSectionReview\(\);reportRenderFindingsReview\(\);reportRenderPciReview\(\);reportRenderFinalReview\(\)/, "Finish and review opens general, angiography, PCI, and final report reviews.");
+assert.match(main, /if\(!reportFinalApproved\)[\s\S]*?برای چاپ، ابتدا/, "Printing is blocked until explicit final physician approval.");
+assert.match(main, /reportFinalApproved=true/, "Final physician approval is tracked explicitly.");
+assert.match(main, /تأیید نهایی قبلی باطل شد/, "Editing the report invalidates prior final approval.");
