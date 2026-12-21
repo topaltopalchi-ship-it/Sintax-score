@@ -196,7 +196,7 @@
   <div class="report-dialogue">
     <h3 class="section-title" id="reportDialogueTitle">گفت‌وگوی صوتی و متنی گزارش</h3>
     <p id="reportPrompt" class="current-question">برای شروع، بخش مشخصات بیمار را انتخاب کنید.</p>
-    <div class="report-section-status" id="reportSectionStatus">پاسخ می‌تواند صوتی یا متنی باشد؛ متن خام هر بخش نگهداری می‌شود و بدون تأیید پزشک به فیلدهای پزشکی منتقل نمی‌شود.</div>
+    <div class="report-section-status" id="reportSectionStatus">پزشک می‌تواند توضیحات را طبیعی و پیوسته بیان کند؛ لازم نیست نام همه فیلدها را جداگانه بگوید. نرم‌افزار موارد قابل‌تشخیص را تفکیک و برای بازبینی نشان می‌دهد؛ هیچ مقدار مبهمی بدون تأیید پزشک ثبت نمی‌شود.</div>
     <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
     <div class="report-actions"><button class="btn secondary" id="reportAnalyzeSection" type="button">پایان گفتار و تفکیک فیلدها</button></div>
     <div id="reportGeneralReview" class="report-review" hidden aria-live="polite"></div>
@@ -1241,6 +1241,33 @@
       {group:"report-check",value:"angulated",label:"Angulated",aliases:["angulated","زاویه دار","زاویه‌دار"]}
     ]
   };
+  function reportInferNarrativeFields(sectionKey,raw){
+    const text=reportNormalizeDigits(raw),rules={
+      patient:[
+        ["age",/(?:سن(?:\s+بیمار)?|\baged?\b)\s*(?:حدود|برابر با|:)?\s*(\d{1,3})\s*(?:سال|years? old)?/i]
+      ],
+      history:[
+        ["ef",/(?:EF|کسر جهشی(?:\s+بطن چپ)?|ejection fraction)\s*(?:حدود|برابر با|:)?\s*(\d{1,3}(?:\.\d+)?)\s*%?/i],
+        ["sys",/(?:فشار سیستولیک|systolic(?: blood)? pressure|SBP)\s*(?:حدود|برابر با|:)?\s*(\d{2,3})/i],
+        ["dias",/(?:فشار دیاستولیک|diastolic(?: blood)? pressure|DBP)\s*(?:حدود|برابر با|:)?\s*(\d{2,3})/i],
+        ["lvSize",/(?:اندازه بطن چپ|LV size)\s*(?:حدود|برابر با|:)?\s*(طبیعی|نرمال|بزرگ|متسع|کوچک|normal|dilated|enlarged|small)/i]
+      ],
+      equipment:[
+        ["approach",/(?:از راه|از طریق|مسیر ورود(?:ی)?|access(?: route)?)\s*(رادیال|مچ دست|radial|فمورال|کشاله ران|femoral)/i],
+        ["jl",/\bJL\s*([345])\b/i],
+        ["jr",/\bJR\s*([345])\b/i],
+        ["contrast",/(?:ماده حاجب|کنتراست|contrast(?: media)?)\s*(?:به میزان|حدود|برابر با|:)?\s*(\d+(?:\.\d+)?)\s*(?:میلی.?لیتر|ml|mL)?/i]
+      ]
+    };
+    const inferred=[];
+    (rules[sectionKey]||[]).forEach(([key,re])=>{
+      const match=text.match(re);if(!match)return;
+      const value=String(match[1]||match[0]).trim();
+      const spec=(reportSectionFieldSpecs[sectionKey]||[]).find(item=>item.key===key);
+      if(spec)inferred.push({key,label:spec.label,value});
+    });
+    return inferred;
+  }
   function reportParseSectionFields(sectionKey,raw){
     const specs=reportSectionFieldSpecs[sectionKey]||[];
     const text=reportNormalizeDigits(raw),hits=[];
@@ -1269,6 +1296,8 @@
       counts[hit.key]=(counts[hit.key]||0)+1;
       fields.push({key:hit.key,label:hit.label,value:rawValue});
     });
+    const inferred=reportInferNarrativeFields(sectionKey,text);
+    inferred.forEach(field=>{if(!fields.some(existing=>existing.key===field.key))fields.push(field);});
     if(Object.values(counts).some(count=>count>1))return {ok:false,reason:"برای یک فیلد بیش از یک مقدار بیان شده است؛ لطفاً هر فیلد را فقط یک بار و واضح اعلام کنید."};
     const age=fields.find(field=>field.key==="age");
     if(age){
