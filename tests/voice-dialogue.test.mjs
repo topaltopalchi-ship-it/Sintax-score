@@ -195,7 +195,13 @@ assert.deepEqual(reportFindStenosisCandidates("قسمت ابتدایی رگ نز
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70%, Mid RCA normal").map(x => [x.name, x.percent]), [["Proximal LAD", 70]], "An explicitly normal second vessel does not suppress a separate stenotic vessel.");
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Mid RCA"), [], "A vessel without its own percentage makes the multi-vessel statement ambiguous.");
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Mid RCA 80% and Distal LCX 60%").map(x => [x.name, x.percent]), [["Proximal LAD", 70], ["Mid RCA", 80], ["Distal LCX", 60]], "Three explicit lesion pairs are supported.");
-assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% and Proximal LAD 80%"), [], "Duplicate entries for the same vessel row are rejected.");
+const repeatedSameSegment = reportFindStenosisCandidates("Proximal LAD 70%, Proximal LAD 80%");
+assert.deepEqual(repeatedSameSegment.map(x => [x.name, x.percent]), [["Proximal LAD", 70], ["Proximal LAD", 80]], "Repeated same-segment lesions remain separate candidates instead of being discarded.");
+assert.ok(repeatedSameSegment.every(x => x.sourceText && x.sourceText.includes("Proximal LAD")), "Each repeated lesion retains its own source transcript excerpt.");
+assert.match(main, /ضایعه مستقل احتمالی/);
+assert.match(main, /فهرست ضایعات مستقل تأییدشده/);
+assert.match(main, /این مورد وارد محاسبه امتیاز SYNTAX نمی‌شود/);
+assert.match(main, /reportMultiLesionRecords\.push/);
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 120%"), [], "Out-of-range percentages are rejected.");
 assert.deepEqual(reportFindStenosisCandidates("Proximal LAD 70% except"), [], "Exception wording suppresses suggestions.");
 assert.deepEqual(reportFindStenosisCandidates("LAD lesion without a stated percentage"), [], "Missing percentages are never inferred.");
