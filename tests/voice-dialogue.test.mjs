@@ -690,12 +690,12 @@ assert.match(main, /reportStart\(\);status\("گزارش آنژیوگرافی ف�
 assert.match(main, /function reportQueuePatientField\(heard\)/, "All patient fields are captured in sequence without spoken questions.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /reportPatientStepBuffer=combined/, "Recognition fragments are combined for file number, code, and clinician names.");
-assert.match(main, /},20000\)/, "Each patient field has a twenty-second silence window before automatic saving.");
+assert.match(main, /},1500\)/, "Each patient field has a 1.5-second silence window before automatic saving.");
 assert.match(main, /نرم‌افزار هیچ پرسشی مطرح نمی‌کند/, "Patient intake does not speak questions or field prompts.");
 assert.doesNotMatch(main.slice(main.indexOf("function reportSpeakPrompt"),main.indexOf("function reportCommitPatientStep")), /speakPrompt\(/, "Patient field progression does not play spoken prompts.");
 assert.match(main, /نام و نام خانوادگی اصلاح‌شده ثبت شد/, "The corrected full name replaces the original after re-listening.");
 assert.match(main, /reportPatientNameBuffer \|\| reportPatientStepBuffer/, "Recognition restarts gently while patient fields are being collected.");
-assert.match(main, /پس از ۲۰ ثانیه مکث/, "The interface explains the longer patient-field capture pause.");
+assert.match(main, /پس از ۱٫۵ ثانیه مکث/, "The interface explains the longer patient-field capture pause.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /reportPatientStepBuffer="";if\(reportPatientStepTimer\)clearTimeout/, "The next field starts with a clean capture buffer.");
 assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
