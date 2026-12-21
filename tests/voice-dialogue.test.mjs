@@ -709,3 +709,8 @@ assert.match(main, /if\(reportCheckSpokenOptions\(heard\)\)return/, "Recognized 
 assert.match(main, /input\.checked=true/, "Speaking a recognized checkbox option checks it without toggling an existing selection off.");
 assert.match(main, /Positive perfusion scan.*اسکن پرفیوژن مثبت/, "Persian and English indication names are mapped to the same checkbox.");
 assert.match(main, /Familial CAD.*سابقه خانوادگی بیماری قلبی/, "Persian family-history terms select the matching risk checkbox.");
+
+assert.match(main, /\{key:"date",prompt:"تاریخ شمسی را به ترتیب روز، ماه، سال/, "Persian date is captured immediately after patient name.");
+assert.match(main, /value=String\(year\)\+"\/"+String\(month\)\.padStart\(2,"0"\)\+"\/"+String\(day\)\.padStart\(2,"0"\)/, "Spoken Persian date is stored as YYYY/MM/DD.");
+assert.match(main, /value=digits\.match\(\/.\{1,2\}\/g\)\.join\(" "\)/, "File number digits are grouped in pairs with spaces.");
+assert.match(main, /digits\.length!==6/, "Patient code must contain exactly six digits.");
