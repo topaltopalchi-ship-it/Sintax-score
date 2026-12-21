@@ -430,7 +430,9 @@ assert.deepEqual(completePatientFields.fields.map(field => [field.key, field.val
   ["resident", "دکتر کریمی"], ["referralPhysician", "دکتر موسوی"]
 ], "Patient name, age, date, file number, patient code, cardiologist, resident and referral physician map to their exact fields.");
 const noGuessPatientFields = reportParseSectionFields("patient", "اسم بیمار علی رضایی سن ۶۵ سال شماره پرونده ۱۲۳۴ سن ۶۶");
-assert.equal(noGuessPatientFields.ok, false, "Conflicting repeated values remain blocked in continuous dictation.");
+assert.equal(noGuessPatientFields.ok, true, "Valid fields remain extractable when a repeated value is ambiguous.");
+assert.deepEqual(noGuessPatientFields.ambiguous.map(field=>field.key), ["age"], "The conflicting age is withheld for clinician review.");
+assert.deepEqual(noGuessPatientFields.fields.map(field=>field.key), ["patientName","fileNumber"], "Only the conflicting age is withheld; patient name and file number remain available.");
 const mixedDigitsPatientFields = reportParseSectionFields("patient",
   "نام بیمار: سارا محمدی، سن ۴۲ سال، تاریخ ۱۴۰۵/۰۱/۰۲، شماره پرونده ۰۰۸۸");
 assert.equal(mixedDigitsPatientFields.ok, true, "Persian digits and punctuation remain supported after continuous-dictation changes.");
