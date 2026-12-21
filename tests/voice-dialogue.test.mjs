@@ -524,9 +524,9 @@ const submitFollowupEnd = main.indexOf("\n\n  const reportSections", submitFollo
 assert.ok(submitFollowupStart >= 0 && submitFollowupEnd > submitFollowupStart,
   "The follow-up submit handler exists.");
 const submitFollowupSource = main.slice(submitFollowupStart, submitFollowupEnd);
-assert.match(submitFollowupSource, /\/if\\\(reportDetailPending\\\)\\\{reportCommitDetail\\\(answer\\\);return;\\\}\/,/g
+assert.match(submitFollowupSource, /if\(reportDetailPending\)\{reportCommitDetail\(answer\);return;\}/,
   "Lesion-specific follow-up answers retain their dedicated confirmation flow.");
-assert.match(submitFollowupSource, /\/if\\\(reportMissingFieldPending\\\)\\\{reportCommitMissingSectionField\\\(answer\\\);return;\\\}\/,/g
+assert.match(submitFollowupSource, /if\(reportMissingFieldPending\)\{reportCommitMissingSectionField\(answer\);return;\}/,
   "General missing-field answers retain their dedicated confirmation flow.");
 assert.match(submitFollowupSource, /if\(!String\(answer\|\|""\)\.trim\(\)\)/,
   "An empty follow-up box produces a clear instruction instead of silently doing nothing.");
