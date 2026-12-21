@@ -906,19 +906,20 @@
       return null;
     }
     if (q.type === "vessels") {
+      // Normalize both browser transcripts and button values. Some mobile speech
+      // engines return abbreviations as separate letters ("R C A") or omit spaces.
       const normalized=normalizeSpeech(heard).toLowerCase()
         .replace(/[\u200c\u200fـ]/g," ")
         .replace(/[()،,;؛.!؟?]/g," ")
         .replace(/\s+/g," ").trim();
-      const compact=normalized.replace(/\s/g,"");
+      const compact=normalized.replace(/[^a-z]/g,"");
       const selected=[];
-      // Accept both the exact values submitted by the English multi-select buttons
-      // and common spoken forms (including letter-by-letter abbreviations).
-      if(/\brca\b|\br\s*c\s*a\b|right\s+coronary(?:\s+artery)?/.test(normalized) || compact.includes("rca")) selected.push("RCA");
-      if(/\blad\b|\bl\s*a\s*d\b|left\s+anterior\s+descending(?:\s+artery)?/.test(normalized) || compact.includes("lad")) selected.push("LAD");
-      if(/\blcx\b|\bl\s*c\s*x\b|left\s+circumflex(?:\s+artery)?|\bcircumflex\b/.test(normalized) || compact.includes("lcx")) selected.push("LCX");
-      if(/\blmca\b|\blm\b|\bl\s*m\b|left\s+main(?:\s+coronary)?(?:\s+artery)?/.test(normalized) || compact.includes("leftmain")) selected.push("Left Main");
-      if(/ramus\s+intermedius|\bramus\b/.test(normalized)) selected.push("شاخه اینترمدیت");
+      const has=(patterns)=>patterns.some(pattern=>pattern.test(normalized)) ;
+      if(has([/\br\s*c\s*a\b/,/\brca\b/,/right\s+coronary/,/کرونر\s*راست/]) || compact.includes("rca") || compact.includes("rightcoronary")) selected.push("RCA");
+      if(has([/\bl\s*a\s*d\b/,/\blad\b/,/left\s+anterior\s+descending/,/نزولی\s*قدامی\s*چپ/]) || compact.includes("lad") || compact.includes("leftanteriordescending")) selected.push("LAD");
+      if(has([/\bl\s*c\s*x\b/,/\blcx\b/,/left\s+circumflex/,/\bcircumflex\b/,/سیرکومفلکس/]) || compact.includes("lcx") || compact.includes("leftcircumflex")) selected.push("LCX");
+      if(has([/\bl\s*m\b/,/\blmca\b/,/\blm\b/,/left\s+main/,/تنه\s*اصلی\s*چپ/]) || compact.includes("leftmain") || compact.includes("lmca")) selected.push("Left Main");
+      if(/ramus\s+intermedius|\bramus\b|راموس|شاخه\s*اینترمدیت/.test(normalized)) selected.push("شاخه اینترمدیت");
       return selected.length?[...new Set(selected)].join(", "):null;
     }
     if (q.type === "text" && q.key.endsWith("_sideBranch")) {
