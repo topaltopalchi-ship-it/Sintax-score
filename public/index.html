@@ -915,9 +915,9 @@
       const compact=normalized.replace(/[^a-z]/g,"");
       const selected=[];
       const has=(patterns)=>patterns.some(pattern=>pattern.test(normalized)) ;
-      if(has([/\br\s*c\s*a\b/,/\brca\b/,/right\s+coronary/,/کرونر\s*راست/]) || compact.includes("rca") || compact.includes("rightcoronary")) selected.push("RCA");
-      if(has([/\bl\s*a\s*d\b/,/\blad\b/,/left\s+anterior\s+descending/,/نزولی\s*قدامی\s*چپ/]) || compact.includes("lad") || compact.includes("leftanteriordescending")) selected.push("LAD");
-      if(has([/\bl\s*c\s*x\b/,/\blcx\b/,/left\s+circumflex/,/\bcircumflex\b/,/سیرکومفلکس/]) || compact.includes("lcx") || compact.includes("leftcircumflex")) selected.push("LCX");
+      if(has([/\br\s*c\s*a\b/,/\brca\b/,/right\s+coronary/,/کرونر\s*راست/,/آر\s*سی\s*ای/]) || compact.includes("rca") || compact.includes("rightcoronary")) selected.push("RCA");
+      if(has([/\bl\s*a\s*d\b/,/\blad\b/,/left\s+anterior\s+descending/,/نزولی\s*قدامی\s*چپ/,/نزولی\s*قدامی/]) || compact.includes("lad") || compact.includes("leftanteriordescending")) selected.push("LAD");
+      if(has([/\bl\s*c\s*x\b/,/\blcx\b/,/left\s+circumflex/,/\bcircumflex\b/,/سیرکومفلکس/,/سیر\s*کوم\s*فلکس/]) || compact.includes("lcx") || compact.includes("leftcircumflex")) selected.push("LCX");
       if(has([/\bl\s*m\b/,/\blmca\b/,/\blm\b/,/left\s+main/,/تنه\s*اصلی\s*چپ/]) || compact.includes("leftmain") || compact.includes("lmca")) selected.push("Left Main");
       if(/ramus\s+intermedius|\bramus\b|راموس|شاخه\s*اینترمدیت/.test(normalized)) selected.push("شاخه اینترمدیت");
       return selected.length?[...new Set(selected)].join(", "):null;
