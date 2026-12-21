@@ -718,3 +718,8 @@ assert.match(main, /digits\.length!==6/, "Patient code must contain exactly six 
 assert.match(main, /function reportSpokenNumberGroups\(raw\)/, "Persian number words can be converted into numeric values.");
 assert.match(main, /const waitMs=isName\?2200:1900/, "Patient fields have a sufficient pause to collect split recognition results.");
 assert.match(main, /پاسخ قبلی حفظ شد/, "Invalid patient values are retained for correction instead of being silently discarded.");
+
+assert.match(main, /function reportPersianIntegerValue\(raw\)/, "Patient code accepts a six-digit spoken Persian cardinal number.");
+assert.match(main, /tokens\.length===6&&tokens\.every\(token=>Object\.prototype\.hasOwnProperty\.call\(digitWords,token\)\)/, "Patient code accepts six individually spoken Persian digit words.");
+assert.match(main, /let codeDigits=value\.replace\(\/\\D\/g,""\)/, "Patient code normalization accepts both numeric and spoken forms.");
+assert.match(main, /مراحل جلو نمی‌روند تا مقصد درست شود/, "Missing destination fields do not silently advance the patient dialogue.");
