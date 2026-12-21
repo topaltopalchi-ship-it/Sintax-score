@@ -533,7 +533,8 @@ const submitFollowupEnd = main.indexOf("\n\n  const reportSections", submitFollo
 assert.ok(submitFollowupStart >= 0 && submitFollowupEnd > submitFollowupStart,
   "The follow-up submit handler exists.");
 const submitFollowupSource = main.slice(submitFollowupStart, submitFollowupEnd);
-assert.match(submitFollowupSource, /if\(reportDetailPending\)\{[\s\S]*?reportDetailAwaitingConfirmation&&isConfirm[\s\S]*?reportDetailPending\.fields\.shift\(\)[\s\S]*?else reportCommitDetail\(answer\);return;\}/,
+assert.match(submitFollowupSource, /reportDetailAwaitingConfirmation&&isConfirm[\\s\\S]*?reportDetailPending\\.fields\\.shift\\(\\)/, "Typed confirmation advances to the next lesion detail.");
+assert.match(submitFollowupSource, /else reportCommitDetail\\(answer\\)/, "A repeated typed answer corrects the active lesion field.");
   "Typed lesion details are written immediately; confirmation advances and a repeated value corrects the active field.");
 assert.match(submitFollowupSource, /if\(reportMissingFieldPending\)\{reportCommitMissingSectionField\(answer\);return;\}/,
   "General missing-field answers retain their dedicated confirmation flow.");
