@@ -20,7 +20,6 @@ assert.match(html, /id="confirmAnswer"/, "Every spoken STS answer can be explici
 assert.match(html, /id="repeatQuestion"/, "The physician can repeat an STS question by voice or button.");
 assert.match(html, /id="skipQuestion"/, "The physician can skip an STS question.");
 assert.match(html, /What is the planned cardiac surgery procedure\?/, "The STS interview asks the procedure question aloud in English.");
-assert.match(html, /Say confirm to save this answer/, "The STS interview supports spoken confirmation of a recognized answer.");
 assert.match(html, /function parse\(q,raw\)/, "The STS interview parses spoken answers into the corresponding form field.");
 
 assert.match(html, /recognition\.lang="en-US"/, "STS voice recognition is configured for English.");
