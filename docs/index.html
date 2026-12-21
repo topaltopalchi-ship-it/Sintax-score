@@ -881,7 +881,7 @@
       return null;
     }
     if (q.type === "yesno") {
-      if(currentLanguage==="en"){const v=low.toLowerCase().replace(/[.,!?]/g," ").trim();if(/\\b(no|not|negative)\\b/.test(v))return "خیر";if(/\\b(yes|yeah|yep|positive)\\b/.test(v))return "بله";}
+      if(currentLanguage==="en"){const v=low.toLowerCase().replace(/[.,!?]/g," ").trim();if(/\b(no|not|negative)\b/.test(v))return "خیر";if(/\b(yes|yeah|yep|positive)\b/.test(v))return "بله";}
       const normalized = normalizeSpeech(low).replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
       const tokens = normalized.split(" ");
       const noPhrases = ["خیر","نه","نخیر","خیرم","درست نیست","صحیح نیست","اشتباه است","غلط است"];
@@ -893,6 +893,9 @@
       return null;
     }
     if (q.type === "dominance") {
+      // English buttons use canonical internal values; accept them before parsing spoken English.
+      if (heard.trim() === "راست غالب") return "راست غالب";
+      if (heard.trim() === "چپ غالب") return "چپ غالب";
       if(currentLanguage==="en"){const v=low.toLowerCase();if(/right|rca/.test(v))return "راست غالب";if(/left|lcx/.test(v))return "چپ غالب";return null;}
       const normalized = normalizeSpeech(heard).toLowerCase()
         .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
@@ -903,7 +906,7 @@
       return null;
     }
     if (q.type === "vessels") {
-      if(currentLanguage==="en"){const v=low.toLowerCase(),selected=[];if(/\\brca\\b|right coronary/.test(v))selected.push("RCA");if(/\\blad\\b|left anterior descending/.test(v))selected.push("LAD");if(/\\blcx\\b|left circumflex/.test(v))selected.push("LCX");if(/left main|\\blm\\b/.test(v))selected.push("Left Main");if(/ramus intermedius|ramus/.test(v))selected.push("شاخه اینترمدیت");return selected.length?[...new Set(selected)].join(", "):null;}
+      if(currentLanguage==="en"){const v=low.toLowerCase(),selected=[];if(/\brca\b|right coronary/.test(v))selected.push("RCA");if(/\blad\b|left anterior descending/.test(v))selected.push("LAD");if(/\blcx\b|left circumflex/.test(v))selected.push("LCX");if(/left main|\blm\b/.test(v))selected.push("Left Main");if(/ramus intermedius|ramus/.test(v))selected.push("شاخه اینترمدیت");return selected.length?[...new Set(selected)].join(", "):null;}
       const normalized=normalizeSpeech(heard).toLowerCase()
         .replace(/[\u200c\u200fـ]/g," ")
         .replace(/[،,؛.!؟?]/g," ")
