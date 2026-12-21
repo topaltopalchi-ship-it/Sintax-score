@@ -1143,6 +1143,7 @@
       }
       reportSpeakPrompt();return true;
     }
+    if(confirmOnly){$("reportSectionStatus").textContent="هنوز مقداری برای تأیید ثبت نشده است؛ ابتدا پاسخ این مرحله را بیان کنید.";return true;}
     const answer=String(answerOverride??$("reportDictation").value??"").trim();
     if(!answer){$("reportSectionStatus").textContent="ابتدا پاسخ همین مورد را بیان کنید.";return true;}
     const value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();
@@ -1209,7 +1210,7 @@
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ متن تکراریِ تشخیص صدا حذف شد. برای تفکیک فیلدها بگویید «پایان گفتار» یا دکمه پایان گفتار را بزنید.";
   }
   function reportStart(){
-    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;
+    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;
     $("reportShell").classList.add("active");
     $("reportDictation").value="";
     reportSpeakPrompt();$("reportDictation").focus();
