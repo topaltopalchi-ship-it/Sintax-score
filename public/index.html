@@ -1139,12 +1139,12 @@
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ متن تکراریِ تشخیص صدا حذف شد. برای تفکیک فیلدها بگویید «پایان گفتار» یا دکمه پایان گفتار را بزنید.";
   }
   function reportStart(){
-    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;reportPatientStarted=false;reportPatientNameBuffer="";
+    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;reportPatientStarted=true;reportPatientNameBuffer="";
     if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;
     $("reportShell").classList.add("active");$("reportDictation").value="";
-    $("reportPrompt").textContent="برای شروع ثبت مشخصات، پزشک بگوید «شروع کنید» و سپس نام و نام خانوادگی بیمار را بیان کند.";
-    $("reportSectionStatus").textContent="منتظر فرمان صوتی «شروع کن» یا «شروع کنید» هستیم؛ نرم‌افزار پیش از آن سؤال نمی‌پرسد.";
-    speakPrompt("برای آغاز ثبت مشخصات بیمار، بگویید شروع کن؛ سپس نام و نام خانوادگی را پشت سر هم بیان کنید.");
+    $("reportPrompt").textContent="شروع کنید؛ لطفاً نام و نام خانوادگی بیمار را بیان کنید.";
+    $("reportSectionStatus").textContent="نرم‌افزار فرمان «شروع کنید» را اعلام کرده است؛ اکنون نام و نام خانوادگی بیمار را بیان کنید.";
+    speakPrompt("شروع کنید؛ لطفاً نام و نام خانوادگی بیمار را پشت سر هم بیان کنید.");
     $("reportDictation").focus();
   }
   function reportIsExplicitAllNormal(raw){
@@ -1946,15 +1946,6 @@
       return;
     }
     if(reportSections[reportSectionIndex]?.key==="patient"){
-      if(!reportPatientStarted){
-        const compactStart=heard.replace(/[\s‌ـ،؛.!؟?]/g,"");
-        if(!compactStart.startsWith("شروعکنید")&&!compactStart.startsWith("شروعکن")&&!compactStart.startsWith("شروع")){$("reportSectionStatus").textContent="برای آغاز دیکته مشخصات، پزشک بگوید «شروع کنید».";return;}
-        reportPatientStarted=true;
-        const remainder=heard.replace(/^\s*(?:لطفاً\s*)?شروع(?:\s+کنید)?[\s،,:؛-]*/,"").trim();
-        $("reportSectionStatus").textContent="شروع شد؛ نام و نام خانوادگی بیمار را بیان کنید.";
-        if(remainder)reportQueuePatientName(remainder);
-        return;
-      }
       if(reportPatientSteps[reportPatientStepIndex]?.key==="patientName"){reportQueuePatientName(heard);return;}
       reportCommitPatientStep(heard);return;
     }if(command.includes("بخش بعدی")){if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
