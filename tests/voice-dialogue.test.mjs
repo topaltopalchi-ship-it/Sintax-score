@@ -406,8 +406,12 @@ assert.equal(parsedPatientFields.ok, true, "Explicitly labeled patient demograph
 assert.deepEqual(parsedPatientFields.fields.map(field => [field.key, field.value]), [
   ["patientName", "علی رضایی"], ["age", "65"], ["fileNumber", "0042"], ["date", "1404/09/29"]
 ], "Persian patient labels and digits are mapped to the matching form fields while preserving file-number leading zeros.");
-assert.equal(reportParseSectionFields("patient", "نام بیمار: علی، سن: ۶۵، سن: ۶۶").ok, false,
-  "Conflicting duplicate patient fields are rejected instead of silently choosing one.");
+const duplicatePatientFields = reportParseSectionFields("patient", "نام بیمار: علی، سن: ۶۵، سن: ۶۶");
+assert.equal(duplicatePatientFields.ok, true, "Unambiguous fields remain available when another field is duplicated.");
+assert.deepEqual(duplicatePatientFields.ambiguous.map(field=>field.key), ["age"],
+  "Conflicting duplicate patient fields are isolated for clinician review, not silently chosen.");
+assert.deepEqual(duplicatePatientFields.fields.map(field=>field.key), ["patientName"],
+  "Only the ambiguous age is withheld; the valid patient name remains extractable.");
 assert.equal(reportParseSectionFields("patient", "نام بیمار: علی، سن: صد و پنجاه").ok, false,
   "Invalid or non-numeric patient age is not transferred.");
 const continuousPatientFields = reportParseSectionFields("patient",
