@@ -1032,6 +1032,8 @@
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
   const reportTranscripts={};
   let reportDetailPending=null, reportDetailBuffer="", reportMissingFieldPending=null, reportMissingFieldBuffer="";
+  // Repeated same-segment lesions are review-only and never enter the single-value score form.
+  let reportMultiLesionRecords=[], reportMultiLesionSequence=0;
   function reportAskNextDetail(){
     if(!reportDetailPending)return;
     const field=reportDetailPending.fields[0];
@@ -1556,21 +1558,18 @@
       unique.push(hit);
     }
     if(!unique.length)return found;
-    const seen=new Set();
     const percentagePattern=/(?:^|[^\d])(100|[1-9]?\d)\s*(?:%|درصد|percent)/gi;
     const allPercentages=[...text.matchAll(percentagePattern)];
     let assignedCount=0;
     for(let i=0;i<unique.length;i++){
       const hit=unique[i],next=unique[i+1];
-      if(seen.has(hit.index))return [];
-      seen.add(hit.index);
       const clause=text.slice(hit.end,next?next.start:text.length);
       if(/نرمال|طبیعی|بدون تنگی|فاقد تنگی|no stenosis|normal/i.test(clause))continue;
       const percentages=[...clause.matchAll(percentagePattern)];
       if(percentages.length!==1)return [];
       const percent=Number(percentages[0][1]);
       if(percent<1||percent>100)return [];
-      found.push({index:hit.index,name:reportVesselAliases[hit.index].name,percent});
+      found.push({index:hit.index,name:reportVesselAliases[hit.index].name,percent,occurrence:i+1,sourceText:text.slice(hit.start,next?next.start:text.length).trim()});
       assignedCount++;
     }
     if(assignedCount!==allPercentages.length)return [];
@@ -1610,9 +1609,23 @@
     const heading=document.createElement("p");heading.textContent=candidates.length?"پیشنهادهای قابل بررسی (هیچ موردی هنوز در فرم ثبت نشده است):":"از این متن مورد قطعی با نام رگ و درصد صریح پیدا نشد. لطفاً نام رگ و درصد را واضح‌تر بیان کنید یا دستی وارد کنید.";review.appendChild(heading);
     if(repeatedVessels.length){const warning=document.createElement("p");warning.textContent="هشدار: بیش از یک اشاره به "+repeatedVessels.map(item=>item.name+" ("+item.count+" بار)").join("، ")+" پیدا شد. چون فرم فعلی برای هر سگمنت فقط یک مقدار تنگی دارد، این موارد به‌عنوان ضایعات مستقل ثبت یا امتیازدهی نمی‌شوند؛ پزشک باید هر ضایعه را جداگانه مستند و تأیید کند.";review.appendChild(warning);}
     if(otherData.ambiguous&&otherData.ambiguous.length){const note=document.createElement("p");note.textContent="چند مقدار برای یک فیلد یافته شد؛ موارد مبهم عمداً ثبت نمی‌شوند. برای هر ضایعه محل و درصد را جداگانه و روشن بیان کنید.";review.appendChild(note);}
+    const candidateCounts=new Map();candidates.forEach(candidate=>candidateCounts.set(candidate.index,(candidateCounts.get(candidate.index)||0)+1));
     candidates.forEach(candidate=>{
+      const isRepeated=(candidateCounts.get(candidate.index)||0)>1;
       const row=document.createElement("div");row.className="report-review-item";
-      const label=document.createElement("span");label.textContent=candidate.name+" — "+candidate.percent+"% تنگی";row.appendChild(label);
+      const label=document.createElement("span");label.textContent=(isRepeated?("ضایعه مستقل احتمالی "+candidate.occurrence+" — "):"")+candidate.name+" — "+candidate.percent+"% تنگی";row.appendChild(label);
+      if(isRepeated){
+        const source=document.createElement("p");source.textContent="متن مبدأ: "+candidate.sourceText;row.appendChild(source);
+        const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید و افزودن به فهرست مستقل (بدون امتیاز)";
+        button.addEventListener("click",()=>{
+          if(!confirm("آیا پزشک این ضایعه مستقل را برای مستندسازی تأیید می‌کند؟ این مورد وارد محاسبه امتیاز SYNTAX نمی‌شود."))return;
+          reportMultiLesionRecords.push({id:++reportMultiLesionSequence,index:candidate.index,name:candidate.name,percent:candidate.percent,sourceText:candidate.sourceText,clinicianConfirmed:true});
+          button.disabled=true;button.textContent="به فهرست مستقل افزوده شد";
+          renderMultiLesionRegister();
+          $("reportSectionStatus").textContent="ضایعه جداگانه در فهرست مستندسازی ثبت شد؛ در امتیاز SYNTAX وارد نشده است.";
+        });
+        row.appendChild(button);review.appendChild(row);return;
+      }
       const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید و ثبت";
       button.addEventListener("click",()=>{
         if(reportDetailPending){$("reportSectionStatus").textContent="ابتدا جزئیات ضایعهٔ قبلی را تکمیل کنید؛ سپس ضایعهٔ بعدی را تأیید کنید.";return;}
@@ -1642,6 +1655,17 @@
       });
       row.appendChild(button);review.appendChild(row);
     });
+    function renderMultiLesionRegister(){
+      const old=review.querySelector("#reportMultiLesionRegister");if(old)old.remove();
+      if(!reportMultiLesionRecords.length)return;
+      const section=document.createElement("section");section.id="reportMultiLesionRegister";section.className="report-review-item";
+      const title=document.createElement("p");title.textContent="فهرست ضایعات مستقل تأییدشده — صرفاً برای مستندسازی؛ خارج از محاسبه امتیاز";section.appendChild(title);
+      reportMultiLesionRecords.forEach(record=>{
+        const item=document.createElement("p");item.textContent=record.name+" — "+record.percent+"% | متن مبدأ: "+record.sourceText+" | تأیید پزشک: بله | وضعیت امتیاز: وارد نشده";section.appendChild(item);
+      });
+      review.appendChild(section);
+    }
+    renderMultiLesionRegister();
     if(!otherData.ok){
       const warning=document.createElement("p");warning.textContent="فیلدهای Other Data بررسی نشدند: "+otherData.reason;review.appendChild(warning);
     }else if(otherData.fields.length){
