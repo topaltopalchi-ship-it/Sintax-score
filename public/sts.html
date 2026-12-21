@@ -62,7 +62,8 @@ button,.button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-w
 <section class="card">
 <h2>5. Review and next steps</h2>
 <p>Review every field against the medical record. This prototype stores entries only in the current page and does not submit patient data to a server.</p>
-<div class="actions"><button type="button" id="review">Review entered information</button><a class="button secondary" href="./index.html">Return to Cardio Voice</a></div>
+<div class="actions"><button type="button" id="completeAssessment">Check all answers &amp; finish assessment</button><button type="button" class="secondary" id="review">Review entered information</button><a class="button secondary" href="./index.html">Return to Cardio Voice</a></div>
+<div id="completionStatus" class="status" role="status" aria-live="polite">Assessment not yet marked complete.</div>
 <div id="reviewOutput" class="status" aria-live="polite"></div>
 </section>
 <footer class="muted" style="text-align:center">Prototype only · No validated STS calculation · Clinician review required</footer>
@@ -118,7 +119,12 @@ $("speak").addEventListener("click",()=>{if(active&&questions[index])speak(quest
 $("confirmAnswer").addEventListener("click",commit);
 $("repeatQuestion").addEventListener("click",()=>{if(active)ask();else speak("Please select the planned procedure, then complete the patient information and relevant clinical history.");});
 $("skipQuestion").addEventListener("click",()=>{if(active){candidate=null;index++;ask();}});
-$("review").addEventListener("click",()=>{const fields=[["Procedure","procedure"],["Urgency","urgency"],["Age","age"],["Sex","sex"],["Height","height"],["Weight","weight"],["Diabetes","diabetes"],["Renal status","renal"],["Lung disease","lung"],["Vascular disease","vascular"],["Heart failure","heartfailure"],["Ejection fraction","ef"],["Recent MI","mi"],["Cardiogenic shock","shock"]];const filled=fields.filter(([label,id])=>$(id).value.trim());$("reviewOutput").textContent=filled.length+" fields entered. Please verify each value in the medical record. No STS risk estimate has been calculated.";});
+const fields=[["Procedure","procedure"],["Urgency","urgency"],["Age","age"],["Sex","sex"],["Height","height"],["Weight","weight"],["Diabetes","diabetes"],["Renal status","renal"],["Lung disease","lung"],["Vascular disease","vascular"],["Heart failure","heartfailure"],["Ejection fraction","ef"],["Recent MI","mi"],["Cardiogenic shock","shock"]];
+function reviewFields(){const filled=fields.filter(([label,id])=>$(id).value.trim());const missing=fields.filter(([label,id])=>!$(id).value.trim());$("reviewOutput").textContent=filled.length+" of "+fields.length+" intake fields entered. "+(missing.length?"Still missing: "+missing.map(x=>x[0]).join(", ")+". ":"All intake fields have an entry. ")+"Please verify every value against the medical record. No STS risk estimate has been calculated.";$("completionStatus").textContent=filled.length+"/"+fields.length+" fields completed.";
+}
+$("review").addEventListener("click",reviewFields);
+$("completeAssessment").addEventListener("click",()=>{const missing=fields.filter(([label,id])=>!$(id).value.trim());if(missing.length){$("completionStatus").textContent="Assessment incomplete — "+missing.length+" of "+fields.length+" fields still need an answer.";$("reviewOutput").textContent="Please complete: "+missing.map(x=>x[0]).join(", ")+". You may select Unknown / Not documented where offered, when clinically appropriate.";const first=$(missing[0][1]);first.focus();first.scrollIntoView({behavior:"smooth",block:"center"});return;}
+$("completionStatus").textContent="All 14 of 14 intake questions have an entry. Assessment marked complete for clinician review.";$("reviewOutput").textContent="Intake summary ready. Verify all 14 answers against the medical record. IMPORTANT: this prototype does not contain the validated STS calculator, so no STS risk percentage or operative mortality estimate can be produced.";});
 })();
 </script>
 </body></html>
