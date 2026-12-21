@@ -178,7 +178,7 @@
   </div></div>
   <section class="report-ptca" aria-label="PCI procedure details">
     <h4>PTCA / PCI Details</h4>
-    <p class="report-ptca-note">هر ردیف مربوط به یک مداخله روی یک رگ/ضایعه است. اگر در یک رگ بیش از یک بالن یا استنت استفاده شده، هر وسیله را در نوبت جداگانه دیکته کنید و نام همان رگ را تکرار کنید؛ برای هر نوبت یک ردیف ثبت می‌شود. پزشک می‌تواند جزئیات را صوتی بیان کند؛ متن گفتار ذخیره می‌شود اما تا زمان ثبت و بازبینی پزشک، خانه‌های جدول خودکار پر نمی‌شوند. موارد نامعلوم خالی بمانند.</p>
+    <p class="report-ptca-note" id="reportPciNote">هر ردیف مربوط به یک مداخله روی یک رگ/ضایعه است. اگر در یک رگ بیش از یک بالن یا استنت استفاده شده، هر وسیله را در نوبت جداگانه دیکته کنید و نام همان رگ را تکرار کنید؛ برای هر نوبت یک ردیف ثبت می‌شود. پزشک می‌تواند جزئیات را صوتی بیان کند؛ متن گفتار ذخیره می‌شود اما تا زمان ثبت و بازبینی پزشک، خانه‌های جدول خودکار پر نمی‌شوند. موارد نامعلوم خالی بمانند.</p>
     <div class="report-ptca-actions"><button class="btn secondary" id="reportAddPciRow" type="button">افزودن ردیف مداخله</button></div>
     <div style="overflow-x:auto"><table><thead><tr><th>Vessel / Segment</th><th>Balloon Ø (mm)</th><th>Balloon Length (mm)</th><th>Pressure (atm)</th><th>Inflations</th><th>Stent Ø (mm)</th><th>Stent Length (mm)</th><th>Deployment (atm)</th><th>Post-dilation</th><th>Other devices / actions</th><th>Final result / complications</th><th></th></tr></thead><tbody id="reportPciRows"></tbody></table></div>
   </section>
@@ -188,7 +188,7 @@
   </div>
   <div class="report-signature" aria-label="Physician signature"><span>Sign. Dr.</span><span class="line"></span></div>
   <div class="report-dialogue">
-    <h3 class="section-title">گفت‌وگوی صوتی و متنی گزارش</h3>
+    <h3 class="section-title" id="reportDialogueTitle">گفت‌وگوی صوتی و متنی گزارش</h3>
     <p id="reportPrompt" class="current-question">برای شروع، بخش مشخصات بیمار را انتخاب کنید.</p>
     <div class="report-section-status" id="reportSectionStatus">پاسخ می‌تواند صوتی یا متنی باشد؛ متن خام هر بخش نگهداری می‌شود و بدون تأیید پزشک به فیلدهای پزشکی منتقل نمی‌شود.</div>
     <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
@@ -357,7 +357,23 @@
     if(recognition) recognition.lang=currentLanguage==="en"?"en-US":"fa-IR";
     $("answerGuideTitle").textContent=currentLanguage==="en"?"Speak your answer":"پاسخ را با صدا بگویید";
     $("answerGuideText").textContent=currentLanguage==="en"?"The assistant listens to your answer. On-screen buttons are an alternative.":"پارسا پاسخ شما را می‌شنود؛ دکمه‌های زیر فقط روش جایگزین هستند.";
+    const reportEnglish=currentLanguage==="en";
+    $("reportDialogueTitle").textContent=reportEnglish?"Angiography report voice and text dialogue":"گفت‌وگوی صوتی و متنی گزارش";
+    $("reportAnalyzeSection").textContent=reportEnglish?"Finish dictation and extract fields":"پایان گفتار و تفکیک فیلدها";
+    $("reportAnalyzeFindings").textContent=reportEnglish?"Review findings and suggest fields":"بررسی متن نتایج و پیشنهاد فیلدها";
+    $("reportAnalyzePci").textContent=reportEnglish?"Review PCI dictation":"تحلیل گفتار PCI و پیش‌نمایش";
+    $("reportDictation").placeholder=reportEnglish?"Type the clinician’s answer or dictate it using the microphone…":"پاسخ پزشک را اینجا تایپ کنید یا با میکروفون بیان کنید...";
+    $("reportSubmitDetail").textContent=reportEnglish?"Submit follow-up answer":"ثبت پاسخ تکمیلی";
+    $("reportStart").textContent=reportEnglish?"Start report dialogue":"شروع گفت‌وگوی گزارش";
+    $("reportPrev").textContent=reportEnglish?"Previous section":"بخش قبلی";
+    $("reportNext").textContent=reportEnglish?"Save and next section":"ثبت و بخش بعدی";
+    $("reportFinish").textContent=reportEnglish?"Finish and review":"پایان و بازبینی";
+    $("reportPrint").textContent=reportEnglish?"🖨 Print report":"🖨 چاپ گزارش";
+    $("reportClear").textContent=reportEnglish?"Clear form":"پاک‌کردن فرم";
+    $("reportAddPciRow").textContent=reportEnglish?"Add intervention row":"افزودن ردیف مداخله";
+    $("reportPciNote").textContent=reportEnglish?"Each row represents one intervention on one vessel/lesion. If more than one balloon or stent is used in the same vessel, dictate each device separately and repeat the vessel name; a separate row will be created for each intervention. Dictation is retained, but table fields are not populated until reviewed and confirmed by the clinician. Leave unknown items blank.":"هر ردیف مربوط به یک مداخله روی یک رگ/ضایعه است. اگر در یک رگ بیش از یک بالن یا استنت استفاده شده، هر وسیله را جداگانه دیکته کنید و نام همان رگ را تکرار کنید؛ برای هر نوبت یک ردیف ثبت می‌شود. متن گفتار ذخیره می‌شود اما خانه‌های جدول تا زمان بازبینی و تأیید پزشک پر نمی‌شوند. موارد نامعلوم خالی بمانند.";
     if(sessionActive&&questions[questionIndex]) renderQuestion(questions[questionIndex]);
+    if(reportModeSelected) reportSpeakPrompt();
     status(currentLanguage==="en"?"Language set to English.":"زبان فارسی انتخاب شد.");
   }
   $("languageFa").addEventListener("click",()=>applyLanguage("fa"));
@@ -1041,18 +1057,20 @@
   function reportSubmitDetailFromBox(){if(reportDetailPending)reportCommitDetail($("reportDictation").value);else if(reportMissingFieldPending)reportCommitMissingSectionField($("reportDictation").value);}
 
   const reportSections=[
-    {key:"patient",title:"مشخصات بیمار",prompt:"لُطفاً نامِ بیمار، تاریخ، سِن، شُمارهٔ پَرونده، کُد و نامِ پِزشکان را با ذِکرِ عُنوانِ هر فیلد، یک‌جا اِعلام کنید.",target:"patientName"},
-    {key:"history",title:"سوابق بیماری",prompt:"لُطفاً سوابِقِ بیماری و اِطّلاعاتِ اِکو را با ذِکرِ عُنوانِ هر مورد توضیح دهید؛ عَوامِلِ خَطَرِ موجود یا مَوجود نَبودَنِ هر عامل را صَریح اِعلام کنید.",target:"riskOther"},
-    {key:"equipment",title:"روش‌ها، کاتترها و ماده حاجب",prompt:"لُطفاً روشِ پِروسیجِر، مَسیرِ ورود، کاتِتِرها و مادّهٔ حاجِب را با ذِکرِ عُنوانِ هر فیلد اِعلام کنید.",target:"otherCath"},
-    {key:"findings",title:"نتایج آنژیوگرافی",prompt:"لُطفاً رگ‌های دارای ضایعه و جزئیات هر ضایعه را اعلام کنید. اگر همه عروق و شاخه‌های فرم طبیعی هستند، بگویید تمام عروق نرمال هستند.",target:""},
-    {key:"recommendation",title:"توصیه و دستورات پزشک",prompt:"لُطفاً نَتیجه، تَوصیه‌ها و دَستوراتِ نِهایی را با ذِکرِ عُنوانِ هر مورد اِعلام کنید.",target:"recommendation"},
+    {key:"patient",title:"مشخصات بیمار",enTitle:"Patient information",prompt:"لُطفاً نامِ بیمار، تاریخ، سِن، شُمارهٔ پَرونده، کُد و نامِ پِزشکان را با ذِکرِ عُنوانِ هر فیلد، یک‌جا اِعلام کنید.",enPrompt:"Please provide the patient name, date, age, file number, code, and physicians’ names. State each field label before its value.",target:"patientName"},
+    {key:"history",title:"سوابق بیماری",enTitle:"Medical history",prompt:"لُطفاً سوابِقِ بیماری و اِطّلاعاتِ اِکو را با ذِکرِ عُنوانِ هر مورد توضیح دهید؛ عَوامِلِ خَطَرِ موجود یا مَوجود نَبودَنِ هر عامل را صَریح اِعلام کنید.",enPrompt:"Please describe the medical history and echocardiography findings. Clearly state each risk factor that is present or absent.",target:"riskOther"},
+    {key:"equipment",title:"روش‌ها، کاتترها و ماده حاجب",enTitle:"Procedure, catheters and contrast",prompt:"لُطفاً روشِ پِروسیجِر، مَسیرِ ورود، کاتِتِرها و مادّهٔ حاجِب را با ذِکرِ عُنوانِ هر فیلد اِعلام کنید.",enPrompt:"Please state the procedure, access route, catheters, and contrast medium. Say each field label before its value.",target:"otherCath"},
+    {key:"findings",title:"نتایج آنژیوگرافی",enTitle:"Angiographic findings",prompt:"لُطفاً رگ‌های دارای ضایعه و جزئیات هر ضایعه را اعلام کنید. اگر همه عروق و شاخه‌های فرم طبیعی هستند، بگویید تمام عروق نرمال هستند.",enPrompt:"Please describe the diseased coronary vessels and the details of each lesion. If all vessels and branches are normal, explicitly say: all coronary vessels are normal.",target:""},
+    {key:"recommendation",title:"توصیه و دستورات پزشک",enTitle:"Recommendations and physician orders",prompt:"لُطفاً نَتیجه، تَوصیه‌ها و دَستوراتِ نِهایی را با ذِکرِ عُنوانِ هر مورد اِعلام کنید.",enPrompt:"Please state the final result, recommendations, and physician orders. Clearly identify each item.",target:"recommendation"},
   ];
   function reportSpeakPrompt(){
     const section=reportSections[reportSectionIndex];
-    $("reportPrompt").textContent=section.prompt;
-    $("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+section.title+" — پاسخ خام ذخیره می‌شود؛ ثبت ساختاریافته نیازمند بازبینی پزشک است.";
-    $("reportTranscriptPreview").textContent=reportTranscripts[section.key]?"متن ثبت‌شده قبلی: "+reportTranscripts[section.key]:"هنوز پاسخی برای این بخش ثبت نشده است.";
-    speakPrompt(section.prompt);
+    const title=currentLanguage==="en"?(section.enTitle||section.title):section.title;
+    const prompt=currentLanguage==="en"?(section.enPrompt||section.prompt):section.prompt;
+    $("reportPrompt").textContent=prompt;
+    $("reportSectionStatus").textContent=currentLanguage==="en"?"Section "+(reportSectionIndex+1)+" of "+reportSections.length+": "+title+" — raw dictation is retained; structured fields require clinician review and confirmation.":"بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+title+" — پاسخ خام ذخیره می‌شود؛ ثبت ساختاریافته نیازمند بازبینی پزشک است.";
+    $("reportTranscriptPreview").textContent=reportTranscripts[section.key]?(currentLanguage==="en"?"Previously recorded text: ":"متن ثبت‌شده قبلی: ")+reportTranscripts[section.key]:(currentLanguage==="en"?"No answer has been recorded for this section yet.":"هنوز پاسخی برای این بخش ثبت نشده است.");
+    speakPrompt(prompt);
   }
   function reportAppendDictation(value){
     const box=$("reportDictation"),incoming=String(value||"").trim();
