@@ -143,7 +143,6 @@
         <label class="report-field"><span>File Number:</span><input data-report="fileNumber"></label><label class="report-field"><span>Code:</span><input data-report="code"></label>
         <label class="report-field full"><span>Cardiologist:</span><input data-report="cardiologist"></label>
         <label class="report-field full"><span>Resident:</span><input data-report="resident"></label>
-        <label class="report-field full"><span>Referral Physician:</span><input data-report="referralPhysician"></label>
       </div>
       <h4>Main Indication of Procedure</h4>
       <div class="report-checks" data-checkgroup="indication">
@@ -1095,7 +1094,7 @@
   }
 
   const reportSections=[
-    {key:"patient",title:"مشخصات بیمار",enTitle:"Patient information",prompt:"لُطفاً نامِ بیمار، تاریخ، سِن، شُمارهٔ پَرونده، کُد و نامِ پِزشکان را با ذِکرِ عُنوانِ هر فیلد، یک‌جا اِعلام کنید.",enPrompt:"Please provide the patient name, date, age, file number, code, and physicians’ names. State each field label before its value.",target:"patientName"},
+    {key:"patient",title:"مشخصات بیمار",enTitle:"Patient information",prompt:"لطفاً اطلاعات را فقط به ترتیب و بدون گفتن هیچ عنوانی بیان کنید و بین هر مورد کمی مکث کنید: اول نام و نام خانوادگی بیمار؛ دوم سن فقط به عدد؛ سوم شماره پرونده؛ چهارم کد بیمار؛ پنجم نام متخصص قلب فقط با گفتن نام؛ ششم نام رزیدنت فقط با گفتن نام. عنوان‌هایی مثل بیمار، سن، متخصص قلب یا رزیدنت را تکرار نکنید. تاریخ را در خانه مربوط وارد کنید.",enPrompt:"Give the items in order, without saying any labels, pausing briefly between items: first the full patient name; second age as a number; third file number; fourth patient code; fifth cardiologist name only; sixth resident name only. Do not say labels or titles. Enter the date in its field.",target:"patientName"},
     {key:"history",title:"سوابق بیماری",enTitle:"Medical history",prompt:"لُطفاً سوابِقِ بیماری و اِطّلاعاتِ اِکو را با ذِکرِ عُنوانِ هر مورد توضیح دهید؛ عَوامِلِ خَطَرِ موجود یا مَوجود نَبودَنِ هر عامل را صَریح اِعلام کنید.",enPrompt:"Please describe the medical history and echocardiography findings. Clearly state each risk factor that is present or absent.",target:"riskOther"},
     {key:"equipment",title:"روش‌ها، کاتترها و ماده حاجب",enTitle:"Procedure, catheters and contrast",prompt:"لُطفاً روشِ پِروسیجِر، مَسیرِ ورود، کاتِتِرها و مادّهٔ حاجِب را با ذِکرِ عُنوانِ هر فیلد اِعلام کنید.",enPrompt:"Please state the procedure, access route, catheters, and contrast medium. Say each field label before its value.",target:"otherCath"},
     {key:"findings",title:"نتایج آنژیوگرافی",enTitle:"Angiographic findings",prompt:"لُطفاً رگ‌های دارای ضایعه و جزئیات هر ضایعه را اعلام کنید. اگر همه عروق و شاخه‌های فرم طبیعی هستند، بگویید تمام عروق نرمال هستند.",enPrompt:"Please describe the diseased coronary vessels and the details of each lesion. If all vessels and branches are normal, explicitly say: all coronary vessels are normal.",target:""},
@@ -1239,7 +1238,6 @@
       {key:"code",label:"کد بیمار",aliases:["کد شناسایی بیمار","کد بیمار","کد","patient code","code"]},
       {key:"cardiologist",label:"متخصص قلب",aliases:["نام متخصص قلب","متخصص قلب","کاردیولوژیست","cardiologist"]},
       {key:"resident",label:"رزیدنت",aliases:["نام رزیدنت","رزیدنت","resident"]},
-      {key:"referralPhysician",label:"پزشک ارجاع‌دهنده",aliases:["نام پزشک ارجاع دهنده","پزشک ارجاع دهنده","پزشک ارجاع‌دهنده","referral physician"]}
     ],
     history:[
       {key:"riskOther",label:"سایر عوامل خطر",aliases:["سایر عوامل خطر","other risk factors"]},
@@ -1300,7 +1298,6 @@
         ["code",/(?:کد شناسایی بیمار|کد بیمار|patient code)\s*(?:عبارت است از|:|=)?\s*([\d-]{2,})/i],
         ["cardiologist",/(?:نام متخصص قلب|متخصص قلب|کاردیولوژیست|cardiologist)\s*(?:عبارت است از|:|=)?\s*([\p{L}]+(?:[\s‌-]+[\p{L}]+){0,3})(?=\s+(?:رزیدنت|پزشک ارجاع|سن|تاریخ)|[،؛,.]|$)/iu],
         ["resident",/(?:نام رزیدنت|رزیدنت|resident)\s*(?:عبارت است از|:|=)?\s*([\p{L}]+(?:[\s‌-]+[\p{L}]+){0,3})(?=\s+(?:پزشک ارجاع|متخصص قلب|سن|تاریخ)|[،؛,.]|$)/iu],
-        ["referralPhysician",/(?:نام پزشک ارجاع دهنده|پزشک ارجاع دهنده|پزشک ارجاع‌دهنده|referral physician)\s*(?:عبارت است از|:|=)?\s*([\p{L}]+(?:[\s‌-]+[\p{L}]+){0,3})(?=\s+(?:رزیدنت|متخصص قلب|سن|تاریخ)|[،؛,.]|$)/iu]
       ],
       history:[
         ["ef",/(?:EF|کسر جهشی(?:\s+بطن چپ)?|ejection fraction)\s*(?:حدود|برابر با|:)?\s*(\d{1,3}(?:\.\d+)?)\s*%?/i],
@@ -1352,6 +1349,18 @@
       counts[hit.key]=(counts[hit.key]||0)+1;
       fields.push({key:hit.key,label:hit.label,value:rawValue});
     });
+    if(sectionKey==="patient"){
+      const positionalKeys=["patientName","age","fileNumber","code","cardiologist","resident"];
+      const chunks=text.split(/[،,;؛\n]+/).map(value=>value.trim()).filter(Boolean);
+      if(chunks.length>=2){
+        positionalKeys.forEach((key,index)=>{
+          const value=chunks[index];
+          if(!value||fields.some(field=>field.key===key))return;
+          const cleaned=value.replace(/^[\s:：=—-]+|[\s.]+$/g,"").trim();
+          if(cleaned)fields.push({key,label:(specs.find(spec=>spec.key===key)||{}).label||key,value:cleaned});
+        });
+      }
+    }
     const inferred=reportInferNarrativeFields(sectionKey,text);
     inferred.forEach(field=>{if(!fields.some(existing=>existing.key===field.key))fields.push(field);});
     const ambiguousKeys=Object.keys(counts).filter(key=>counts[key]>1);
@@ -1483,7 +1492,7 @@
     heading.textContent="تمام متن‌های ثبت‌شده در بخش‌های گزارش، همراه با متن بخش جاری، یکجا بررسی شدند. موارد زیر فقط پیشنهاد هستند و تا تأیید پزشک در فرم ثبت نمی‌شوند.";
     review.appendChild(heading);
     const groups=[
-      {title:"مشخصات بیمار",keys:["patientName","date","age","fileNumber","code","cardiologist","resident","referralPhysician"]},
+      {title:"مشخصات بیمار",keys:["patientName","date","age","fileNumber","code","cardiologist","resident"]},
       {title:"سوابق و اکو",keys:["riskOther","lvSize","ef","sys","dias"]},
       {title:"روش و تجهیزات",keys:["indicationOther","procedure","approach","jl","jr","pigtail","otherCath","contrast"]},
       {title:"سایر یافته‌ها",keys:["dominancy","lvef","lvSizeOther","mrSeverity","rwma","lvPreangio","aorta"]},
