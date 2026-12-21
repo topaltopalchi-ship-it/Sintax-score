@@ -1761,6 +1761,8 @@
     if(!reportPciPending)return;
     const step=reportPciSteps[reportPciPending.index];
     if(!step){
+      const completed=reportPciPending;
+      completed?.cancelButton?.remove();
       reportPciPending=null;$("reportDictation").value="";
       $("reportSectionStatus").textContent="ورود مرحله‌ای PCI پایان یافت. هر مقدار در خانه خودش قرار گرفته است؛ لطفاً ردیف را بازبینی و در صورت نیاز دستی اصلاح کنید.";
       $("reportPrompt").textContent="اطلاعات PCI ثبت شد؛ ردیف را بازبینی کنید.";
@@ -1840,9 +1842,9 @@
     review.hidden=false;review.replaceChildren();
     const note=document.createElement("p");note.textContent="ورود مرحله‌ای PCI آغاز شد. هر پاسخ در خانه اختصاصی همین ردیف قرار می‌گیرد؛ پس از هر پاسخ، تأیید پزشک لازم است. فیلدهای اختیاری را می‌توان با گفتن «رد کن» خالی گذاشت.";review.appendChild(note);
     const cancel=document.createElement("button");cancel.type="button";cancel.className="btn secondary";cancel.textContent="لغو ورود این ردیف PCI";
-    cancel.addEventListener("click",()=>{if(!reportPciPending)return;reportPciPending.row.remove();reportPciPending=null;$("reportSectionStatus").textContent="ورود این ردیف PCI لغو شد و از جدول حذف شد.";});
+    cancel.addEventListener("click",()=>{if(!reportPciPending)return;reportPciPending.row.remove();reportPciPending=null;cancel.remove();$("reportSectionStatus").textContent="ورود این ردیف PCI لغو شد و از جدول حذف شد.";});
     review.appendChild(cancel);
-    reportPciPending={row,index:0,awaitingConfirmation:false,skipped:false};
+    reportPciPending={row,index:0,awaitingConfirmation:false,skipped:false,cancelButton:cancel};
     reportAskPciStep();
   }
   $("reportAnalyzePci").addEventListener("click",reportRenderPciReview);
