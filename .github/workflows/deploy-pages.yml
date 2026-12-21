@@ -10,6 +10,7 @@ on:
       - "docs/**"
       - "src/**"
       - "tests/**"
+      - "scripts/**"
 
 permissions:
   contents: read
