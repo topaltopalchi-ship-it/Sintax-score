@@ -379,13 +379,20 @@ assert.match(main, /reportActive=true;reportModeSelected=true/,
 assert.match(main, /reportActive=false;reportModeSelected=false/,
   "Clearing the report resets the report-mode flag.");
 
+assert.match(main, /function reportHandleCorrectionSpeech\(heard\)/, "The app recognizes the physician spoken correction command.");
+assert.match(main, /command==="اصلاح"/, "The spoken word اصلاح starts correction mode.");
+assert.match(main, /reportCorrectionPending=reportLastCommittedField/, "Correction mode targets the last saved field rather than advancing the current question.");
+assert.match(main, /target\.input\.value=parsed\.value/, "A corrected answer replaces the value in the original field.");
+assert.match(main, /لطفاً پاسخ اصلاح‌شده را بگویید/, "The app prompts the physician to repeat the corrected answer.");
+assert.match(main, /kind:"detail",input,suffix:field\.suffix/, "The last lesion-detail field is retained for correction.");
+assert.match(main, /kind:"pci",input,step/, "The last PCI field is retained for correction.");
 const pciReviewStart = main.indexOf("function reportRenderPciReview");
 const pciReviewEnd = main.indexOf('$("reportAnalyzePci").addEventListener', pciReviewStart);
 assert.ok(pciReviewStart >= 0 && pciReviewEnd > pciReviewStart,
   "PCI entry is exposed as a dedicated stepwise dialogue.");
 const pciReviewSource = main.slice(pciReviewStart, pciReviewEnd);
 assert.match(main, /const reportPciSteps=\[/,
-  "PCI dialogue defines a fixed sequence of separately confirmed fields.");
+  "PCI dialogue defines a fixed sequence of separately asked fields.");
 const pciStepsStart = main.indexOf("const reportPciSteps=[");
 const pciStepsEnd = main.indexOf("function reportAskPciStep", pciStepsStart);
 const pciRowStart = main.indexOf("function reportAddPciRow");
@@ -672,5 +679,5 @@ assert.doesNotMatch(html, /reportTranscriptPreview|report-transcript-preview/, "
 assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks a separate physician-confirmation state.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /پاسخ ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود/, "Each patient answer is saved and the next question follows automatically.");
-assert.match(main, /هنوز مقداری برای تأیید ثبت نشده است/, "A confirmation phrase cannot be mistaken for a patient field value.");
-assert.match(main, /if\(confirmOnly\)\{[\s\S]*?هنوز مقداری برای تأیید ثبت نشده است/, "A spoken confirmation is accepted only after a patient value has been entered.");
+assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
+assert.match(main, /reportHandleCorrectionSpeech\(heard\)/, "The spoken correction command is intercepted before the active question handler.");
