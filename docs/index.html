@@ -1076,7 +1076,17 @@
     if(!confirm("مقدار «"+stored+"» در فیلد «"+field.label+"» برای "+reportDetailPending.name+" ثبت شود؟"))return;
     input.value=stored;reportDetailPending.fields.shift();reportAskNextDetail();
   }
-  function reportSubmitDetailFromBox(){if(reportDetailPending)reportCommitDetail($("reportDictation").value);else if(reportMissingFieldPending)reportCommitMissingSectionField($("reportDictation").value);}
+  function reportSubmitDetailFromBox(){
+    const answer=$("reportDictation").value;
+    if(reportDetailPending){reportCommitDetail(answer);return;}
+    if(reportMissingFieldPending){reportCommitMissingSectionField(answer);return;}
+    if(!String(answer||"").trim()){
+      $("reportSectionStatus").textContent="ابتدا پاسخ پزشک را در کادر وارد یا بیان کنید؛ سپس ثبت پاسخ تکمیلی را بزنید.";
+      return;
+    }
+    reportSaveSection();
+    $("reportSectionStatus").textContent="پاسخ تکمیلی در متن بخش جاری ذخیره شد. برای پیشنهاد فیلدهای قابل‌تشخیص، «تحلیل کل توضیحات و تفکیک به همه فیلدها» را بزنید؛ هیچ داده پزشکی بدون بازبینی شما وارد فیلدها نمی‌شود.";
+  }
 
   const reportSections=[
     {key:"patient",title:"مشخصات بیمار",enTitle:"Patient information",prompt:"لُطفاً نامِ بیمار، تاریخ، سِن، شُمارهٔ پَرونده، کُد و نامِ پِزشکان را با ذِکرِ عُنوانِ هر فیلد، یک‌جا اِعلام کنید.",enPrompt:"Please provide the patient name, date, age, file number, code, and physicians’ names. State each field label before its value.",target:"patientName"},
