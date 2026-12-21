@@ -310,7 +310,7 @@
   }
   const englishVesselNames={"RCA":"right coronary artery (RCA)","LAD":"left anterior descending artery (LAD)","LCX":"left circumflex artery (LCX)","Left Main":"left main coronary artery","شاخه اینترمدیت":"ramus intermedius"};
   function englishQuestion(q){
-    const key=q.key||"", n=(key.match(/^lesion(\\d+)_/)||[])[1]||"", vessel=englishVesselNames[answers["lesion"+n+"_vessel"]]||"the selected vessel";
+    const key=q.key||"", n=(key.match(/^lesion(\d+)_/)||[])[1]||"", vessel=englishVesselNames[answers["lesion"+n+"_vessel"]]||"the selected vessel";
     const exact={
       dominance:"Is the coronary circulation right-dominant or left-dominant?",
       affectedVessels:"Which coronary arteries contain lesions?",
@@ -326,28 +326,28 @@
     if(exact[key]) return exact[key];
     if(/^vesselCount_/.test(key)) return "How many lesions are present in the "+(englishVesselNames[key.slice(11)]||"selected vessel")+"?";
     const patterns=[
-      [/^lesion\\d+_totalOcclusion$/,"Is blood flow in "+vessel+" completely occluded?"],
-      [/^lesion\\d+_stenosisPercent$/,"What is the percentage stenosis of lesion "+n+" in "+vessel+"?"],
-      [/^lesion\\d+_segments$/,"Which coronary segments are involved in lesion "+n+" in "+vessel+"?"],
-      [/^lesion\\d+_vesselDiameterAtLeast15$/,"Is the vessel diameter at least 1.5 mm?"],
-      [/^lesion\\d+_occlusionAge$/,"What is the age of the occlusion: more than 3 months, less than 3 months, or unknown?"],
-      [/^lesion\\d+_bluntStump$/,"Does the occlusion have a blunt stump?"],
-      [/^lesion\\d+_bridging$/,"Are there bridging collateral vessels crossing the occlusion?"],
-      [/^lesion\\d+_distalVisibility$/,"How many non-visible segments are there between the occlusion and the first visible segment?"],
-      [/^lesion\\d+_sideBranch$/,"Is there a side branch at the occlusion site, and what is its size?"],
-      [/^lesion\\d+_trifurcation$/,"Is a trifurcation present?"],
-      [/^lesion\\d+_trifurcationJunction$/,"Which trifurcation junction is involved?"],
-      [/^lesion\\d+_bifurcation$/,"Is a bifurcation present?"],
-      [/^lesion\\d+_bifurcationWithin3mm$/,"Is the stenosis within 3 mm of a bifurcation?"],
-      [/^lesion\\d+_medina$/,"What is the three-digit Medina classification?"],
-      [/^lesion\\d+_bifurcationAngle$/,"Is the bifurcation angle less than 70 degrees?"],
-      [/^lesion\\d+_bifurcationJunction$/,"Which bifurcation junction is involved?"],
-      [/^lesion\\d+_aortoOstial$/,"Is the lesion within 3 mm of the vessel ostium at the aorta?"],
-      [/^lesion\\d+_aortoOstialDoubleOstium$/,"Are there two separate ostia?"],
-      [/^lesion\\d+_tortuosity$/,"Is there one bend of 90 degrees or at least three bends of 45 degrees before the lesion?"],
-      [/^lesion\\d+_length20$/,"Is the lesion length greater than 20 mm?"],
-      [/^lesion\\d+_calcification$/,"Is severe calcification visible in more than one angiographic view?"],
-      [/^lesion\\d+_thrombus$/,"Is thrombus visible within the vessel lumen?"]
+      [/^lesion\d+_totalOcclusion$/,"Is blood flow in "+vessel+" completely occluded?"],
+      [/^lesion\d+_stenosisPercent$/,"What is the percentage stenosis of lesion "+n+" in "+vessel+"?"],
+      [/^lesion\d+_segments$/,"Which coronary segments are involved in lesion "+n+" in "+vessel+"?"],
+      [/^lesion\d+_vesselDiameterAtLeast15$/,"Is the vessel diameter at least 1.5 mm?"],
+      [/^lesion\d+_occlusionAge$/,"What is the age of the occlusion: more than 3 months, less than 3 months, or unknown?"],
+      [/^lesion\d+_bluntStump$/,"Does the occlusion have a blunt stump?"],
+      [/^lesion\d+_bridging$/,"Are there bridging collateral vessels crossing the occlusion?"],
+      [/^lesion\d+_distalVisibility$/,"How many non-visible segments are there between the occlusion and the first visible segment?"],
+      [/^lesion\d+_sideBranch$/,"Is there a side branch at the occlusion site, and what is its size?"],
+      [/^lesion\d+_trifurcation$/,"Is a trifurcation present?"],
+      [/^lesion\d+_trifurcationJunction$/,"Which trifurcation junction is involved?"],
+      [/^lesion\d+_bifurcation$/,"Is a bifurcation present?"],
+      [/^lesion\d+_bifurcationWithin3mm$/,"Is the stenosis within 3 mm of a bifurcation?"],
+      [/^lesion\d+_medina$/,"What is the three-digit Medina classification?"],
+      [/^lesion\d+_bifurcationAngle$/,"Is the bifurcation angle less than 70 degrees?"],
+      [/^lesion\d+_bifurcationJunction$/,"Which bifurcation junction is involved?"],
+      [/^lesion\d+_aortoOstial$/,"Is the lesion within 3 mm of the vessel ostium at the aorta?"],
+      [/^lesion\d+_aortoOstialDoubleOstium$/,"Are there two separate ostia?"],
+      [/^lesion\d+_tortuosity$/,"Is there one bend of 90 degrees or at least three bends of 45 degrees before the lesion?"],
+      [/^lesion\d+_length20$/,"Is the lesion length greater than 20 mm?"],
+      [/^lesion\d+_calcification$/,"Is severe calcification visible in more than one angiographic view?"],
+      [/^lesion\d+_thrombus$/,"Is thrombus visible within the vessel lumen?"]
     ];
     const hit=patterns.find(([re])=>re.test(key)); return hit?hit[1]:(q.prompt||"");
   }
@@ -389,12 +389,12 @@
     const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
     if(!q){panel.hidden=true;return;}
 
-    panel.hidden=false;const visiblePrompt=currentLanguage==="en"?englishQuestion(q):(q.type==="dominance"?"غلبهٔ سیستم کرونری راست است یا چپ؟":q.prompt);$("currentQuestion").textContent=currentLanguage==="en"?visiblePrompt:correctPersianPrompt(visiblePrompt);choices.replaceChildren();entry.hidden=true;input.value="";
+    panel.hidden=false;const visiblePrompt=currentLanguage==="en"?englishQuestion(q):(q.type==="dominance"?"غلبهٔ سیستم کرونری راست است یا چپ؟":q.prompt);$("currentQuestion").textContent=currentLanguage==="en"?visiblePrompt:correctPersianPrompt(visiblePrompt);choices.replaceChildren();entry.hidden=true;input.value="";input.placeholder=currentLanguage==="en"?"Enter your answer":"پاسخ را وارد کنید";$("submitAnswer").textContent=currentLanguage==="en"?"Submit answer":"ثبت پاسخ";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
     if(q.type==="dominance"){add(currentLanguage==="en"?"Right dominant":"راست غالب","راست غالب");add(currentLanguage==="en"?"Left dominant":"چپ غالب","چپ غالب");}
     else if(q.type==="occlusionAge"){add(currentLanguage==="en"?"More than 3 months":"بیش از سه ماه","over3months");add(currentLanguage==="en"?"Less than 3 months":"کمتر از سه ماه","under3months");add(currentLanguage==="en"?"Unknown":"نامشخص","unknown");}
     else if(q.type==="yesno"){add(currentLanguage==="en"?"Yes":"بله","بله");add(currentLanguage==="en"?"No":"خیر","خیر");}
-    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent=currentLanguage==="en"?"Submit stenosis":"ثبت درصد تنگی";}
+    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder=currentLanguage==="en"?"Enter a value":"درصد دقیق، از صفر تا صد";$("submitAnswer").textContent=currentLanguage==="en"?"Submit stenosis":"ثبت درصد تنگی";}
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
     else if(q.type==="vessels"){
       const selected=new Set();
