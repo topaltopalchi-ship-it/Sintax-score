@@ -595,7 +595,7 @@ assert.match(main, /تأیید نهایی قبلی باطل شد/, "Editing the 
 
 assert.match(html, /id="reportPrintAppendix"/, "The printable report includes a dedicated dictation appendix.");
 assert.match(main, /function reportPreparePrintAppendix\(\)/, "Raw dictation and review summaries are prepared for printing.");
-assert.match(main, /addReview\("reportGeneralReview"/, "The print appendix includes the general field review.");
+assert.doesNotMatch(main, /reportRenderSectionReview|reportGeneralReview|reportAnalyzeSection/, "Finishing and printing no longer invoke the removed general report review.");
 assert.match(main, /addReview\("reportFindingsReview"/, "The print appendix includes angiographic findings review.");
 assert.match(main, /addReview\("reportPciReview"/, "The print appendix includes PCI dictation review.");
 assert.match(main, /ضایعات مستقل تأییدشده — فقط مستندسازی، بدون امتیاز/, "The printable appendix labels multi-lesion records as non-scored documentation.");
