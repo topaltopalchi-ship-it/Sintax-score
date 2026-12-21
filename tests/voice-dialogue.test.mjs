@@ -317,6 +317,14 @@ assert.deepEqual(continuousPatientFields.fields.map(field => [field.key, field.v
   ["patientName", "علی رضایی"], ["age", "65"], ["date", "1404/09/29"],
   ["fileNumber", "0042"], ["code", "5678"], ["cardiologist", "دکتر احمدی"]
 ], "Alternative Persian spoken labels split one utterance into the correct patient fields.");
+const completePatientFields = reportParseSectionFields("patient",
+  "نام و نام خانوادگی بیمار علی رضایی سن ۶۵ سال تاریخ ۱۴۰۴/۰۹/۲۹ شماره پرونده ۰۰۴۲ کد بیمار ۵۶۷۸ نام متخصص قلب دکتر احمدی نام رزیدنت دکتر کریمی نام پزشک ارجاع دهنده دکتر موسوی");
+assert.equal(completePatientFields.ok, true, "All eight patient/report identity fields can be extracted from one uninterrupted utterance.");
+assert.deepEqual(completePatientFields.fields.map(field => [field.key, field.value]), [
+  ["patientName", "علی رضایی"], ["age", "65"], ["date", "1404/09/29"],
+  ["fileNumber", "0042"], ["code", "5678"], ["cardiologist", "دکتر احمدی"],
+  ["resident", "دکتر کریمی"], ["referralPhysician", "دکتر موسوی"]
+], "Patient name, age, date, file number, patient code, cardiologist, resident and referral physician map to their exact fields.");
 const noGuessPatientFields = reportParseSectionFields("patient", "اسم بیمار علی رضایی سن ۶۵ سال شماره پرونده ۱۲۳۴ سن ۶۶");
 assert.equal(noGuessPatientFields.ok, false, "Conflicting repeated values remain blocked in continuous dictation.");
 const mixedDigitsPatientFields = reportParseSectionFields("patient",
