@@ -1028,7 +1028,7 @@
 
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
-  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false;
+  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false;\n  let reportPciPending=null;
   const reportTranscripts={};
   let reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false, reportMissingFieldPending=null, reportMissingFieldBuffer="";
   // Repeated same-segment lesions are review-only and never enter the single-value score form.
@@ -1742,21 +1742,106 @@
     if(!balloon.length&&!stent.length&&!balloonPressure.length&&!stentPressure.length&&!inflations.length)return {ok:false,reason:"اندازه یا فشار مشخص و برچسب‌دار بالن/استنت پیدا نشد."};
     return {ok:true,values};
   }
+  const reportPciSteps=[
+    {key:"vessel",label:"رگ یا سگمنت",prompt:"نام دقیق یک رگ یا سگمنت را بگویید.",required:true,type:"vessel"},
+    {key:"balloonDiameter",label:"قطر بالن به میلی‌متر",prompt:"قطر بالن را به میلی‌متر بگویید؛ اگر استفاده نشده، «رد کن» بگویید.",type:"number"},
+    {key:"balloonLength",label:"طول بالن به میلی‌متر",prompt:"طول بالن را به میلی‌متر بگویید؛ اگر استفاده نشده، «رد کن» بگویید.",type:"number"},
+    {key:"balloonPressure",label:"فشار بالن به اتمسفر",prompt:"فشار بالن را به اتمسفر بگویید؛ اگر ثبت نشده، «رد کن» بگویید.",type:"number"},
+    {key:"inflations",label:"تعداد دفعات بادکردن",prompt:"تعداد دفعات بادکردن بالن را بگویید؛ اگر ثبت نشده، «رد کن» بگویید.",type:"integer"},
+    {key:"stentDiameter",label:"قطر استنت به میلی‌متر",prompt:"قطر استنت را به میلی‌متر بگویید؛ اگر استنت استفاده نشده، «رد کن» بگویید.",type:"number"},
+    {key:"stentLength",label:"طول استنت به میلی‌متر",prompt:"طول استنت را به میلی‌متر بگویید؛ اگر استنت استفاده نشده، «رد کن» بگویید.",type:"number"},
+    {key:"stentPressure",label:"فشار بازکردن استنت به اتمسفر",prompt:"فشار بازکردن استنت را به اتمسفر بگویید؛ اگر ثبت نشده، «رد کن» بگویید.",type:"number"},
+    {key:"postDilation",label:"پس‌اتساع",prompt:"جزئیات پس‌اتساع را بگویید؛ اگر انجام نشده، «رد کن» بگویید.",type:"text"},
+    {key:"otherDevices",label:"ابزارها یا اقدامات دیگر",prompt:"ابزارها یا اقدامات دیگر را بگویید؛ اگر موردی نیست، «رد کن» بگویید.",type:"text"},
+    {key:"outcome",label:"نتیجه نهایی و عوارض",prompt:"نتیجه نهایی و عوارض را بگویید؛ اگر موردی ثبت نشده، «رد کن» بگویید.",type:"text"}
+  ];
+  function reportAskPciStep(){
+    if(!reportPciPending)return;
+    const step=reportPciSteps[reportPciPending.index];
+    if(!step){
+      reportPciPending=null;$("reportDictation").value="";
+      $("reportSectionStatus").textContent="ورود مرحله‌ای PCI پایان یافت. هر مقدار در خانه خودش قرار گرفته است؛ لطفاً ردیف را بازبینی و در صورت نیاز دستی اصلاح کنید.";
+      $("reportPrompt").textContent="اطلاعات PCI ثبت شد؛ ردیف را بازبینی کنید.";
+      speakPrompt("اطلاعات این مداخله ثبت شد. لطفاً ردیف PCI را بازبینی کنید.");
+      return;
+    }
+    reportPciPending.awaitingConfirmation=false;reportPciPending.skipped=false;
+    $("reportDictation").value="";
+    const prompt="برای همین مداخله، "+step.prompt;
+    $("reportPrompt").textContent=prompt;
+    $("reportSectionStatus").textContent="مورد "+(reportPciPending.index+1)+" از "+reportPciSteps.length+"؛ پاسخ فقط در خانه مربوط به همین ردیف قرار می‌گیرد. پس از نمایش مقدار، آن را تأیید کنید یا مقدار درست را دوباره بگویید.";
+    speakPrompt(prompt);
+  }
+  function reportParsePciStepValue(raw,step){
+    const value=String(raw||"").trim();
+    if(!value)return {ok:false,reason:"پاسخ خالی است؛ مقدار را بگویید یا برای فیلد اختیاری «رد کن» بگویید."};
+    if(/^(رد کن|رد شود|skip|ندارد|انجام نشده|استفاده نشده)$/i.test(value)){
+      if(step.required)return {ok:false,reason:"نام رگ الزامی است و نمی‌توان از این مرحله عبور کرد."};
+      return {ok:true,value:"",skipped:true};
+    }
+    if(step.type==="vessel"){
+      const text=reportNormalizeDigits(value),found=[];
+      reportVesselAliases.forEach((vessel,index)=>{
+        const matched=vessel.aliases.some(aliasRaw=>{
+          const alias=reportNormalizeDigits(aliasRaw),latin=/^[A-Za-z0-9]/.test(alias);
+          const re=latin?new RegExp("(^|[^A-Za-z0-9])"+reportEscapeRegExp(alias)+"(?=$|[^A-Za-z0-9])","i"):new RegExp(reportEscapeRegExp(alias),"i");
+          return re.test(text);
+        });
+        if(matched)found.push(index);
+      });
+      if(found.length!==1)return {ok:false,reason:"باید دقیقاً یک رگ یا سگمنت مشخص بیان شود؛ نام مبهم یا چند رگ پذیرفته نمی‌شود."};
+      return {ok:true,value:reportVesselAliases[found[0]].name};
+    }
+    if(step.type==="number"||step.type==="integer"){
+      const normalized=reportNormalizeDigits(value);
+      const numbers=[...normalized.matchAll(/(?:^|[^\d])(\d+(?:\.\d+)?)(?=$|[^\d])/g)].map(match=>match[1]);
+      if(numbers.length!==1)return {ok:false,reason:"برای این فیلد فقط یک عدد مشخص اعلام کنید."};
+      const n=Number(numbers[0]);
+      if(!Number.isFinite(n)||n<=0||(step.type==="integer"&&!Number.isInteger(n)))return {ok:false,reason:step.type==="integer"?"تعداد دفعات باید عدد صحیح بزرگ‌تر از صفر باشد.":"مقدار باید عددی بزرگ‌تر از صفر باشد."};
+      return {ok:true,value:numbers[0]};
+    }
+    return {ok:true,value};
+  }
+  function reportCommitPciStep(raw,confirmOnly=false){
+    if(!reportPciPending)return false;
+    const step=reportPciSteps[reportPciPending.index];
+    const input=reportPciPending.row?.querySelector('[data-pci="'+step.key+'"]');
+    if(!input){$("reportSectionStatus").textContent="خانه مقصد این مرحله پیدا نشد؛ پاسخ ثبت نشد.";return true;}
+    const isConfirm=/(تأیید می.?شود|تایید می.?شود|تأیید شد|تایید شد|درسته|درست است|confirmed|confirm)/i.test(String(raw||""));
+    if(reportPciPending.awaitingConfirmation&&confirmOnly){
+      reportPciPending.index++;
+      reportAskPciStep();return true;
+    }
+    if(reportPciPending.awaitingConfirmation&&isConfirm){
+      reportPciPending.index++;
+      reportAskPciStep();return true;
+    }
+    const parsed=reportParsePciStepValue(raw,step);
+    if(!parsed.ok){$("reportSectionStatus").textContent=parsed.reason;return true;}
+    input.value=parsed.value;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    reportPciPending.awaitingConfirmation=true;reportPciPending.skipped=!!parsed.skipped;
+    $("reportDictation").value="";
+    const shown=parsed.skipped?"این فیلد خالی می‌ماند":("مقدار «"+parsed.value+"»");
+    $("reportSectionStatus").textContent=shown+" در خانه «"+step.label+"» قرار گرفت. اگر درست است بگویید «تأیید می‌شود»؛ برای اصلاح، مقدار صحیح را دوباره بگویید.";
+    speakPrompt(shown+" در خانه مربوط قرار گرفت. برای رفتن به مرحله بعد بگویید تأیید می‌شود؛ برای اصلاح مقدار درست را دوباره بگویید.");
+    return true;
+  }
   function reportRenderPciReview(){
-    const review=$("reportPciReview"),raw=reportGetFullTranscript();
-    const result=reportParsePciUtterance(raw);review.hidden=false;review.replaceChildren();
-    const message=document.createElement("p");message.textContent=result.ok?"پیش‌نمایش پیشنهادی؛ هنوز در جدول ثبت نشده است.":result.reason;review.appendChild(message);
-    if(!result.ok)return;
-    const labels={vessel:"رگ",balloonDiameter:"قطر بالن (mm)",balloonLength:"طول بالن (mm)",balloonPressure:"فشار بالن (atm)",inflations:"تعداد بادکردن",stentDiameter:"قطر استنت (mm)",stentLength:"طول استنت (mm)",stentPressure:"فشار بازکردن استنت (atm)",postDilation:"پس‌اتساع",otherDevices:"ابزارهای دیگر",outcome:"نتیجه نهایی و عوارض"};
-    Object.keys(result.values).forEach(key=>{const p=document.createElement("p");p.textContent=labels[key]+": "+result.values[key];review.appendChild(p);});
-    const confirmButton=document.createElement("button");confirmButton.type="button";confirmButton.className="btn";confirmButton.textContent="تأیید پزشک و افزودن ردیف PCI";
-    confirmButton.addEventListener("click",()=>{
-      if(!confirm("آیا تمام مقادیر نمایش‌داده‌شده را تأیید می‌کنید؟ فقط همین مقادیر ثبت می‌شوند."))return;
-      reportAddPciRow();const rows=$("reportPciRows").querySelectorAll("tr"),row=rows[rows.length-1];
-      Object.entries(result.values).forEach(([key,value])=>{const field=row.querySelector('[data-pci="'+key+'"]');if(field)field.value=value;});
-      confirmButton.disabled=true;confirmButton.textContent="با تأیید پزشک به جدول افزوده شد";
-    });
-    review.appendChild(confirmButton);
+    const review=$("reportPciReview");
+    if(reportPciPending){
+      $("reportSectionStatus").textContent="ابتدا ورود مرحله‌ای PCI فعلی را تکمیل یا لغو کنید.";
+      return;
+    }
+    reportAddPciRow();
+    const rows=$("reportPciRows").querySelectorAll("tr"),row=rows[rows.length-1];
+    review.hidden=false;review.replaceChildren();
+    const note=document.createElement("p");note.textContent="ورود مرحله‌ای PCI آغاز شد. هر پاسخ در خانه اختصاصی همین ردیف قرار می‌گیرد؛ پس از هر پاسخ، تأیید پزشک لازم است. فیلدهای اختیاری را می‌توان با گفتن «رد کن» خالی گذاشت.";review.appendChild(note);
+    const cancel=document.createElement("button");cancel.type="button";cancel.className="btn secondary";cancel.textContent="لغو ورود این ردیف PCI";
+    cancel.addEventListener("click",()=>{if(!reportPciPending)return;reportPciPending.row.remove();reportPciPending=null;$("reportSectionStatus").textContent="ورود این ردیف PCI لغو شد و از جدول حذف شد.";});
+    review.appendChild(cancel);
+    reportPciPending={row,index:0,awaitingConfirmation:false,skipped:false};
+    reportAskPciStep();
   }
   $("reportAnalyzePci").addEventListener("click",reportRenderPciReview);
   function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));if(reportSections[reportSectionIndex]?.key==="patient"){reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;}$("reportDictation").value="";reportSpeakPrompt();}
@@ -1850,7 +1935,7 @@
     reportPreparePrintAppendix();
     window.print();
   });
-  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);reportSectionIndex=0;reportActive=false;reportModeSelected=false;reportDetailPending=null;reportDetailBuffer="";reportMissingFieldPending=null;reportMissingFieldBuffer="";reportFinalApproved=false;$("reportFinalReview").hidden=true;$("reportFinalReview").replaceChildren();}});
+  $("reportClear").addEventListener("click",()=>{if(confirm("تمام اطلاعات فرم و متن‌های گفتاری پاک شود؟")){$("reportShell").querySelectorAll("input,textarea,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";});$("reportPciRows").innerHTML="";reportAddPciRow();Object.keys(reportTranscripts).forEach(k=>delete reportTranscripts[k]);reportSectionIndex=0;reportActive=false;reportModeSelected=false;reportDetailPending=null;reportDetailBuffer="";reportPciPending=null;reportMissingFieldPending=null;reportMissingFieldBuffer="";reportFinalApproved=false;$("reportFinalReview").hidden=true;$("reportFinalReview").replaceChildren();}});
   const vesselNames=["LMCA","Proximal LAD","Mid LAD","Distal LAD","Major Diagonal (1)","Major Diagonal (2)","Major Diagonal (3)","Septal branches","Proximal LCX","Distal LCX","OM(1)","OM(2)","OM(3)","Ramus Intermedius","Proximal RCA","Mid RCA","Distal RCA","RV branch","PDA","PLB"];
   $("reportVesselRows").innerHTML=vesselNames.map((name,i)=>'<tr><td>'+name+'</td><td><input aria-label="'+name+' percent stenosis" data-vessel="'+i+'-stenosis"></td><td><input aria-label="'+name+' lesion specifications" data-vessel="'+i+'-spec"></td><td><input aria-label="'+name+' lesion length" data-vessel="'+i+'-length"></td><td><input aria-label="'+name+' runoff" data-vessel="'+i+'-runoff"></td><td><input aria-label="'+name+' TIMI" data-vessel="'+i+'-timi"></td></tr>').join("");
   
