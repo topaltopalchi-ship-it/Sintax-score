@@ -610,4 +610,4 @@ assert.match(main, /addReview\("reportGeneralReview"/, "The print appendix inclu
 assert.match(main, /addReview\("reportFindingsReview"/, "The print appendix includes angiographic findings review.");
 assert.match(main, /addReview\("reportPciReview"/, "The print appendix includes PCI dictation review.");
 assert.match(main, /ضایعات مستقل تأییدشده — فقط مستندسازی، بدون امتیاز/, "The printable appendix labels multi-lesion records as non-scored documentation.");
-assert.match(main, /\.report-ptca\{display:block!important;visibility:visible!important\}/, "The PCI table remains visible in print output.");
+assert.match(html, /\.report-ptca\{display:block!important;visibility:visible!important\}/, "The PCI table remains visible in print output.");
