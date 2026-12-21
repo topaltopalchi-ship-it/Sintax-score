@@ -603,3 +603,11 @@ assert.match(main, /reportRenderSectionReview\(\);reportRenderFindingsReview\(\)
 assert.match(main, /if\(!reportFinalApproved\)[\s\S]*?برای چاپ، ابتدا/, "Printing is blocked until explicit final physician approval.");
 assert.match(main, /reportFinalApproved=true/, "Final physician approval is tracked explicitly.");
 assert.match(main, /تأیید نهایی قبلی باطل شد/, "Editing the report invalidates prior final approval.");
+
+assert.match(html, /id="reportPrintAppendix"/, "The printable report includes a dedicated dictation appendix.");
+assert.match(main, /function reportPreparePrintAppendix\(\)/, "Raw dictation and review summaries are prepared for printing.");
+assert.match(main, /addReview\("reportGeneralReview"/, "The print appendix includes the general field review.");
+assert.match(main, /addReview\("reportFindingsReview"/, "The print appendix includes angiographic findings review.");
+assert.match(main, /addReview\("reportPciReview"/, "The print appendix includes PCI dictation review.");
+assert.match(main, /ضایعات مستقل تأییدشده — فقط مستندسازی، بدون امتیاز/, "The printable appendix labels multi-lesion records as non-scored documentation.");
+assert.match(main, /\.report-ptca\{display:block!important;visibility:visible!important\}/, "The PCI table remains visible in print output.");
