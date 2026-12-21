@@ -2051,7 +2051,12 @@
       if(!finalParts.length)return;
       // Guided SYNTAX answers are short; process the finalized recognition once.
       lastHeard=finalParts.join(" ").trim();
-      handleSpeech(lastHeard);
+      // Route patient-form speech directly from recognition; do not let wake-word/session or TTS guards swallow a recognized name.
+      if(reportActive&&reportPatientStarted&&reportSections[reportSectionIndex]?.key==="patient"){
+        reportQueuePatientField(lastHeard);
+      }else{
+        handleSpeech(lastHeard);
+      }
     };
     recognition.onerror = event => {
       listening = false;
