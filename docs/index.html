@@ -1437,7 +1437,7 @@
     return reportSections.map(section=>{
       const value=section.key===currentSection.key?(currentText||reportTranscripts[section.key]||""):(reportTranscripts[section.key]||"");
       return String(value||"").trim();
-    }).filter(Boolean).join("\\n");
+    }).filter(Boolean).join("\n");
   }
   function reportRenderSectionReview(){
     const review=$("reportGeneralReview"),raw=reportGetFullTranscript();
