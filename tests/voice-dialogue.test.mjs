@@ -178,7 +178,7 @@ assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|۲\. نت�
 assert.match(html, /id="answerInput"/, "The physician can type an answer in the active question.");
 assert.match(html, /id="submitAnswer"/, "The physician can submit a typed answer.");
 assert.match(main, /entry\.hidden=false/, "Free-text question types expose the answer input.");
-assert.ok(main.includes('recognition.lang = "fa-IR"'), "The main questionnaire accepts Persian speech input.");
+assert.match(main, /recognition\.lang\s*=\s*currentLanguage\s*===\s*"en"\s*\?\s*"en-US"\s*:\s*"fa-IR"/, "Speech recognition follows the selected language and retains Persian fa-IR support.");
 assert.ok(main.includes("async function finishScoring()") && main.includes("status(message"), "The score summary is delivered in the main interview status, not a second dashboard card.");
 
 // PCI speech parser: exercise the actual parser independently of the browser UI.
