@@ -586,6 +586,22 @@
     return q.prompt || "";
   }
   async function speakPrompt(message) {
+    if(currentLanguage==="en"){
+      message=String(message||"");
+      status(message);
+      const promptKey=message.trim().toLowerCase(),now=Date.now();
+      if(speechPromptInFlight||(promptKey===lastSpokenPrompt&&now-lastSpokenPromptAt<2200))return;
+      speechPromptInFlight=true;lastSpokenPrompt=promptKey;lastSpokenPromptAt=now;
+      try{
+        if(!("speechSynthesis" in window))throw new Error("English speech synthesis is unavailable in this browser.");
+        speaking=true;stopListening();window.speechSynthesis.cancel();
+        const utterance=new SpeechSynthesisUtterance(message);utterance.lang="en-US";utterance.rate=0.92;
+        utterance.onend=()=>{speaking=false;speechPromptInFlight=false;startListening();};
+        utterance.onerror=()=>{speaking=false;speechPromptInFlight=false;status("English voice playback failed. The question remains visible on screen.");startListening();};
+        window.speechSynthesis.speak(utterance);
+      }catch(error){speaking=false;speechPromptInFlight=false;status("English voice unavailable: "+error.message);startListening();}
+      return;
+    }
     message = correctPersianPrompt(message);
     const promptKey = message.replace(/[\u064B-\u065F\u0670]/g, "").replace(/\s+/g, " ").trim();
     const now = Date.now();
@@ -823,7 +839,7 @@
       renderQuestion(q);
       if(lastQuestionSpokenKey!==q.key){
         lastQuestionSpokenKey=q.key;
-        speakPrompt(spokenQuestionPrompt(q));
+        speakPrompt(currentLanguage==="en"?englishQuestion(q):spokenQuestionPrompt(q));
       }
       return;
     }
@@ -878,6 +894,7 @@
       return selected.length?[...new Set(selected)].join(", "):null;
     }
     if (q.type === "text" && q.key.endsWith("_sideBranch")) {
+      if(currentLanguage==="en"){if(/no branch|none|no side branch/.test(low))return "بدون شاخه";if(/both|small and large/.test(low))return "هر دو اندازه";if(/large|greater than|at least 1.5/.test(low))return "فقط شاخه بزرگ";if(/small|less than/.test(low))return "فقط شاخه کوچک";return null;}
       if (low.includes("بدون شاخه") || low.includes("هیچ") || low.includes("وجود ندارد")) return "بدون شاخه";
       if (low.includes("هر دو")) return "هر دو اندازه";
       if ((low.includes("فقط") && low.includes("بزرگ")) || low.includes("یک و نیم یا بیشتر")) return "فقط شاخه بزرگ";
@@ -1678,7 +1695,7 @@
     const activate = () => {
       if (listeningRequested) return;
       listeningRequested = true;
-      status("درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «کاردیو».");
+      status(currentLanguage==="en"?"Microphone permission requested. After granting access, say “Cardio”.":"درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «کاردیو».");
       startListening();
     };
     $("startVoice").addEventListener("click", activate);
