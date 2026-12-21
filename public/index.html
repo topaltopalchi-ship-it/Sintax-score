@@ -1028,7 +1028,7 @@
 
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
-  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false;
+  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false, reportPatientStarted=false, reportPatientNameBuffer="", reportPatientNameTimer=null, reportCorrectionNameBuffer="", reportCorrectionNameTimer=null;
   let reportLastCommittedField=null, reportCorrectionPending=null;
   let reportPciPending=null;
   const reportTranscripts={};
@@ -1073,6 +1073,14 @@
     {key:"cardiologist",prompt:"نام متخصص قلب را فقط با گفتن اسم بیان کنید."},
     {key:"resident",prompt:"نام رزیدنت را فقط با گفتن اسم بیان کنید."}
   ];
+  function reportQueuePatientName(heard){
+    const part=String(heard||"").trim();if(!part)return;
+    reportPatientNameBuffer=(reportPatientNameBuffer+" "+part).trim();
+    $("reportDictation").value=reportPatientNameBuffer;
+    $("reportSectionStatus").textContent="نام بیمار در حال دریافت است؛ نام و نام خانوادگی را کامل بگویید. پس از مکث کوتاه ثبت می‌شود.";
+    if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);
+    reportPatientNameTimer=window.setTimeout(()=>{const completeName=reportPatientNameBuffer.trim();reportPatientNameBuffer="";reportPatientNameTimer=null;if(completeName)reportCommitPatientStep(completeName);},2000);
+  }
   function reportSpeakPrompt(){const section=reportSections[reportSectionIndex],step=section.key==="patient"?reportPatientSteps[reportPatientStepIndex]:null;const englishPrompts={patientName:"Say the patient's full name.",age:"Say the patient's age as a number only.",fileNumber:"Read the file number two digits at a time.",code:"Say the patient code.",cardiologist:"Say the cardiologist's name only.",resident:"Say the resident's name only."};const prompt=step?(currentLanguage==="en"?englishPrompts[step.key]:step.prompt):(currentLanguage==="en"?(section.enPrompt||section.prompt):section.prompt);$("reportPrompt").textContent=prompt;$("reportSectionStatus").textContent=step?"مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ پاسخ ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود.":"بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+section.title+" — متن گفتار ذخیره می‌شود.";speakPrompt(prompt);}
   function reportCommitPatientStep(answerOverride){if(reportSections[reportSectionIndex]?.key!=="patient")return false;const step=reportPatientSteps[reportPatientStepIndex];if(!step)return false;const input=document.querySelector('[data-report="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد پیدا نشد؛ پاسخ ثبت نشد.";return true;}const answer=String(answerOverride??$("reportDictation").value??"").trim();if(!answer){$("reportSectionStatus").textContent="ابتدا پاسخ همین مورد را بیان کنید.";return true;}const value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ دوباره بیان کنید.";return true;}if(step.key==="age"){const nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن باید یک عدد صحیح بین صفر تا ۱۲۰ باشد. دوباره بگویید.";return true;}input.value=String(nums[0]);}else input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));reportLastCommittedField={kind:"patient",input,step};$("reportDictation").value="";reportPatientStepIndex++;if(reportPatientStepIndex>=reportPatientSteps.length){reportTranscripts.patient=reportPatientSteps.map(item=>{const key=(item.key==="patientFirstName"||item.key==="patientLastName")?"patientName":item.key;return document.querySelector('[data-report="'+key+'"]')?.value||"";}).filter((value,index,array)=>value&&array.indexOf(value)===index).join("، ");$("reportSectionStatus").textContent="مشخصات بیمار ثبت شد؛ همه خانه‌ها برای اصلاح دستی در دسترس هستند.";reportMove(1);return true;}reportSpeakPrompt();return true;}
   function reportAppendDictation(value){
@@ -1131,10 +1139,12 @@
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ متن تکراریِ تشخیص صدا حذف شد. برای تفکیک فیلدها بگویید «پایان گفتار» یا دکمه پایان گفتار را بزنید.";
   }
   function reportStart(){
-    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;
-    $("reportShell").classList.add("active");
-    $("reportDictation").value="";
-    reportSpeakPrompt();$("reportDictation").focus();
+    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;reportPatientStarted=false;reportPatientNameBuffer="";
+    if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;
+    $("reportShell").classList.add("active");$("reportDictation").value="";
+    $("reportPrompt").textContent="برای شروع ثبت مشخصات، پزشک بگوید «شروع کنید» و سپس نام و نام خانوادگی بیمار را بیان کند.";
+    $("reportSectionStatus").textContent="منتظر فرمان صوتی «شروع کنید» هستیم؛ نرم‌افزار پیش از آن سؤال نمی‌پرسد.";
+    $("reportDictation").focus();
   }
   function reportIsExplicitAllNormal(raw){
     const normalized=String(raw||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064b-\u065f\u0670]/g,"").replace(/[\u200cـ]/g," ").replace(/[.!؟،؛]/g," ").replace(/\s+/g," ").trim();
@@ -1747,7 +1757,7 @@
   function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));if(reportSections[reportSectionIndex]?.key==="patient"){reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;}$("reportDictation").value="";reportSpeakPrompt();}
   $("reportStart").addEventListener("click",reportStart);
   $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
-  $("reportCommitPatientStep").addEventListener("click",()=>reportCommitPatientStep(undefined,reportPatientAwaitingConfirmation));
+  $("reportCommitPatientStep").addEventListener("click",()=>{if(reportPatientNameTimer){clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;}if(reportPatientNameBuffer){const name=reportPatientNameBuffer;reportPatientNameBuffer="";reportCommitPatientStep(name);}else reportCommitPatientStep();});
   $("reportNext").addEventListener("click",()=>{if(reportSections[reportSectionIndex]?.key==="patient"&&reportPatientStepIndex<reportPatientSteps.length){$("reportSectionStatus").textContent="ابتدا شش مورد مشخصات بیمار را یکی‌یکی ثبت کنید؛ هر پاسخ بلافاصله در خانه خودش قرار می‌گیرد.";return;}reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ فیلدهای ثبت‌شده قابل اصلاح دستی هستند.";});
   function reportRenderFinalReview(){
     const panel=$("reportFinalReview");panel.hidden=false;panel.replaceChildren();reportFinalApproved=false;
@@ -1855,7 +1865,21 @@
   function reportHandleCorrectionSpeech(heard){
     const command=normalizeSpeech(heard).toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"");
     if(reportCorrectionPending){
-      const target=reportCorrectionPending;let parsed;
+      const target=reportCorrectionPending;
+      if(target.kind==="patient"&&target.step.key==="patientName"){
+        reportCorrectionNameBuffer=(reportCorrectionNameBuffer+" "+String(heard||"").trim()).trim();
+        if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);
+        reportCorrectionNameTimer=window.setTimeout(()=>{
+          const correctedName=reportCorrectionNameBuffer.trim();reportCorrectionNameBuffer="";reportCorrectionNameTimer=null;
+          if(!correctedName)return;
+          target.input.value=correctedName;target.input.dispatchEvent(new Event("input",{bubbles:true}));
+          reportCorrectionPending=null;reportLastCommittedField=target;$("reportDictation").value="";
+          $("reportSectionStatus").textContent="نام و نام خانوادگی اصلاح‌شده ثبت شد.";reportSpeakPrompt();
+        },2000);
+        $("reportSectionStatus").textContent="نام اصلاح‌شده در حال دریافت است؛ نام و نام خانوادگی را کامل بگویید.";
+        return true;
+      }
+      let parsed;
       if(target.kind==="patient"){
         const value=reportNormalizeDigits(heard).trim();
         if(target.step.key==="age"){
@@ -1874,7 +1898,7 @@
     }
     if(command==="اصلاح"||command==="اصلاحکن"||command==="اصلاحشود"||command==="correct"||command==="correction"){
       if(!reportLastCommittedField){$("reportSectionStatus").textContent="هنوز پاسخی برای اصلاح ثبت نشده است.";speakPrompt("هنوز پاسخی برای اصلاح ثبت نشده است.");return true;}
-      reportCorrectionPending=reportLastCommittedField;$("reportDictation").value="";
+      reportCorrectionPending=reportLastCommittedField;reportCorrectionNameBuffer="";if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);reportCorrectionNameTimer=null;$("reportDictation").value="";
       $("reportPrompt").textContent="لطفاً پاسخ اصلاح‌شده را بگویید.";
       $("reportSectionStatus").textContent="در حال اصلاح همان فیلد؛ پاسخ جدید را بیان کنید.";
       speakPrompt("لطفاً پاسخ اصلاح‌شده را بگویید.");return true;
@@ -1920,7 +1944,19 @@
       else reportCommitDetail(heard);
       return;
     }
-    if(reportSections[reportSectionIndex]?.key==="patient"){reportCommitPatientStep(heard);return;}if(command.includes("بخش بعدی")){if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
+    if(reportSections[reportSectionIndex]?.key==="patient"){
+      if(!reportPatientStarted){
+        const compactStart=heard.replace(/[\s‌ـ،؛.!؟?]/g,"");
+        if(!compactStart.startsWith("شروعکنید")&&!compactStart.startsWith("شروع")){$("reportSectionStatus").textContent="برای آغاز دیکته مشخصات، پزشک بگوید «شروع کنید».";return;}
+        reportPatientStarted=true;
+        const remainder=heard.replace(/^\s*(?:لطفاً\s*)?شروع(?:\s+کنید)?[\s،,:؛-]*/,"").trim();
+        $("reportSectionStatus").textContent="شروع شد؛ نام و نام خانوادگی بیمار را بیان کنید.";
+        if(remainder)reportQueuePatientName(remainder);
+        return;
+      }
+      if(reportPatientSteps[reportPatientStepIndex]?.key==="patientName"){reportQueuePatientName(heard);return;}
+      reportCommitPatientStep(heard);return;
+    }if(command.includes("بخش بعدی")){if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
     if(modeSelectionPending){
       const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
       if(choice.includes("سینتاکس")||choice.includes("syntax")){selectMode("syntax");return;}
