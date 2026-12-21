@@ -1114,6 +1114,47 @@
     $("reportPrompt").textContent="گفتار پزشک را ثبت کنید؛ نرم‌افزار پرسش صوتی مطرح نمی‌کند.";
     $("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+section.title+" — متن گفتار ذخیره می‌شود.";
   }
+  function reportCheckSpokenOptions(raw){
+    if(!reportActive)return false;
+    const normalize=value=>normalizeSpeech(String(value||"")).toLowerCase()
+      .replace(/[يى]/g,"ی").replace(/ك/g,"ک")
+      .replace(/[\u064b-\u065f\u0670]/g,"").replace(/[\u200cـ]/g," ")
+      .replace(/[،؛.!؟?,:：]/g," ").replace(/\s+/g," ").trim();
+    const heard=normalize(raw);if(!heard)return false;
+    const aliases={
+      "STEMI":["stemi","اس تی ای ام آی","اس تی اى ام آی","سکته قلبی با بالا رفتن اس تی"],
+      "NSTEMI":["nstemi","ان اس تی ای ام آی","ان اس تی ام آی"],
+      "Stable Angina":["stable angina","آنژین پایدار","انژین پایدار"],
+      "Unstable Angina":["unstable angina","آنژین ناپایدار","انژین ناپایدار"],
+      "Positive perfusion scan":["positive perfusion scan","اسکن پرفیوژن مثبت","پرفیوژن مثبت"],
+      "Positive ETT":["positive ett","تست ورزش مثبت","تست ورزش"],
+      "Smoking":["smoking","سیگار","مصرف دخانیات","سیگاری"],
+      "DM":["دیابت","قند خون","diabetes","dm"],
+      "HTN":["فشار خون","پرفشاری خون","hypertension","htn"],
+      "HLP":["چربی خون","هایپرلیپیدمی","کلسترول بالا","hlp","dyslipidemia"],
+      "Familial CAD":["سابقه خانوادگی بیماری قلبی","سابقه خانوادگی بیماری عروق کرونر","سابقه فامیلی","familial cad"],
+      "angulated":["angulated","آنژوله","زاویه دار","زاویه‌دار"]
+    };
+    let matched=false;
+    const controls=[...document.querySelectorAll('#reportShell input[type="checkbox"]')];
+    controls.forEach(input=>{
+      const key=input.value||input.getAttribute("data-report-check");
+      const terms=aliases[key]||[];
+      const found=terms.some(term=>{
+        const token=normalize(term);if(!token)return false;
+        if(/^[a-z0-9 ]+$/i.test(token))return (" "+heard+" ").includes(" "+token+" ");
+        return heard.includes(token);
+      });
+      if(found&&!input.checked){
+        input.checked=true;
+        input.dispatchEvent(new Event("change",{bubbles:true}));
+        matched=true;
+        const label=input.closest("label")?.textContent?.trim()||key;
+        $("reportSectionStatus").textContent="گزینه ثبت و تیک زده شد: "+label+"؛ مورد بعدی را بیان کنید.";
+      }
+    });
+    return matched;
+  }
   function reportCommitPatientStep(answerOverride){if(reportSections[reportSectionIndex]?.key!=="patient")return false;const step=reportPatientSteps[reportPatientStepIndex];if(!step)return false;const input=document.querySelector('[data-report="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد پیدا نشد؛ پاسخ ثبت نشد.";return true;}const answer=String(answerOverride??$("reportDictation").value??"").trim();if(!answer){$("reportSectionStatus").textContent="ابتدا پاسخ همین مورد را بیان کنید.";return true;}const value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ دوباره بیان کنید.";return true;}if(step.key==="age"){const nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن باید یک عدد صحیح بین صفر تا ۱۲۰ باشد. دوباره بگویید.";return true;}input.value=String(nums[0]);}else input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));reportLastCommittedField={kind:"patient",input,step};$("reportDictation").value="";reportPatientStepBuffer="";if(reportPatientStepTimer)clearTimeout(reportPatientStepTimer);reportPatientStepTimer=null;if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;reportPatientNameBuffer="";reportPatientStepIndex++;if(reportPatientStepIndex>=reportPatientSteps.length){reportTranscripts.patient=reportPatientSteps.map(item=>{const key=(item.key==="patientFirstName"||item.key==="patientLastName")?"patientName":item.key;return document.querySelector('[data-report="'+key+'"]')?.value||"";}).filter((value,index,array)=>value&&array.indexOf(value)===index).join("، ");$("reportSectionStatus").textContent="مشخصات بیمار ثبت شد؛ همه خانه‌ها برای اصلاح دستی در دسترس هستند.";reportMove(1);return true;}reportSpeakPrompt();return true;}
   function reportAppendDictation(value){
     const box=$("reportDictation"),incoming=String(value||"").trim();
@@ -1952,7 +1993,7 @@
     }
     // Do not discard finalized patient-field speech merely because the TTS flag is still settling.
     if(speaking&&!(reportActive&&reportPatientStarted&&reportSections[reportSectionIndex]?.key==="patient"))return;
-    if(reportHandleCorrectionSpeech(heard))return;
+    if(reportCheckSpokenOptions(heard))return;\n    if(reportHandleCorrectionSpeech(heard))return;
     if(reportPciPending){
       const command=normalizeSpeech(heard).toLowerCase().trim();
       if(command.includes("لغو pci")||command.includes("لغو مداخله")){reportPciPending.row.remove();reportPciPending=null;$("reportSectionStatus").textContent="ورود PCI لغو شد و ردیف ناتمام حذف شد.";return;}
