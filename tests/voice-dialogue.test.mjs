@@ -29,6 +29,19 @@ assert.equal(interpretAnswerEnglish({type:"dominance"}, "left dominant"), "چپ 
   "Spoken English left dominance remains accepted.");
 
 assert.match(main, /compact\.includes\("rca"\)[\s\S]*?compact\.includes\("lad"\)[\s\S]*?compact\.includes\("lcx"\)/, "Speech parser recognizes English abbreviations for multiple vessels.");
+
+const vesselParser = new Function("currentLanguage", "normalizeSpeech", "answers", main.slice(interpretStart, interpretEnd) + "; return interpretAnswer;")(
+  "en", value => String(value).normalize("NFKC"), {}
+);
+assert.equal(vesselParser({type:"vessels"}, "RCA, LAD, LCX"), "RCA, LAD, LCX",
+  "The exact values submitted by the English multi-select controls are accepted.");
+assert.equal(vesselParser({type:"vessels"}, "R C A and L A D"), "RCA, LAD",
+  "Letter-spaced English abbreviations are accepted from mobile speech recognition.");
+assert.equal(vesselParser({type:"vessels"}, "right coronary artery and left anterior descending artery"), "RCA, LAD",
+  "Full English coronary artery names are accepted.");
+assert.equal(vesselParser({type:"vessels"}, "left circumflex and left main"), "LCX, Left Main",
+  "English circumflex and left-main names are accepted.");
+
 const vesselsStart = main.indexOf('    if (q.type === "vessels") {', interpretStart);
 const vesselsEnd = main.indexOf('\n    if (q.type === "text" && q.key.endsWith("_sideBranch"))', vesselsStart);
 assert.ok(vesselsStart >= 0 && vesselsEnd > vesselsStart, "The affected-vessel parser is isolated for regression tests.");
