@@ -242,7 +242,7 @@ assert.match(main, /reportPciRows"\)\.innerHTML="";reportAddPciRow\(\)/, "Cleari
 
 assert.match(main, /enTitle:"Patient information"/, "The angiography report dialogue provides an English section title.");
 assert.match(main, /enPrompt:"Give the items in order, without saying any labels, pausing briefly between items: first the full patient name; second age as a number; third file number; fourth patient code; fifth cardiologist name only; sixth resident name only\./, "Patient information uses the six-step unlabeled English intake prompt.");
-assert.match(main, /currentLanguage==="en"\?\(section\.enPrompt\|\|section\.prompt\)/, "Report dialogue selects the prompt matching the physician language.");
+assert.match(main, /const prompt=step\?step\.prompt:\(section\.enPrompt\|\|section\.prompt\)/, "Report dialogue retains section-specific prompts without speaking them.");
 assert.match(main, /if\(reportModeSelected\) reportSpeakPrompt\(\)/, "Changing language refreshes the active report prompt and spoken language.");
 assert.match(main, /Angiography report voice and text dialogue/, "Report dialogue heading has an English translation.");
 assert.match(main, /Add intervention row/, "PCI row action has an English translation.");
