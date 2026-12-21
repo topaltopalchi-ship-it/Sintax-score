@@ -12,6 +12,22 @@ assert.ok(main, "Main app script exists.");
 new Function(main);
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
+
+const interpretStart = main.indexOf("function interpretAnswer");
+const interpretEnd = main.indexOf("\n  function ", interpretStart + 10);
+assert.ok(interpretStart >= 0 && interpretEnd > interpretStart, "The answer interpreter is available for focused regression tests.");
+const interpretAnswerEnglish = new Function("currentLanguage", "normalizeSpeech", "answers", main.slice(interpretStart, interpretEnd) + "; return interpretAnswer;")(
+  "en", value => String(value).normalize("NFKC"), {}
+);
+assert.equal(interpretAnswerEnglish({type:"dominance"}, "راست غالب"), "راست غالب",
+  "The English Right dominant button's canonical value is accepted and advances the SYNTAX dialogue.");
+assert.equal(interpretAnswerEnglish({type:"dominance"}, "چپ غالب"), "چپ غالب",
+  "The English Left dominant button's canonical value is accepted and advances the SYNTAX dialogue.");
+assert.equal(interpretAnswerEnglish({type:"dominance"}, "right dominant"), "راست غالب",
+  "Spoken English right dominance remains accepted.");
+assert.equal(interpretAnswerEnglish({type:"dominance"}, "left dominant"), "چپ غالب",
+  "Spoken English left dominance remains accepted.");
+
 assert.match(main, /compact\.includes\("rca"\)[\s\S]*?compact\.includes\("lad"\)[\s\S]*?compact\.includes\("lcx"\)/, "Speech parser recognizes English abbreviations for multiple vessels.");
 assert.match(main, /آر\\s\*سی\\s\*ای[\s\S]*?نزولی\\s\*قدامی[\s\S]*?سیرکومفلکس/, "Speech parser accepts common Persian vessel names with flexible spacing.");
 assert.match(main, /if\(q\.type==="vessels"\)\{[\s\S]*?pendingAnswerTimer=window\.setTimeout\([\s\S]*?submitAnswer\(target,text\)[\s\S]*?\},2000\);\s*return;/, "Spoken vessel selection auto-submits after two seconds of silence.");
