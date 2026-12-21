@@ -28,3 +28,9 @@ assert.match(html, /speak\(q\[2\],\(\)=>listen\("interview"\)\)/, "The next spok
 assert.match(html, /Say confirm to save this answer/, "The physician must confirm a proposed voice answer before it is written to a field.");
 assert.match(html, /speak\("I could not confidently identify that answer\. Please repeat\.",\(\)=>listen\("interview"\)\)/, "Unclear STS answers trigger a repeat prompt and resume listening.");
 assert.match(html, /No STS risk estimate has been calculated/, "The intake interview does not invent an STS risk percentage.");
+
+assert.match(html, /recognition\\.continuous=false/, "STS speech recognition uses a single-answer listening session.");
+assert.match(html, /Microphone is active\\. Speak your answer now/, "STS visibly confirms when the microphone is actively listening.");
+assert.match(html, /Microphone permission is blocked/, "STS explains microphone permission failures.");
+assert.match(html, /service-not-allowed/, "STS explains when the browser speech service is unavailable.");
+assert.match(html, /coronary artery bypass/, "STS recognizes the full spoken CABG procedure name.");
