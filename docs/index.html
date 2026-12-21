@@ -906,18 +906,19 @@
       return null;
     }
     if (q.type === "vessels") {
-      if(currentLanguage==="en"){const v=low.toLowerCase(),selected=[];if(/\brca\b|right coronary/.test(v))selected.push("RCA");if(/\blad\b|left anterior descending/.test(v))selected.push("LAD");if(/\blcx\b|left circumflex/.test(v))selected.push("LCX");if(/left main|\blm\b/.test(v))selected.push("Left Main");if(/ramus intermedius|ramus/.test(v))selected.push("شاخه اینترمدیت");return selected.length?[...new Set(selected)].join(", "):null;}
       const normalized=normalizeSpeech(heard).toLowerCase()
         .replace(/[\u200c\u200fـ]/g," ")
-        .replace(/[،,؛.!؟?]/g," ")
+        .replace(/[()،,;؛.!؟?]/g," ")
         .replace(/\s+/g," ").trim();
       const compact=normalized.replace(/\s/g,"");
       const selected=[];
-      if(/کرونر\s*راست|رگ\s*راست|راست\s*کرونر|آر\s*سی\s*ای/.test(normalized) || compact.includes("rca")) selected.push("RCA");
-      if(/نزولی\s*قدامی|قدامی\s*چپ|ال\s*ای\s*دی/.test(normalized) || compact.includes("lad")) selected.push("LAD");
-      if(/سیرکومفلکس|سیرکوم\s*فلکس|ال\s*سی\s*ایکس/.test(normalized) || compact.includes("lcx")) selected.push("LCX");
-      if(/تنه\s*اصلی\s*چپ|لفت\s*مین|ال\s*ام/.test(normalized) || compact.includes("leftmain") || compact==="lm") selected.push("Left Main");
-      if(/راموس|اینترمدیت/.test(normalized)) selected.push("شاخه اینترمدیت");
+      // Accept both the exact values submitted by the English multi-select buttons
+      // and common spoken forms (including letter-by-letter abbreviations).
+      if(/\brca\b|\br\s*c\s*a\b|right\s+coronary(?:\s+artery)?/.test(normalized) || compact.includes("rca")) selected.push("RCA");
+      if(/\blad\b|\bl\s*a\s*d\b|left\s+anterior\s+descending(?:\s+artery)?/.test(normalized) || compact.includes("lad")) selected.push("LAD");
+      if(/\blcx\b|\bl\s*c\s*x\b|left\s+circumflex(?:\s+artery)?|\bcircumflex\b/.test(normalized) || compact.includes("lcx")) selected.push("LCX");
+      if(/\blmca\b|\blm\b|\bl\s*m\b|left\s+main(?:\s+coronary)?(?:\s+artery)?/.test(normalized) || compact.includes("leftmain")) selected.push("Left Main");
+      if(/ramus\s+intermedius|\bramus\b/.test(normalized)) selected.push("شاخه اینترمدیت");
       return selected.length?[...new Set(selected)].join(", "):null;
     }
     if (q.type === "text" && q.key.endsWith("_sideBranch")) {
