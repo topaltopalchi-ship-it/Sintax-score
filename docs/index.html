@@ -1576,12 +1576,39 @@
     if(assignedCount!==allPercentages.length)return [];
     return found;
   }
+  function reportFindRepeatedVesselMentions(raw){
+    const text=reportNormalizeDigits(raw),hits=[];
+    for(let index=0;index<reportVesselAliases.length;index++){
+      for(const aliasRaw of reportVesselAliases[index].aliases){
+        const alias=reportNormalizeDigits(aliasRaw),latin=/^[A-Za-z0-9]/.test(alias);
+        const re=latin?new RegExp("(^|[^A-Za-z0-9])"+reportEscapeRegExp(alias)+"(?=$|[^A-Za-z0-9])","gi"):new RegExp(reportEscapeRegExp(alias),"gi");
+        for(const match of text.matchAll(re)){
+          const start=match.index+(latin?match[1].length:0);
+          const end=start+(latin?match[0].length-match[1].length:match[0].length);
+          hits.push({index,start,end});
+        }
+      }
+    }
+    hits.sort((a,b)=>a.start-b.start||b.end-a.end);
+    const unique=[];
+    for(const hit of hits){
+      const previous=unique[unique.length-1];
+      if(previous&&hit.start<previous.end){if(previous.index!==hit.index)return [];continue;}
+      unique.push(hit);
+    }
+    const counts=new Map();
+    unique.forEach(hit=>counts.set(hit.index,(counts.get(hit.index)||0)+1));
+    return [...counts.entries()].filter(([,count])=>count>1)
+      .map(([index,count])=>({index,name:reportVesselAliases[index].name,count}));
+  }
   function reportRenderFindingsReview(){
     const review=$("reportFindingsReview"),raw=reportGetFullTranscript();
     const candidates=reportFindStenosisCandidates(raw);
+    const repeatedVessels=reportFindRepeatedVesselMentions(raw);
     const otherData=reportParseSectionFields("findings",raw);
     review.hidden=false;review.replaceChildren();
     const heading=document.createElement("p");heading.textContent=candidates.length?"پیشنهادهای قابل بررسی (هیچ موردی هنوز در فرم ثبت نشده است):":"از این متن مورد قطعی با نام رگ و درصد صریح پیدا نشد. لطفاً نام رگ و درصد را واضح‌تر بیان کنید یا دستی وارد کنید.";review.appendChild(heading);
+    if(repeatedVessels.length){const warning=document.createElement("p");warning.textContent="هشدار: بیش از یک اشاره به "+repeatedVessels.map(item=>item.name+" ("+item.count+" بار)").join("، ")+" پیدا شد. چون فرم فعلی برای هر سگمنت فقط یک مقدار تنگی دارد، این موارد به‌عنوان ضایعات مستقل ثبت یا امتیازدهی نمی‌شوند؛ پزشک باید هر ضایعه را جداگانه مستند و تأیید کند.";review.appendChild(warning);}
     if(otherData.ambiguous&&otherData.ambiguous.length){const note=document.createElement("p");note.textContent="چند مقدار برای یک فیلد یافته شد؛ موارد مبهم عمداً ثبت نمی‌شوند. برای هر ضایعه محل و درصد را جداگانه و روشن بیان کنید.";review.appendChild(note);}
     candidates.forEach(candidate=>{
       const row=document.createElement("div");row.className="report-review-item";
