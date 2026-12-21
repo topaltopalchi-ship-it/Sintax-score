@@ -611,3 +611,7 @@ assert.match(main, /addReview\("reportFindingsReview"/, "The print appendix incl
 assert.match(main, /addReview\("reportPciReview"/, "The print appendix includes PCI dictation review.");
 assert.match(main, /ضایعات مستقل تأییدشده — فقط مستندسازی، بدون امتیاز/, "The printable appendix labels multi-lesion records as non-scored documentation.");
 assert.match(html, /\.report-ptca\{display:block!important;visibility:visible!important\}/, "The PCI table remains visible in print output.");
+assert.match(html, /@media\(max-width:650px\)\{\.report-fields\{grid-template-columns:minmax\(0,1fr\)\}/, "Mobile report fields use a single readable column.");
+assert.match(html, /\.report-checks\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, "Mobile indication and risk checkboxes use a balanced two-column grid.");
+assert.match(html, /\.report-field input,\.report-field select\{width:100%;min-width:0;box-sizing:border-box\}/, "Mobile report inputs stay within their field containers.");
+
