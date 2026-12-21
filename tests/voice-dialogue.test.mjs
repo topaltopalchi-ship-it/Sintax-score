@@ -170,6 +170,14 @@ assert.match(html, /هر وسیله را در نوبت جداگانه دیکته
 assert.match(main, /reportSections\.length\+": "\+section\.title/, "The spoken report section counter adapts to the number of sections.");
 assert.match(main, /reportPciRows"\)\.innerHTML="";reportAddPciRow\(\)/, "Clearing the report resets PCI rows to one blank intervention row.");
 
+assert.match(main, /enTitle:"Patient information"/, "The angiography report dialogue provides an English section title.");
+assert.match(main, /enPrompt:"Please provide the patient name, date, age, file number, code, and physicians’ names\./, "Patient information is prompted in English when selected.");
+assert.match(main, /currentLanguage==="en"\?\(section\.enPrompt\|\|section\.prompt\)/, "Report dialogue selects the prompt matching the physician language.");
+assert.match(main, /if\(reportModeSelected\) reportSpeakPrompt\(\)/, "Changing language refreshes the active report prompt and spoken language.");
+assert.match(main, /Angiography report voice and text dialogue/, "Report dialogue heading has an English translation.");
+assert.match(main, /Finish dictation and extract fields/, "Report review controls have an English translation.");
+assert.match(main, /Add intervention row/, "PCI row action has an English translation.");
+assert.match(main, /Each row represents one intervention on one vessel\/lesion/, "PCI instructions are translated into English.");
 console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
