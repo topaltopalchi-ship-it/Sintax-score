@@ -1112,7 +1112,9 @@
       if(step.key==="code"){
         const numeric=reportNormalizeDigits(complete).replace(/\D/g,"");
         const spoken=reportPersianIntegerValue(complete);
-        const count=numeric.length===6||spoken?6:Math.min(6,numeric.length);
+        const digitWords=new Set(["صفر","یک","یه","دو","سه","چهار","پنج","شش","شیش","هفت","هشت","نه"]);
+        const spokenCount=reportNormalizeDigits(complete).split(/[\s،,؛]+/).filter(token=>digitWords.has(token)).length;
+        const count=numeric.length===6||spoken?6:Math.min(6,Math.max(numeric.length,spokenCount));
         if(count<6){
           reportPatientRetryPending=true;
           $("reportSectionStatus").textContent="کد دریافت شد: "+count+" رقم از ۶ رقم؛ میکروفون باز می‌ماند، ادامه کد را بگویید.";
