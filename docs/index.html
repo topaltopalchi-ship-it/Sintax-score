@@ -201,8 +201,11 @@
     <div id="reportFindingsReview" class="report-review" hidden aria-live="polite"></div>
     <div class="report-actions"><button class="btn secondary" id="reportAnalyzePci" type="button">تحلیل گفتار PCI و پیش‌نمایش</button></div>
     <div id="reportPciReview" class="report-review" hidden aria-live="polite"></div>
-    <input id="reportDictation" type="text" autocomplete="off" placeholder="پاسخ همین مرحله را بگویید یا تایپ کنید..." aria-label="پاسخ مرحله جاری">
-    <div class="report-actions"><button class="btn secondary" id="reportSubmitDetail" type="button">ثبت پاسخ تکمیلی</button><button class="btn" id="reportCommitPatientStep" type="button">ثبت پاسخ / تأیید مرحله</button></div>
+    <div hidden aria-hidden="true">
+      <input id="reportDictation" type="hidden" autocomplete="off">
+      <button id="reportSubmitDetail" type="button">ثبت پاسخ تکمیلی</button>
+      <button id="reportCommitPatientStep" type="button">ثبت پاسخ / تأیید مرحله</button>
+    </div>
     <div class="report-actions"><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
   </div>
   <div id="reportPrintAppendix" class="report-print-appendix" hidden></div>
@@ -227,7 +230,7 @@
       "درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «کاردیو».":"Requesting microphone access. After permission, say “Cardio”.",
       "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».":"Microphone is active. Waiting for the wake word “Cardio”.",
       "میکروفون فعال است؛ منتظر پاسخ پزشک.":"Microphone is active. Waiting for the clinician’s answer.",
-      "گزارش آنژیوگرافی فعال شد؛ پاسخ‌ها را صوتی یا متنی وارد کنید.":"Angiography report mode is active. Enter answers by voice or text.",
+      "گزارش آنژیوگرافی فعال شد؛ پزشک فیلدها را به ترتیب با گفتار پر می‌کند.":"Angiography report mode is active. Enter answers by voice or text.",
       "در حال تشخیص گفتار:":"Recognizing speech:",
       "پاسخ هنوز کامل یا واضح نیست؛ کمی مکث کنید و دوباره بگویید، یا از گزینه‌های روی صفحه استفاده کنید.":"The answer is unclear or incomplete. Please repeat it or use the on-screen options.",
       "حداقل یک رگ دارای ضایعه را انتخاب کنید.":"Select at least one diseased vessel.",
@@ -1079,7 +1082,7 @@
     const combined=(previous+" "+part).trim();
     if(step.key==="patientName")reportPatientNameBuffer=combined;else reportPatientStepBuffer=combined;
     $("reportDictation").value=combined;
-    $("reportSectionStatus").textContent="در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ گفتار کامل را بیان کنید. پس از ۱۲ ثانیه مکث، مقدار در خانهٔ مربوط ثبت می‌شود؛ قطع موقت میکروفون گفتار دریافت‌شده را پاک نمی‌کند.";
+    $("reportSectionStatus").textContent="در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ گفتار کامل را بیان کنید. پس از ۲۰ ثانیه مکث، مقدار در خانهٔ مربوط ثبت می‌شود؛ قطع موقت میکروفون گفتار دریافت‌شده را پاک نمی‌کند.";
     const timer=step.key==="patientName"?reportPatientNameTimer:reportPatientStepTimer;
     if(timer)clearTimeout(timer);
     const nextTimer=window.setTimeout(()=>{
@@ -1087,7 +1090,7 @@
       if(step.key==="patientName"){reportPatientNameBuffer="";reportPatientNameTimer=null;}
       else {reportPatientStepBuffer="";reportPatientStepTimer=null;}
       if(complete)reportCommitPatientStep(complete);
-    },12000);
+    },20000);
     if(step.key==="patientName")reportPatientNameTimer=nextTimer;else reportPatientStepTimer=nextTimer;
   }
   function reportSpeakPrompt(){
@@ -1893,8 +1896,8 @@
           target.input.value=correctedName;target.input.dispatchEvent(new Event("input",{bubbles:true}));
           reportCorrectionPending=null;reportLastCommittedField=target;$("reportDictation").value="";
           $("reportSectionStatus").textContent="نام و نام خانوادگی اصلاح‌شده ثبت شد.";reportSpeakPrompt();
-        },12000);
-        $("reportSectionStatus").textContent="نام اصلاح‌شده در حال دریافت است؛ پس از ۱۲ ثانیه مکث ثبت می‌شود.";
+        },20000);
+        $("reportSectionStatus").textContent="نام اصلاح‌شده در حال دریافت است؛ پس از ۲۰ ثانیه مکث ثبت می‌شود.";
         return true;
       }
       let parsed;
