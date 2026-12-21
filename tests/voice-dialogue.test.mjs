@@ -622,3 +622,7 @@ assert.match(main, /const positionalKeys=\["patientName","age","fileNumber","cod
 assert.doesNotMatch(main, /referralPhysician/, "The removed referral physician field is not retained in parser mappings.");
 
 assert.match(main, /const patientText=reportSections\[reportSectionIndex\].*reportTranscripts\.patient/, "Positional parsing reads only the patient section transcript.");
+
+assert.match(html, /data-report="fileNumber" dir="ltr" inputmode="numeric"/, "File number input explicitly uses left-to-right numeric entry.");
+assert.match(html, /data-report="fileNumber"[^}]*\}/, "File number input is present with explicit direction metadata.");
+assert.match(html, /unicode-bidi:isolate;text-align:left/, "Numeric report fields isolate left-to-right text from the RTL form.");
