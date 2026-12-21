@@ -1102,10 +1102,16 @@
       .replace(/[يى]/g,"ی").replace(/ك/g,"ک")
       .replace(/[،؛.!؟?,:：]/g," ").replace(/\s+/g," ").trim();
     const collapseRepeatedPhrases=value=>{
-      const words=String(value||"").trim().split(/\s+/).filter(Boolean);
-      const norm=words.map(clean);
-      // Speech engines sometimes finalize the same word/phrase twice.
-      // Remove only immediately repeated, identical chunks; retain all other wording.
+      const sourceWords=String(value||"").trim().split(/\s+/).filter(Boolean);
+      const words=[],norm=[];
+      // Remove immediate word stutters such as "دکتر دکتر" and "سن سن".
+      sourceWords.forEach(word=>{
+        const normalized=clean(word);
+        if(normalized&&norm.length&&norm[norm.length-1]===normalized)return;
+        words.push(word);norm.push(normalized);
+      });
+      // Speech engines can also replay a complete short phrase twice.
+      // Remove only immediately repeated, identical chunks; retain other wording.
       for(let size=Math.min(12,Math.floor(words.length/2));size>=1;size--){
         let changed=true;
         while(changed&&words.length>=size*2){
