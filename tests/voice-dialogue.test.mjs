@@ -232,7 +232,7 @@ assert.match(main, /enPrompt:"Please provide the patient name, date, age, file n
 assert.match(main, /currentLanguage==="en"\?\(section\.enPrompt\|\|section\.prompt\)/, "Report dialogue selects the prompt matching the physician language.");
 assert.match(main, /if\(reportModeSelected\) reportSpeakPrompt\(\)/, "Changing language refreshes the active report prompt and spoken language.");
 assert.match(main, /Angiography report voice and text dialogue/, "Report dialogue heading has an English translation.");
-assert.match(main, /Finish dictation and extract fields/, "Report review controls have an English translation.");
+assert.match(main, /Analyze full dictation and map all fields/, "Report review controls have an English translation.");
 assert.match(main, /Add intervention row/, "PCI row action has an English translation.");
 assert.match(main, /Each row represents one intervention on one vessel\/lesion/, "PCI instructions are translated into English.");
 
