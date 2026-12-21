@@ -203,7 +203,7 @@
     <div id="reportPciReview" class="report-review" hidden aria-live="polite"></div>
     <input id="reportDictation" type="text" autocomplete="off" placeholder="پاسخ همین مرحله را بگویید یا تایپ کنید..." aria-label="پاسخ مرحله جاری">
     <div class="report-actions"><button class="btn secondary" id="reportSubmitDetail" type="button">ثبت پاسخ تکمیلی</button><button class="btn" id="reportCommitPatientStep" type="button">ثبت پاسخ / تأیید مرحله</button></div>
-    <div class="report-actions"><button class="btn" id="reportStart">شروع گفت‌وگوی گزارش</button><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
+    <div class="report-actions"><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
   </div>
   <div id="reportPrintAppendix" class="report-print-appendix" hidden></div>
   <div id="reportFinalReview" class="report-review" hidden aria-live="polite"></div>
@@ -368,7 +368,6 @@
     $("reportAnalyzePci").textContent=reportEnglish?"Start step-by-step PCI entry":"شروع ورود مرحله‌ای PCI";
     $("reportDictation").placeholder=reportEnglish?"Type the clinician’s answer or dictate it using the microphone…":"پاسخ پزشک را اینجا تایپ کنید یا با میکروفون بیان کنید...";
     $("reportSubmitDetail").textContent=reportEnglish?"Submit follow-up answer":"ثبت پاسخ تکمیلی";
-    $("reportStart").textContent=reportEnglish?"Start report dialogue":"شروع گفت‌وگوی گزارش";
     $("reportPrev").textContent=reportEnglish?"Previous section":"بخش قبلی";
     $("reportNext").textContent=reportEnglish?"Save and next section":"ثبت و بخش بعدی";
     $("reportFinish").textContent=reportEnglish?"Finish and review":"پایان و بازبینی";
@@ -1756,7 +1755,6 @@
   }
   $("reportAnalyzePci").addEventListener("click",reportRenderPciReview);
   function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));if(reportSections[reportSectionIndex]?.key==="patient"){reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;}$("reportDictation").value="";reportSpeakPrompt();}
-  $("reportStart").addEventListener("click",reportStart);
   $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
   $("reportCommitPatientStep").addEventListener("click",()=>{if(reportPatientNameTimer){clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;}if(reportPatientNameBuffer){const name=reportPatientNameBuffer;reportPatientNameBuffer="";reportCommitPatientStep(name);}else reportCommitPatientStep();});
   $("reportNext").addEventListener("click",()=>{if(reportSections[reportSectionIndex]?.key==="patient"&&reportPatientStepIndex<reportPatientSteps.length){$("reportSectionStatus").textContent="ابتدا شش مورد مشخصات بیمار را یکی‌یکی ثبت کنید؛ هر پاسخ بلافاصله در خانه خودش قرار می‌گیرد.";return;}reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ فیلدهای ثبت‌شده قابل اصلاح دستی هستند.";});
