@@ -130,6 +130,11 @@ assert.match(main, /choice\.includes\("گزارش"\)/,
 assert.match(main, /function renderModeChoice\(/,
   "The mode question is also available as on-screen buttons.");
 assert.match(main, /const reportSections=/, "The five-part angiography report dialogue is available.");
+assert.match(main, /function reportGetFullTranscript\(\)[\s\S]*?reportSections\.map\(section=>[\s\S]*?join\("\\\\n"\)/, "The report review combines every saved section with the current dictation.");
+assert.match(main, /const review=\$\("reportGeneralReview"\),raw=reportGetFullTranscript\(\)/, "The all-fields review parses the complete report, not only the active section.");
+assert.match(main, /const ambiguousKeys=Object\.keys\(counts\)\.filter\(key=>counts\[key\]>1\)/, "Repeated values for one destination are flagged for clinician review rather than silently chosen.");
+assert.match(main, /مقادیر متناقض در بخش‌های مختلف گفتار/, "Conflicting values across report sections remain explicitly ambiguous.");
+
 assert.match(main, /reportTranscripts\[section.key\]=text/, "Each section preserves the physician original dictation.");
 assert.match(main, /هیچ درصد تنگی یا مشخصه ضایعه‌ای به‌صورت خودکار حدس زده نشد/, "Uncertain lesion details are never guessed into structured fields.");
 assert.match(main, /explicitAllNormal&&!exclusion&&!lesionMention/, "All-vessels-normal is applied only to an explicit unqualified normal statement.");

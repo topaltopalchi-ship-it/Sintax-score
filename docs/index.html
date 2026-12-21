@@ -1338,7 +1338,11 @@
     });
     const inferred=reportInferNarrativeFields(sectionKey,text);
     inferred.forEach(field=>{if(!fields.some(existing=>existing.key===field.key))fields.push(field);});
-    if(Object.values(counts).some(count=>count>1))return {ok:false,reason:"برای یک فیلد بیش از یک مقدار بیان شده است؛ لطفاً هر فیلد را فقط یک بار و واضح اعلام کنید."};
+    const ambiguousKeys=Object.keys(counts).filter(key=>counts[key]>1);
+    const ambiguous=ambiguousKeys.map(key=>({key,label:(specs.find(spec=>spec.key===key)||{}).label||key,reason:"چند مقدار برای یک فیلد بیان شده است"}));
+    if(ambiguousKeys.length){
+      for(let index=fields.length-1;index>=0;index--)if(ambiguousKeys.includes(fields[index].key))fields.splice(index,1);
+    }
     const age=fields.find(field=>field.key==="age");
     if(age){
       const numbers=[...age.value.matchAll(/\d+(?:\.\d+)?/g)].map(match=>Number(match[0]));
@@ -1360,7 +1364,7 @@
         if(found){checks.push(check);break;}
       }
     });
-    return {ok:true,fields,checks};
+    return {ok:true,fields,checks,ambiguous};
   }
   function reportAskNextMissingSectionField(){
     if(!reportMissingFieldPending)return;
@@ -1427,21 +1431,39 @@
     reportMissingFieldPending.fields.shift();
     reportAskNextMissingSectionField();
   }
+  function reportGetFullTranscript(){
+    const currentSection=reportSections[reportSectionIndex];
+    const currentText=String($("reportDictation").value||"").trim();
+    return reportSections.map(section=>{
+      const value=section.key===currentSection.key?(currentText||reportTranscripts[section.key]||""):(reportTranscripts[section.key]||"");
+      return String(value||"").trim();
+    }).filter(Boolean).join("\\n");
+  }
   function reportRenderSectionReview(){
-    const review=$("reportGeneralReview"),raw=$("reportDictation").value.trim();
+    const review=$("reportGeneralReview"),raw=reportGetFullTranscript();
     review.hidden=false;review.replaceChildren();
     if(!raw){const p=document.createElement("p");p.textContent="ابتدا توضیحات پزشک را وارد کنید.";review.appendChild(p);return;}
-    const allFields=[],allChecks=[],errors=[];
+    const allFields=[],allChecks=[],errors=[],ambiguousFields=[];
+    const fieldValues=new Map();
     Object.keys(reportSectionFieldSpecs).forEach(sectionKey=>{
       const parsed=reportParseSectionFields(sectionKey,raw);
       if(!parsed.ok){errors.push(parsed.reason);return;}
-      parsed.fields.forEach(field=>{if(!allFields.some(item=>item.key===field.key))allFields.push(field);});
+      (parsed.ambiguous||[]).forEach(item=>{if(!ambiguousFields.some(existing=>existing.key===item.key))ambiguousFields.push(item);});
+      parsed.fields.forEach(field=>{
+        const prior=fieldValues.get(field.key);
+        if(!prior){fieldValues.set(field.key,field);return;}
+        if(reportNormalizeDigits(prior.value).trim().toLowerCase()!==reportNormalizeDigits(field.value).trim().toLowerCase()){
+          fieldValues.delete(field.key);
+          if(!ambiguousFields.some(item=>item.key===field.key))ambiguousFields.push({key:field.key,label:field.label,reason:"مقادیر متناقض در بخش‌های مختلف گفتار"});
+        }
+      });
       parsed.checks.forEach(check=>{if(!allChecks.some(item=>item.group===check.group&&item.value===check.value))allChecks.push(check);});
     });
+    fieldValues.forEach(field=>allFields.push(field));
     let stenosis=[];
     try{stenosis=reportFindStenosisCandidates(raw);}catch(_){stenosis=[];}
     const heading=document.createElement("p");
-    heading.textContent="کل متن پزشک برای تمام بخش‌های گزارش بررسی شد. موارد زیر فقط پیشنهاد هستند و تا تأیید پزشک در فرم ثبت نمی‌شوند.";
+    heading.textContent="تمام متن‌های ثبت‌شده در بخش‌های گزارش، همراه با متن بخش جاری، یکجا بررسی شدند. موارد زیر فقط پیشنهاد هستند و تا تأیید پزشک در فرم ثبت نمی‌شوند.";
     review.appendChild(heading);
     const groups=[
       {title:"مشخصات بیمار",keys:["patientName","date","age","fileNumber","code","cardiologist","resident","referralPhysician"]},
@@ -1465,11 +1487,15 @@
       const title=document.createElement("h4");title.textContent="یافته‌های عروق کرونر";review.appendChild(title);
       stenosis.forEach(item=>{const line=document.createElement("p");line.textContent=item.name+": "+item.percent+"% تنگی";review.appendChild(line);displayed++;});
     }
+    if(ambiguousFields.length){
+      const title=document.createElement("h4");title.textContent="موارد مبهم؛ بدون ثبت خودکار";review.appendChild(title);
+      ambiguousFields.forEach(item=>{const line=document.createElement("p");line.textContent=item.label+": "+item.reason+"؛ لطفاً پزشک مقدار صحیح را مشخص کند.";review.appendChild(line);displayed++;});
+    }
     if(!displayed){
       const p=document.createElement("p");p.textContent="با قواعد فعلی هیچ فیلد قابل‌اعتمادی از متن استخراج نشد. متن خام حفظ شده است؛ لطفاً از روی آن فرم را بازبینی کنید.";review.appendChild(p);
       return;
     }
-    if(errors.length){const p=document.createElement("p");p.textContent="برخی فیلدها به علت چند مقدار یا ابهام استخراج نشدند و خالی می‌مانند.";review.appendChild(p);}
+    if(errors.length){const p=document.createElement("p");p.textContent="برخی فیلدها به علت ابهام استخراج نشدند و خالی می‌مانند.";review.appendChild(p);}
     const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید پزشک و انتقال همه موارد به فرم";
     button.addEventListener("click",()=>{
       const conflicts=allFields.filter(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');return input&&input.value.trim();});
@@ -1540,11 +1566,12 @@
     return found;
   }
   function reportRenderFindingsReview(){
-    const review=$("reportFindingsReview"),raw=reportSectionIndex===3?$("reportDictation").value:(reportTranscripts.findings||"");
+    const review=$("reportFindingsReview"),raw=reportGetFullTranscript();
     const candidates=reportFindStenosisCandidates(raw);
     const otherData=reportParseSectionFields("findings",raw);
     review.hidden=false;review.replaceChildren();
     const heading=document.createElement("p");heading.textContent=candidates.length?"پیشنهادهای قابل بررسی (هیچ موردی هنوز در فرم ثبت نشده است):":"از این متن مورد قطعی با نام رگ و درصد صریح پیدا نشد. لطفاً نام رگ و درصد را واضح‌تر بیان کنید یا دستی وارد کنید.";review.appendChild(heading);
+    if(otherData.ambiguous&&otherData.ambiguous.length){const note=document.createElement("p");note.textContent="چند مقدار برای یک فیلد یافته شد؛ موارد مبهم عمداً ثبت نمی‌شوند. برای هر ضایعه محل و درصد را جداگانه و روشن بیان کنید.";review.appendChild(note);}
     candidates.forEach(candidate=>{
       const row=document.createElement("div");row.className="report-review-item";
       const label=document.createElement("span");label.textContent=candidate.name+" — "+candidate.percent+"% تنگی";row.appendChild(label);
@@ -1672,7 +1699,7 @@
     return {ok:true,values};
   }
   function reportRenderPciReview(){
-    const review=$("reportPciReview"),raw=reportSectionIndex===5?$("reportDictation").value:(reportTranscripts.pci||"");
+    const review=$("reportPciReview"),raw=reportGetFullTranscript();
     const result=reportParsePciUtterance(raw);review.hidden=false;review.replaceChildren();
     const message=document.createElement("p");message.textContent=result.ok?"پیش‌نمایش پیشنهادی؛ هنوز در جدول ثبت نشده است.":result.reason;review.appendChild(message);
     if(!result.ok)return;
