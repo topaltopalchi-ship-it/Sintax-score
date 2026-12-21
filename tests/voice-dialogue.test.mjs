@@ -648,4 +648,4 @@ assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmat
 assert.match(main, /if\(reportPatientAwaitingConfirmation\)[\s\S]*?reportPatientStepIndex\+\+/, "The patient interview advances only after the current value is confirmed.");
 assert.match(main, /پاسخ بلافاصله در کادر مخصوص خودش قرار گرفت[\s\S]*?تأیید می‌شود/, "Each patient answer is immediately inserted and then awaits spoken confirmation.");
 assert.match(main, /هنوز مقداری برای تأیید ثبت نشده است/, "A confirmation phrase cannot be mistaken for a patient field value.");
-assert.match(main, /const isConfirm=\/\(تأیید می.?شود\|تایید می.?شود/, "The phrase 'تأیید می‌شود' is recognized as the step-advance command.");
+assert.match(main, /if\(confirmOnly\)\{[\s\S]*?هنوز مقداری برای تأیید ثبت نشده است/, "A spoken confirmation is accepted only after a patient value has been entered.");
