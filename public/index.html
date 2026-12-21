@@ -1818,7 +1818,7 @@
   });
   $("reportFinish").addEventListener("click",()=>{
     reportSaveSection();reportActive=false;
-    reportRenderSectionReview();reportRenderFindingsReview();reportRenderPciReview();reportRenderFinalReview();
+    reportRenderFindingsReview();reportRenderPciReview();reportRenderFinalReview();
     $("reportSectionStatus").textContent="دیکته پایان یافت. بازبینی نهایی نمایش داده شد؛ پس از بررسی همه موارد، تأیید نهایی پزشک را بزنید.";
     $("reportFinalReview").scrollIntoView({behavior:"smooth",block:"start"});
     speakPrompt("دیکته گزارش پایان یافت. بازبینی نهایی نمایش داده شد. لطفاً گزارش را کامل بررسی و تأیید کنید.");
@@ -1836,7 +1836,6 @@
       const h=document.createElement("h4");h.textContent=title;block.appendChild(h);
       const p=document.createElement("p");p.textContent=source.innerText||source.textContent;block.appendChild(p);appendix.appendChild(block);
     };
-    addReview("reportGeneralReview","پیشنهادهای تفکیک اطلاعات — بازبینی پزشک");
     addReview("reportFindingsReview","بازبینی یافته‌های عروق");
     addReview("reportPciReview","بازبینی گفتار PCI");
     if(reportMultiLesionRecords.length){
