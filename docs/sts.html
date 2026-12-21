@@ -106,7 +106,7 @@ heartfailure:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
 mi:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
 shock:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]]
 };
-const hits=(patterns[q[0]]||[]).filter(([v,re])=>re.test(txt));if(hits.length===1){const op=opts.find(o=>o.text===hits[0][0]);if(op)return op.value;}return null;}
+const hit=(patterns[q[0]]||[]).find(([v,re])=>re.test(txt));if(hit){const op=opts.find(o=>o.text===hit[0]);if(op)return op.value;}return null;}
 const m=txt.match(/\d+(?:\.\d+)?/);if(!m)return null;const n=Number(m[0]);if(q[0]==="age"&&(n<0||n>120))return null;if(q[0]==="ef"&&(n<0||n>100))return null;if(["height","weight"].includes(q[0])&&n<=0)return null;return String(n);}
 function propose(raw){const q=questions[index],value=parse(q,raw);if(value===null){status("I could not confidently match that answer to "+q[1]+". Please repeat the answer.");speak("I could not confidently identify that answer. Please repeat.");return;}candidate={id:q[0],value};const el=$(q[0]);const shown=el.tagName==="SELECT"?(el.querySelector('option[value="'+CSS.escape(value)+'"]')?.textContent||value):value;$("candidateText").textContent=q[1]+": "+shown;$("candidateBox").hidden=false;$("confirmAnswer").disabled=false;status("Proposed answer ready. Say confirm or tap Confirm answer.");speak("I heard "+shown+". Say confirm to save this answer, or say repeat.");}
 function commit(){if(!candidate)return;$(candidate.id).value=candidate.value;candidate=null;$("candidateBox").hidden=true;$("confirmAnswer").disabled=true;index++;ask();}
