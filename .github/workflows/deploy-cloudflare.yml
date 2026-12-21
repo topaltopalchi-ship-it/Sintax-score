@@ -1,0 +1,68 @@
+name: Deploy Cardio Voice to Cloudflare Workers
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - voice-dialogue-prototype
+    paths:
+      - ".github/workflows/deploy-cloudflare.yml"
+      - "wrangler.jsonc"
+      - "src/**"
+      - "docs/**"
+      - "scripts/**"
+      - "tests/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cardio-voice-cloudflare-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare shared Parisa and ONNX Runtime assets
+        run: bash scripts/prepare-static-site.sh
+
+      - name: Test and stage SYNTAX engine
+        run: |
+          set -euxo pipefail
+          node --check src/syntax-engine.js
+          node --test tests/*.test.mjs
+          node tests/check-inline-script.mjs
+          cp src/syntax-engine.js docs/syntax-engine.js
+          node --check docs/syntax-engine.js
+
+      - name: Validate Parisa runtime
+        run: |
+          set -euxo pipefail
+          node --check docs/tts/voice-engine.js
+          node --check docs/tts/parisa-worker.js
+          grep -Fq 'Powered by tiny-ava' docs/index.html
+          test -s docs/tts-model/g2p_encoder.onnx
+          test -s docs/tts-model/g2p_decoder.onnx
+          test -s docs/tts-model/tiny-ava-parisa.onnx
+          test -s docs/tts/onnxruntime/ort.wasm.min.js
+          test -s docs/tts/onnxruntime/ort-wasm-simd-threaded.mjs
+          test -s docs/tts/onnxruntime/ort-wasm-simd-threaded.wasm
+
+      - name: Deploy shared docs output to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euxo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4 deploy --config wrangler.jsonc
