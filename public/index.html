@@ -198,7 +198,7 @@
     <p id="reportPrompt" class="current-question">برای شروع، بخش مشخصات بیمار را انتخاب کنید.</p>
     <div class="report-section-status" id="reportSectionStatus">پزشک می‌تواند توضیحات را طبیعی و پیوسته بیان کند؛ لازم نیست نام همه فیلدها را جداگانه بگوید. نرم‌افزار موارد قابل‌تشخیص را تفکیک و برای بازبینی نشان می‌دهد؛ هیچ مقدار مبهمی بدون تأیید پزشک ثبت نمی‌شود.</div>
     <div id="reportTranscriptPreview" class="report-transcript-preview" aria-live="polite"></div>
-    <div class="report-actions"><button class="btn secondary" id="reportAnalyzeSection" type="button">پایان گفتار و تفکیک فیلدها</button></div>
+    <div class="report-actions"><button class="btn secondary" id="reportAnalyzeSection" type="button">تحلیل کل توضیحات و تفکیک به همه فیلدها</button></div>
     <div id="reportGeneralReview" class="report-review" hidden aria-live="polite"></div>
     <div class="report-actions"><button class="btn secondary" id="reportAnalyzeFindings" type="button">بررسی متن نتایج و پیشنهاد فیلدها</button></div>
     <div id="reportFindingsReview" class="report-review" hidden aria-live="polite"></div>
@@ -365,7 +365,7 @@
     $("answerGuideText").textContent=currentLanguage==="en"?"The assistant listens to your answer. On-screen buttons are an alternative.":"پارسا پاسخ شما را می‌شنود؛ دکمه‌های زیر فقط روش جایگزین هستند.";
     const reportEnglish=currentLanguage==="en";
     $("reportDialogueTitle").textContent=reportEnglish?"Angiography report voice and text dialogue":"گفت‌وگوی صوتی و متنی گزارش";
-    $("reportAnalyzeSection").textContent=reportEnglish?"Finish dictation and extract fields":"پایان گفتار و تفکیک فیلدها";
+    $("reportAnalyzeSection").textContent=reportEnglish?"Analyze full dictation and map all fields":"تحلیل کل توضیحات و تفکیک به همه فیلدها";
     $("reportAnalyzeFindings").textContent=reportEnglish?"Review findings and suggest fields":"بررسی متن نتایج و پیشنهاد فیلدها";
     $("reportAnalyzePci").textContent=reportEnglish?"Review PCI dictation":"تحلیل گفتار PCI و پیش‌نمایش";
     $("reportDictation").placeholder=reportEnglish?"Type the clinician’s answer or dictate it using the microphone…":"پاسخ پزشک را اینجا تایپ کنید یا با میکروفون بیان کنید...";
