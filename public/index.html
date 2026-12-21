@@ -1450,6 +1450,7 @@
       if(!parsed.ok){errors.push(parsed.reason);return;}
       (parsed.ambiguous||[]).forEach(item=>{if(!ambiguousFields.some(existing=>existing.key===item.key))ambiguousFields.push(item);});
       parsed.fields.forEach(field=>{
+        if(ambiguousFields.some(item=>item.key===field.key))return;
         const prior=fieldValues.get(field.key);
         if(!prior){fieldValues.set(field.key,field);return;}
         if(reportNormalizeDigits(prior.value).trim().toLowerCase()!==reportNormalizeDigits(field.value).trim().toLowerCase()){
