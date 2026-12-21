@@ -63,7 +63,7 @@
 .report-topgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}.report-box{border:1px solid #536171;padding:8px;min-width:0}
 .report-box h4{margin:2px 0 7px;font-size:13px}.report-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .report-field{display:flex;align-items:center;gap:5px;font-size:11px;min-width:0}.report-field span{white-space:nowrap}.report-field input,.report-field select{background:#fff;color:#17212b;border:1px solid #b8c0c8;border-radius:2px;padding:4px 5px;font:11px Arial;min-width:0}
-.report-field input{width:100%}.report-field.full{grid-column:1/-1}
+.report-field input{width:100%}.report-field input[data-report="date"],.report-field input[data-report="age"],.report-field input[data-report="fileNumber"],.report-field input[data-report="code"],.report-field input[data-report="ef"],.report-field input[data-report="sys"],.report-field input[data-report="dias"]{direction:ltr;unicode-bidi:plaintext;text-align:left}.report-field.full{grid-column:1/-1}
 .report-checks{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;margin:6px 0}.report-checks label{display:flex;align-items:center;gap:3px;color:#17212b;margin:0;font-size:11px}
 .report-table-wrap{overflow-x:auto;margin-top:8px}.report-table{width:100%;border-collapse:collapse;min-width:660px;font-size:10px;background:#fff;color:#17212b}
 .report-table th,.report-table td{border:1px solid #64717e;padding:3px 4px;text-align:center}.report-table th{font-weight:bold;background:#e8edf2}
@@ -1098,12 +1098,37 @@
     const box=$("reportDictation"),incoming=String(value||"").trim();
     if(!incoming)return;
     const existing=String(box.value||"").trim();
-    const clean=value=>normalizeSpeech(String(value||"")).toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[،؛.!؟?,:：]/g," ").replace(/\s+/g," ").trim();
+    const clean=value=>normalizeSpeech(String(value||"")).toLowerCase()
+      .replace(/[يى]/g,"ی").replace(/ك/g,"ک")
+      .replace(/[،؛.!؟?,:：]/g," ").replace(/\s+/g," ").trim();
+    const collapseRepeatedPhrases=value=>{
+      const words=String(value||"").trim().split(/\s+/).filter(Boolean);
+      const norm=words.map(clean);
+      // Speech engines sometimes finalize the same word/phrase twice.
+      // Remove only immediately repeated, identical chunks; retain all other wording.
+      for(let size=Math.min(12,Math.floor(words.length/2));size>=1;size--){
+        let changed=true;
+        while(changed&&words.length>=size*2){
+          changed=false;
+          const n=words.length;
+          const left=norm.slice(n-size*2,n-size).join(" ");
+          const right=norm.slice(n-size).join(" ");
+          if(left&&left===right){
+            words.splice(n-size,size);norm.splice(n-size,size);changed=true;
+          }
+        }
+      }
+      return words.join(" ");
+    };
     const oldClean=clean(existing),newClean=clean(incoming);
-    if(!existing){box.value=incoming;}
-    else if(oldClean===newClean||oldClean.endsWith(" "+newClean)){/* repeated recognition result: ignore */}
-    else if(newClean.startsWith(oldClean+" ")){box.value=incoming;}
-    else{
+    let combined=existing;
+    if(!existing)combined=incoming;
+    else if(!newClean||oldClean===newClean||oldClean.includes(newClean)){
+      // Exact or already-contained recognition replay.
+    }else if(newClean.startsWith(oldClean+" ")){
+      const tail=incoming.split(/\s+/).slice(existing.split(/\s+/).length).join(" ");
+      if(tail&&clean(tail)!==oldClean)combined=existing+" "+tail;
+    }else{
       const oldWords=existing.split(/\s+/),newWords=incoming.split(/\s+/);
       const oldNorm=oldWords.map(clean),newNorm=newWords.map(clean);
       let overlap=0;
@@ -1111,10 +1136,12 @@
         const left=oldNorm.slice(-count).join(" "),right=newNorm.slice(0,count).join(" ");
         if(left===right){overlap=count;break;}
       }
-      box.value=existing+(overlap?" ":" ")+newWords.slice(overlap).join(" ");
+      const remainder=newWords.slice(overlap).join(" ");
+      if(remainder&&clean(remainder)!==oldClean)combined=existing+" "+remainder;
     }
+    box.value=collapseRepeatedPhrases(combined);
     box.dispatchEvent(new Event("input",{bubbles:true}));
-    $("reportSectionStatus").textContent="گفتار دریافت شد؛ برای تفکیک فیلدها بگویید «پایان گفتار» یا دکمه پایان گفتار را بزنید. سپس پیش‌نمایش را تأیید کنید.";
+    $("reportSectionStatus").textContent="گفتار دریافت شد؛ متن تکراریِ تشخیص صدا حذف شد. برای تفکیک فیلدها بگویید «پایان گفتار» یا دکمه پایان گفتار را بزنید.";
   }
   function reportStart(){
     reportActive=true;reportModeSelected=true;reportSectionIndex=0;
