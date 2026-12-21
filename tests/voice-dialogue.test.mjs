@@ -302,13 +302,13 @@ const pciStepParser = new Function("reportVesselAliases", "reportNormalizeDigits
   main.slice(pciStepStart, pciStepEnd) + "; return reportParsePciStepValue;")(
     pciAliases,
     value => String(value).replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit)),
-    value => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\assert.deepEqual(pciVesselOptions, pciAliases.map(item => item.name), "Every parsed PCI vessel name exactly matches a selectable dropdown option.");")
+    value => String(value).split("").map(ch => "\\^$.*+?()[]{}|".includes(ch) ? "\\" + ch : ch).join("")
   );
 assert.deepEqual(pciStepParser("Proximal LAD", {type:"vessel",required:true}), {ok:true,value:"Proximal LAD"},
   "A single exact vessel alias maps to its dedicated dropdown option.");
 assert.equal(pciStepParser("Proximal LAD and Mid RCA", {type:"vessel",required:true}).ok, false,
   "Multiple vessels are rejected during stepwise PCI entry.");
-assert.deepEqual(pciStepParser("۳", {type:"number"},), {ok:true,value:"3"},
+assert.deepEqual(pciStepParser("۳", {type:"number"}), {ok:true,value:"3"},
   "Persian numerals are normalized for numeric PCI fields.");
 assert.equal(pciStepParser("۰", {type:"number"}).ok, false,
   "Zero is rejected for positive PCI measurements.");
@@ -318,8 +318,6 @@ assert.deepEqual(pciStepParser("رد کن", {type:"number"}), {ok:true,value:"",
   "Optional PCI fields can be explicitly skipped without inventing a value.");
 assert.equal(pciStepParser("رد کن", {type:"vessel",required:true}).ok, false,
   "The required PCI vessel cannot be skipped.");
-
-
 const parsedPersianPci = reportParsePciUtterance("Proximal LAD بالن ۳ در ۱۵ میلی‌متر، فشار بالن ۱۲ اتمسفر، تعداد بادکردن ۲، استنت ۳ در ۱۸، فشار استنت ۱۴");
 assert.equal(parsedPersianPci.ok, true, "A clearly labeled Persian PCI dictation is accepted.");
 assert.deepEqual(parsedPersianPci.values, {
