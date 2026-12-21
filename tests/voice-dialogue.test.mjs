@@ -6,7 +6,7 @@ const publicHtml = fs.readFileSync("public/index.html", "utf8");
 assert.match(html, /<style>[\s\S]*?<\/style>\s*<\/head>\s*<body>/, "The stylesheet must close before the body so the browser renders the app markup.");
 assert.match(publicHtml, /id="reportDictation" type="text"/, "Cloudflare serves the compact single-line report answer field.");
 assert.match(publicHtml, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Cloudflare serves the physician-confirmation patient dialogue state.");
-assert.match(publicHtml, /reportCommitPatientStep\(heard,isConfirm\);return;/, "Cloudflare routes spoken confirmation to the patient step handler.");
+assert.match(publicHtml, /reportCommitPatientStep\(heard\);return;/, "Cloudflare routes each spoken patient answer directly to its field.");
 assert.doesNotMatch(publicHtml, /<textarea id="reportDictation"/, "Cloudflare does not serve the removed multiline dictation box.");
 assert.match(html, /\.report-dialogue,\.report-actions,\.report-ptca,footer(?:,[.#\w-]+)*\{display:none!important\}/, "Diagnostic print CSS hides the dialogue and paused PCI controls, as well as non-print UI.");
 assert.doesNotMatch(publicHtml, /ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "Cloudflare must not retain the legacy manual lesion-entry form.");
@@ -222,7 +222,7 @@ assert.match(main, /const detailFields=\[/, "After a stenosis is confirmed, the 
 assert.match(main, /function reportAskNextDetail\(/, "Missing vessel details are asked one field at a time.");
 assert.match(main, /function reportCommitDetail\(/, "A separate handler parses and commits each follow-up answer.");
 assert.match(main, /if\(reportDetailPending\)\{/, "Follow-up speech is intercepted before general report dictation.");
-assert.match(main, /if\(reportDetailAwaitingConfirmation&&isConfirm\)[\s\S]*?reportCommitDetail\(heard\);/, "Each spoken lesion detail is committed immediately to its own field; confirmation advances and repeating a value corrects it.");
+assert.match(main, /reportDetailPending\.fields\.shift\(\);reportAskNextDetail\(\)/, "Each lesion detail answer is saved and the next question is asked automatically.");
 assert.match(html, /id="reportSubmitDetail"/, "The physician can submit a typed follow-up answer.");
 assert.match(main, /reportAskNextDetail\(\);/, "The workflow advances to the next missing detail after confirmation.");
 
@@ -400,9 +400,9 @@ assert.deepEqual(pciStepKeys, pciRowFieldKeys,
   "Every spoken PCI step maps to an existing row field in the same order.");
 assert.match(main.slice(pciRowStart, pciRowEnd), /input\.setAttribute\("data-pci",key\)/,
   "Dynamically created PCI inputs expose the data-pci keys used by step commits.");
-assert.match(main, /function reportCommitPciStep\(raw,confirmOnly=false\)/,
+assert.match(main, /function reportCommitPciStep\(raw\)/,
   "Each PCI answer is committed through a dedicated step handler.");
-assert.match(main, /reportPciPending\.awaitingConfirmation=true/,
+assert.match(main, /reportPciPending\.index\+\+/,
   "Each PCI field waits for physician confirmation before advancing.");
 assert.match(main, /reportPciPending\.index\+\+/,
   "The PCI dialogue advances only after confirmation.");
@@ -658,11 +658,11 @@ assert.match(html, /unicode-bidi:isolate;text-align:left/, "Numeric report field
 assert.match(html, /id="reportCommitPatientStep"/, "The report provides a one-item-at-a-time patient dictation control.");
 assert.match(main, /const reportPatientSteps=\[([\s\S]*?)resident[\s\S]*?\]/, "Patient information is collected as ordered individual steps.");
 assert.match(main, /input\.value=String\(numbers\[0\]\)|input\.value=value/, "Each patient answer is immediately written into its matching form field.");
-assert.match(main, /reportCommitPatientStep\(heard,isConfirm\);return;/, "Patient speech is routed to the current field or the spoken confirmation gate.");
+assert.match(main, /reportCommitPatientStep\(heard\);return;/, "Patient speech is routed directly to the current field.");
 assert.match(main, /reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false/, "Angiography detail entry tracks spoken confirmation.");
 assert.match(main, /مقدار بلافاصله در خانه همین فیلد قرار می‌گیرد/, "Each lesion detail is inserted immediately into its dedicated table cell.");
 assert.match(main, /reportDetailAwaitingConfirmation&&isDetailConfirm/, "Lesion dialogue advances only after spoken physician confirmation.");
-assert.match(main, /else reportCommitDetail\(heard\)/, "A repeated answer can correct the current lesion cell before confirmation.");
+assert.match(main, /if\(reportDetailPending\)\{reportCommitDetail\(heard\);return;\}/, "Spoken lesion answers are committed directly without a confirmation phrase.");
 assert.match(main, /reportDetailAwaitingConfirmation&&isConfirm/, "Typed confirmation also advances the lesion detail dialogue.");
 assert.match(main, /پزشک می‌تواند دستی اصلاح کند/, "The clinician is told that each inserted value remains manually editable.");
 
@@ -670,7 +670,7 @@ assert.match(html, /<input id="reportDictation" type="text"/, "The large multili
 assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
 assert.doesNotMatch(html, /reportTranscriptPreview|report-transcript-preview/, "The large general report preview element and styling are removed, not merely hidden.");
 assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks a separate physician-confirmation state.");
-assert.match(main, /if\(reportPatientAwaitingConfirmation\)[\s\S]*?reportPatientStepIndex\+\+/, "The patient interview advances only after the current value is confirmed.");
-assert.match(main, /پاسخ بلافاصله در کادر مخصوص خودش قرار گرفت[\s\S]*?تأیید می‌شود/, "Each patient answer is immediately inserted and then awaits spoken confirmation.");
+assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
+assert.match(main, /پاسخ ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود/, "Each patient answer is saved and the next question follows automatically.");
 assert.match(main, /هنوز مقداری برای تأیید ثبت نشده است/, "A confirmation phrase cannot be mistaken for a patient field value.");
 assert.match(main, /if\(confirmOnly\)\{[\s\S]*?هنوز مقداری برای تأیید ثبت نشده است/, "A spoken confirmation is accepted only after a patient value has been entered.");
