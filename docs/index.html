@@ -1837,8 +1837,11 @@
       $("reportSectionStatus").textContent="ابتدا ورود مرحله‌ای PCI فعلی را تکمیل یا لغو کنید.";
       return;
     }
-    reportAddPciRow();
-    const rows=$("reportPciRows").querySelectorAll("tr"),row=rows[rows.length-1];
+    const rows=$("reportPciRows").querySelectorAll("tr");
+    const lastRow=rows[rows.length-1];
+    const lastRowIsEmpty=lastRow&&[...lastRow.querySelectorAll("[data-pci]")].every(field=>!String(field.value||"").trim());
+    if(!lastRowIsEmpty)reportAddPciRow();
+    const currentRows=$("reportPciRows").querySelectorAll("tr"),row=currentRows[currentRows.length-1];
     review.hidden=false;review.replaceChildren();
     const note=document.createElement("p");note.textContent="ورود مرحله‌ای PCI آغاز شد. هر پاسخ در خانه اختصاصی همین ردیف قرار می‌گیرد؛ پس از هر پاسخ، تأیید پزشک لازم است. فیلدهای اختیاری را می‌توان با گفتن «رد کن» خالی گذاشت.";review.appendChild(note);
     const cancel=document.createElement("button");cancel.type="button";cancel.className="btn secondary";cancel.textContent="لغو ورود این ردیف PCI";
