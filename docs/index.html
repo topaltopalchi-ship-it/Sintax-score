@@ -1162,7 +1162,7 @@
       .replace(/\b(?:سن|تاریخ|شماره|پرونده|کد|بیمار|روز|ماه|سال)\b/g," ")
       .replace(/\s+/g," ").trim();
     const digitGroups=normalized.match(/\d+/g);
-    if(digitGroups&&digitGroups.length)return digitGroups.map(Number);
+    if(digitGroups&&digitGroups.length>=2)return digitGroups.map(Number);
     const units={"صفر":0,"یک":1,"یه":1,"اول":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"شیش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12,"سیزده":13,"چهارده":14,"پانزده":15,"شانزده":16,"هفده":17,"هجده":18,"نوزده":19};
     const tens={"بیست":20,"سی":30,"چهل":40,"پنجاه":50,"شصت":60,"هفتاد":70,"هشتاد":80,"نود":90};
     const hundreds={"صد":100,"یکصد":100,"دویست":200,"سیصد":300,"چهارصد":400,"پانصد":500,"ششصد":600,"هفتصد":700,"هشتصد":800,"نهصد":900};
@@ -1170,6 +1170,7 @@
     const flush=()=>{if(current>0||current===0&&groups.length===0)groups.push(current);current=0;};
     for(const token of tokens){
       if(token==="و"||token==="،"||token===",")continue;
+      if(/^\d+$/.test(token)){if(current>0)flush();current=Number(token);continue;}
       if(Object.prototype.hasOwnProperty.call(tens,token)){
         if(current>0)flush();
         current=tens[token];continue;
