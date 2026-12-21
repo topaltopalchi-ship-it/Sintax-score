@@ -620,3 +620,5 @@ assert.doesNotMatch(html, /Referral Physician|referralPhysician|پزشک ارج�
 assert.match(main, /Give the items in order, without saying any labels|اول نام و نام خانوادگی بیمار؛ دوم سن فقط به عدد؛ سوم شماره پرونده/, "Patient details are requested in a fixed order without spoken field labels.");
 assert.match(main, /const positionalKeys=\["patientName","age","fileNumber","code","cardiologist","resident"\]/, "Unlabeled patient dictation is mapped by position to the intended fields.");
 assert.doesNotMatch(main, /referralPhysician/, "The removed referral physician field is not retained in parser mappings.");
+
+assert.match(main, /const patientText=reportSections\[reportSectionIndex\].*reportTranscripts\.patient/, "Positional parsing reads only the patient section transcript.");
