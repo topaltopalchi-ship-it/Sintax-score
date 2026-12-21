@@ -1092,7 +1092,7 @@
     const timer=isName?reportPatientNameTimer:reportPatientStepTimer;
     if(timer)clearTimeout(timer);
     // Full names can arrive in separate recognition results; allow a short joining window.
-    const waitMs=isName?2600:1100;
+    const waitMs=isName?2200:1900;
     const nextTimer=window.setTimeout(()=>{
       const complete=(isName?reportPatientNameBuffer:reportPatientStepBuffer).trim();
       if(!complete)return;
@@ -1156,7 +1156,38 @@
     });
     return matched;
   }
-  function reportCommitPatientStep(answerOverride){if(reportSections[reportSectionIndex]?.key!=="patient")return false;const step=reportPatientSteps[reportPatientStepIndex];if(!step)return false;const input=document.querySelector('[data-report="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد پیدا نشد؛ پاسخ ثبت نشد.";return true;}const answer=String(answerOverride??$("reportDictation").value??"").trim();if(!answer){$("reportSectionStatus").textContent="ابتدا پاسخ همین مورد را بیان کنید.";return true;}let value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ دوباره بیان کنید.";return true;}if(step.key==="date"){const digits=value.replace(/[^0-9]/g," ");const parts=digits.trim().split(/\s+/).filter(Boolean);if(parts.length!==3){$("reportSectionStatus").textContent="تاریخ را سه بخش روز، ماه، سال بگویید؛ مانند ۳۰ ۹ ۱۴۰۵.";return true;}const day=Number(parts[0]),month=Number(parts[1]),year=Number(parts[2]);if(!Number.isInteger(day)||!Number.isInteger(month)||!Number.isInteger(year)||year<1300||year>1500||month<1||month>12||day<1||day>31){$("reportSectionStatus").textContent="تاریخ شمسی معتبر نیست؛ روز، ماه و سال را دوباره بگویید.";return true;}value=String(year)+"/"+String(month).padStart(2,"0")+"/"+String(day).padStart(2,"0");}if(step.key==="fileNumber"){const digits=value.replace(/\D/g,"");if(digits.length<2||digits.length%2!==0){$("reportSectionStatus").textContent="شماره پرونده باید تعداد رقم زوج داشته باشد و دو رقم دو رقم گفته شود؛ دوباره بگویید.";return true;}value=digits.match(/.{1,2}/g).join(" ");}if(step.key==="code"){const digits=value.replace(/\D/g,"");if(digits.length!==6){$("reportSectionStatus").textContent="کد بیمار باید دقیقاً شش رقم پیوسته باشد؛ دوباره بگویید.";return true;}value=digits;}if(step.key==="age"){const nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن باید یک عدد صحیح بین صفر تا ۱۲۰ باشد. دوباره بگویید.";return true;}input.value=String(nums[0]);}else input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));reportLastCommittedField={kind:"patient",input,step};$("reportDictation").value="";reportPatientStepBuffer="";if(reportPatientStepTimer)clearTimeout(reportPatientStepTimer);reportPatientStepTimer=null;if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;reportPatientNameBuffer="";reportPatientStepIndex++;if(reportPatientStepIndex>=reportPatientSteps.length){reportTranscripts.patient=reportPatientSteps.map(item=>{const key=(item.key==="patientFirstName"||item.key==="patientLastName")?"patientName":item.key;return document.querySelector('[data-report="'+key+'"]')?.value||"";}).filter((value,index,array)=>value&&array.indexOf(value)===index).join("، ");$("reportSectionStatus").textContent="مشخصات بیمار ثبت شد؛ همه خانه‌ها برای اصلاح دستی در دسترس هستند.";reportMove(1);return true;}reportSpeakPrompt();return true;}
+  function reportSpokenNumberGroups(raw){
+    const normalized=reportNormalizeDigits(raw).toLowerCase()
+      .replace(/[،,؛;]/g," , ").replace(/[.!؟?]/g," ")
+      .replace(/\b(?:سن|تاریخ|شماره|پرونده|کد|بیمار|روز|ماه|سال)\b/g," ")
+      .replace(/\s+/g," ").trim();
+    const digitGroups=normalized.match(/\d+/g);
+    if(digitGroups&&digitGroups.length)return digitGroups.map(Number);
+    const units={"صفر":0,"یک":1,"یه":1,"اول":1,"دو":2,"سه":3,"چهار":4,"پنج":5,"شش":6,"شیش":6,"هفت":7,"هشت":8,"نه":9,"ده":10,"یازده":11,"دوازده":12,"سیزده":13,"چهارده":14,"پانزده":15,"شانزده":16,"هفده":17,"هجده":18,"نوزده":19};
+    const tens={"بیست":20,"سی":30,"چهل":40,"پنجاه":50,"شصت":60,"هفتاد":70,"هشتاد":80,"نود":90};
+    const hundreds={"صد":100,"یکصد":100,"دویست":200,"سیصد":300,"چهارصد":400,"پانصد":500,"ششصد":600,"هفتصد":700,"هشتصد":800,"نهصد":900};
+    const tokens=normalized.split(/[\s]+/).filter(Boolean),groups=[];let current=0;
+    const flush=()=>{if(current>0||current===0&&groups.length===0)groups.push(current);current=0;};
+    for(const token of tokens){
+      if(token==="و"||token==="،"||token===",")continue;
+      if(Object.prototype.hasOwnProperty.call(tens,token)){
+        if(current>0)flush();
+        current=tens[token];continue;
+      }
+      if(Object.prototype.hasOwnProperty.call(hundreds,token)){current+=hundreds[token];continue;}
+      if(token==="هزار"||token==="هزارم"){current=(current||1)*1000;continue;}
+      if(Object.prototype.hasOwnProperty.call(units,token)){
+        const n=units[token];
+        if(current>=20&&current<100)current+=n;
+        else if(current>=100)current+=n;
+        else if(current>0&&current<20){flush();current=n;}
+        else current=n;
+      }
+    }
+    if(current||!groups.length)flush();
+    return groups.filter(n=>Number.isFinite(n));
+  }
+  function reportCommitPatientStep(answerOverride){if(reportSections[reportSectionIndex]?.key!=="patient")return false;const step=reportPatientSteps[reportPatientStepIndex];if(!step)return false;const input=document.querySelector('[data-report="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد پیدا نشد؛ پاسخ ثبت نشد.";return true;}const answer=String(answerOverride??$("reportDictation").value??"").trim();if(!answer){$("reportSectionStatus").textContent="ابتدا پاسخ همین مورد را بیان کنید.";return true;}let value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ دوباره بیان کنید.";return true;}if(step.key==="date"){const digits=value.replace(/[^0-9]/g," ");const parts=digits.trim().split(/\s+/).filter(Boolean);if(parts.length!==3){const spoken=reportSpokenNumberGroups(value);if(spoken.length===3)parts.splice(0,parts.length,...spoken.map(String));}if(parts.length!==3){$("reportSectionStatus").textContent="تاریخ کامل دریافت نشد؛ روز، ماه و سال را دوباره بگویید. پاسخ قبلی پاک نشده است.";return false;}const day=Number(parts[0]),month=Number(parts[1]),year=Number(parts[2]);if(!Number.isInteger(day)||!Number.isInteger(month)||!Number.isInteger(year)||year<1300||year>1500||month<1||month>12||day<1||day>31){$("reportSectionStatus").textContent="تاریخ شمسی معتبر نیست؛ روز، ماه و سال را دوباره بگویید. پاسخ قبلی حفظ شد.";return false;}value=String(year)+"/"+String(month).padStart(2,"0")+"/"+String(day).padStart(2,"0");}if(step.key==="fileNumber"){const digits=value.replace(/\D/g,"");if(digits.length<2||digits.length%2!==0){const spoken=reportSpokenNumberGroups(value);if(spoken.length>=2&&spoken.every(n=>n>=0&&n<=99))value=spoken.map(n=>String(n).padStart(2,"0")).join("");}const groupedDigits=value.replace(/\D/g,"");if(groupedDigits.length<2||groupedDigits.length%2!==0){$("reportSectionStatus").textContent="شماره پرونده کامل دریافت نشد؛ رقم‌ها را دو تا دو تا دوباره بگویید. پاسخ قبلی حفظ شد.";return false;}value=groupedDigits.match(/.{1,2}/g).join(" ");value=digits.match(/.{1,2}/g).join(" ");}if(step.key==="code"){const digits=value.replace(/\D/g,"");if(digits.length!==6){const spoken=reportSpokenNumberGroups(value);if(spoken.length===6&&spoken.every(n=>n>=0&&n<=9))value=spoken.join("");}const codeDigits=value.replace(/\D/g,"");if(codeDigits.length!==6){$("reportSectionStatus").textContent="کد بیمار کامل دریافت نشد؛ شش رقم را پیوسته یا رقم‌به‌رقم دوباره بگویید. پاسخ قبلی حفظ شد.";return false;}value=codeDigits;}if(step.key==="age"){let nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));if(nums.length!==1)nums=reportSpokenNumberGroups(value);if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن کامل دریافت نشد؛ سن را دوباره به عدد یا حروف بیان کنید. پاسخ قبلی حفظ شد.";return false;}input.value=String(nums[0]);}else input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));reportLastCommittedField={kind:"patient",input,step};$("reportDictation").value="";reportPatientStepBuffer="";if(reportPatientStepTimer)clearTimeout(reportPatientStepTimer);reportPatientStepTimer=null;if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;reportPatientNameBuffer="";reportPatientStepIndex++;if(reportPatientStepIndex>=reportPatientSteps.length){reportTranscripts.patient=reportPatientSteps.map(item=>{const key=(item.key==="patientFirstName"||item.key==="patientLastName")?"patientName":item.key;return document.querySelector('[data-report="'+key+'"]')?.value||"";}).filter((value,index,array)=>value&&array.indexOf(value)===index).join("، ");$("reportSectionStatus").textContent="مشخصات بیمار ثبت شد؛ همه خانه‌ها برای اصلاح دستی در دسترس هستند.";reportMove(1);return true;}reportSpeakPrompt();return true;}
   function reportAppendDictation(value){
     const box=$("reportDictation"),incoming=String(value||"").trim();
     if(!incoming)return;
