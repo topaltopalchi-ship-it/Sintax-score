@@ -310,6 +310,15 @@ assert.equal(reportParseSectionFields("patient", "نام بیمار: علی، س
   "Conflicting duplicate patient fields are rejected instead of silently choosing one.");
 assert.equal(reportParseSectionFields("patient", "نام بیمار: علی، سن: صد و پنجاه").ok, false,
   "Invalid or non-numeric patient age is not transferred.");
+const continuousPatientFields = reportParseSectionFields("patient",
+  "نام و نام خانوادگی بیمار علی رضایی سنش ۶۵ سال تاریخ انجام ۱۴۰۴/۰۹/۲۹ شماره پرونده بیمار ۰۰۴۲ کد شناسایی بیمار ۵۶۷۸ نام متخصص قلب دکتر احمدی");
+assert.equal(continuousPatientFields.ok, true, "Continuous patient dictation without punctuation is parsed.");
+assert.deepEqual(continuousPatientFields.fields.map(field => [field.key, field.value]), [
+  ["patientName", "علی رضایی"], ["age", "65"], ["date", "1404/09/29"],
+  ["fileNumber", "0042"], ["code", "5678"], ["cardiologist", "دکتر احمدی"]
+], "Alternative Persian spoken labels split one utterance into the correct patient fields.");
+const noGuessPatientFields = reportParseSectionFields("patient", "اسم بیمار علی رضایی سن ۶۵ سال شماره پرونده ۱۲۳۴ سن ۶۶");
+assert.equal(noGuessPatientFields.ok, false, "Conflicting repeated values remain blocked in continuous dictation.");
 const parsedEquipmentFields = reportParseSectionFields("equipment", "مسیر ورود: رادیال، JL: 6F، JR: 6F، ماده حاجب: Omnipaque");
 assert.equal(parsedEquipmentFields.ok, true, "Explicitly labeled catheter and contrast details are parsed.");
 assert.deepEqual(parsedEquipmentFields.fields.map(field => [field.key, field.value]), [
