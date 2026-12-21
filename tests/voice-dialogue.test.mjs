@@ -519,8 +519,21 @@ assert.match(missingFollowupSource, /numbers\[0\]>120/,
   "Patient age follow-up rejects values outside the supported 0–120 range.");
 assert.match(missingFollowupSource, /reportMissingFieldPending\.fields\.shift\(\)/,
   "The dialogue advances one missing field at a time and supports skipping a field.");
-assert.match(main, /else if\(reportMissingFieldPending\)reportCommitMissingSectionField/,
-  "The same follow-up answer can be submitted by typing.");
+const submitFollowupStart = main.indexOf("function reportSubmitDetailFromBox");
+const submitFollowupEnd = main.indexOf("\\n\\n  const reportSections", submitFollowupStart);
+assert.ok(submitFollowupStart >= 0 && submitFollowupEnd > submitFollowupStart,
+  "The follow-up submit handler exists.");
+const submitFollowupSource = main.slice(submitFollowupStart, submitFollowupEnd);
+assert.match(submitFollowupSource, /if\\(reportDetailPending\\)reportCommitDetail\\(answer\\);/,
+  "Lesion-specific follow-up answers retain their dedicated confirmation flow.");
+assert.match(submitFollowupSource, /if\\(reportMissingFieldPending\\)reportCommitMissingSectionField\\(answer\\);/,
+  "General missing-field answers retain their dedicated confirmation flow.");
+assert.match(submitFollowupSource, /if\\(!String\\(answer\\|\\|""\\)\\.trim\\(\\)\\)/,
+  "An empty follow-up box produces a clear instruction instead of silently doing nothing.");
+assert.match(submitFollowupSource, /reportSaveSection\\(\\);/,
+  "When no field-specific question is pending, the typed answer is saved into the current section transcript.");
+assert.match(submitFollowupSource, /پاسخ تکمیلی در متن بخش جاری ذخیره شد/,
+  "The fallback save gives the clinician visible feedback.");
 const missingSpeechPosition = main.indexOf("if(reportMissingFieldPending){");
 const lesionSpeechPosition = main.indexOf("if(reportDetailPending){", missingSpeechPosition);
 assert.ok(missingSpeechPosition >= 0 && lesionSpeechPosition > missingSpeechPosition,
