@@ -319,6 +319,12 @@ assert.deepEqual(continuousPatientFields.fields.map(field => [field.key, field.v
 ], "Alternative Persian spoken labels split one utterance into the correct patient fields.");
 const noGuessPatientFields = reportParseSectionFields("patient", "اسم بیمار علی رضایی سن ۶۵ سال شماره پرونده ۱۲۳۴ سن ۶۶");
 assert.equal(noGuessPatientFields.ok, false, "Conflicting repeated values remain blocked in continuous dictation.");
+const mixedDigitsPatientFields = reportParseSectionFields("patient",
+  "نام بیمار: سارا محمدی، سن ۴۲ سال، تاریخ ۱۴۰۵/۰۱/۰۲، شماره پرونده ۰۰۸۸");
+assert.equal(mixedDigitsPatientFields.ok, true, "Persian digits and punctuation remain supported after continuous-dictation changes.");
+assert.deepEqual(mixedDigitsPatientFields.fields.map(field => [field.key, field.value]), [
+  ["patientName", "سارا محمدی"], ["age", "42"], ["date", "1405/01/02"], ["fileNumber", "0088"]
+]);
 const parsedEquipmentFields = reportParseSectionFields("equipment", "مسیر ورود: رادیال، JL: 6F، JR: 6F، ماده حاجب: Omnipaque");
 assert.equal(parsedEquipmentFields.ok, true, "Explicitly labeled catheter and contrast details are parsed.");
 assert.deepEqual(parsedEquipmentFields.fields.map(field => [field.key, field.value]), [
