@@ -412,9 +412,9 @@ assert.match(main.slice(pciRowStart, pciRowEnd), /input\.setAttribute\("data-pci
 assert.match(main, /function reportCommitPciStep\(raw\)/,
   "Each PCI answer is committed through a dedicated step handler.");
 assert.match(main, /reportPciPending\.index\+\+/,
-  "Each PCI field waits for physician confirmation before advancing.");
-assert.match(main, /reportPciPending\.index\+\+/,
-  "The PCI dialogue advances only after confirmation.");
+  "Each PCI answer advances automatically after being saved.");
+assert.match(main, /reportAskPciStep\(\);return true;/,
+  "The PCI dialogue asks the next question automatically.");
 assert.match(pciReviewSource, /ورود مرحله‌ای PCI آغاز شد/,
   "Starting PCI entry explains that answers go into their own row fields.");
 assert.match(main, /if\(reportPciPending\)\{reportCommitPciStep\(answer\);return;\}/,
@@ -567,8 +567,8 @@ assert.match(missingFollowupSource, /reportSectionFieldSpecs\[sectionKey\]\|\|\[
   "Only explicitly defined scalar fields for the current report section are considered.");
 assert.match(missingFollowupSource, /input&&!input\.value\.trim\(\)/,
   "Only fields that are still empty are queued for follow-up.");
-assert.match(missingFollowupSource, /if\(!confirm\(/,
-  "Every follow-up answer requires explicit physician confirmation before it is written.");
+assert.match(missingFollowupSource, /reportMissingFieldPending\.fields\.shift\(\)/,
+  "Each missing-field answer advances automatically after being saved.");
 assert.match(missingFollowupSource, /stored="Unknown"/,
   "The physician can explicitly record an unknown value.");
 assert.match(missingFollowupSource, /stored="N\/A"/,
@@ -582,10 +582,10 @@ const submitFollowupEnd = main.indexOf("\n\n  const reportSections", submitFollo
 assert.ok(submitFollowupStart >= 0 && submitFollowupEnd > submitFollowupStart,
   "The follow-up submit handler exists.");
 const submitFollowupSource = main.slice(submitFollowupStart, submitFollowupEnd);
-assert.match(submitFollowupSource, /reportDetailAwaitingConfirmation&&isConfirm[\s\S]*?reportDetailPending\.fields\.shift\(\)/, "Typed confirmation advances to the next lesion detail.");
-assert.match(submitFollowupSource, /else reportCommitDetail\(answer\)/, "A repeated typed answer corrects the active lesion field.");
+assert.match(submitFollowupSource, /if\(reportDetailPending\)\{reportCommitDetail\(answer\);return;\}/, "Typed lesion answers are saved immediately without a confirmation phrase.");
+assert.match(submitFollowupSource, /reportCommitDetail\(answer\)/, "Typed lesion answers are routed to the active field.");
 assert.match(submitFollowupSource, /if\(reportMissingFieldPending\)\{reportCommitMissingSectionField\(answer\);return;\}/,
-  "General missing-field answers retain their dedicated confirmation flow.");
+  "General missing-field answers retain their dedicated stepwise flow.");
 assert.match(submitFollowupSource, /if\(!String\(answer\|\|""\)\.trim\(\)\)/,
   "An empty follow-up box produces a clear instruction instead of silently doing nothing.");
 assert.match(submitFollowupSource, /reportSaveSection\(\);/,
@@ -668,17 +668,17 @@ assert.match(html, /id="reportCommitPatientStep"/, "The report provides a one-it
 assert.match(main, /const reportPatientSteps=\[([\s\S]*?)resident[\s\S]*?\]/, "Patient information is collected as ordered individual steps.");
 assert.match(main, /input\.value=String\(numbers\[0\]\)|input\.value=value/, "Each patient answer is immediately written into its matching form field.");
 assert.match(main, /reportCommitPatientStep\(heard\);return;/, "Patient speech is routed directly to the current field.");
-assert.match(main, /reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false/, "Angiography detail entry tracks spoken confirmation.");
+assert.match(main, /reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false/, "Angiography detail entry tracks its active question.");
 assert.match(main, /مقدار بلافاصله در خانه همین فیلد قرار می‌گیرد/, "Each lesion detail is inserted immediately into its dedicated table cell.");
-assert.match(main, /reportDetailAwaitingConfirmation&&isDetailConfirm/, "Lesion dialogue advances only after spoken physician confirmation.");
+assert.match(main, /reportDetailPending\.fields\.shift\(\);reportAskNextDetail\(\)/, "Lesion dialogue advances automatically after each saved answer.");
 assert.match(main, /if\(reportDetailPending\)\{reportCommitDetail\(heard\);return;\}/, "Spoken lesion answers are committed directly without a confirmation phrase.");
-assert.match(main, /reportDetailAwaitingConfirmation&&isConfirm/, "Typed confirmation also advances the lesion detail dialogue.");
+assert.match(main, /reportLastCommittedField=\{kind:"detail",input,suffix:field\.suffix\}/, "The last lesion detail remains available for voice correction.");
 assert.match(main, /پزشک می‌تواند دستی اصلاح کند/, "The clinician is told that each inserted value remains manually editable.");
 
 assert.match(html, /<input id="reportDictation" type="text"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
 assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
 assert.doesNotMatch(html, /reportTranscriptPreview|report-transcript-preview/, "The large general report preview element and styling are removed, not merely hidden.");
-assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks a separate physician-confirmation state.");
+assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks its current sequential question.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /پاسخ ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود/, "Each patient answer is saved and the next question follows automatically.");
 assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
