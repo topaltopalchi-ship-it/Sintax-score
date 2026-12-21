@@ -1124,38 +1124,57 @@
       .replace(/[،؛.!؟?,:：]/g," ").replace(/\s+/g," ").trim();
     const heard=normalize(raw);if(!heard)return false;
     const aliases={
-      "STEMI":["stemi","اس تی ای ام آی","اس تی اى ام آی","سکته قلبی با بالا رفتن اس تی"],
-      "NSTEMI":["nstemi","ان اس تی ای ام آی","ان اس تی ام آی"],
-      "Stable Angina":["stable angina","آنژین پایدار","انژین پایدار"],
+      "STEMI":["stemi","s t e m i","اس تی ای ام آی","اس تی ام آی","اس تی ای ام ای","استمی","سکته قلبی با بالا رفتن اس تی"],
+      "NSTEMI":["nstemi","n s t e m i","ان اس تی ای ام آی","ان اس تی ام آی","ان استمی"],
+      "Stable Angina":["stable angina","stable angina pectoris","آنژین پایدار","انژین پایدار","آنژین ثابت"],
       "Unstable Angina":["unstable angina","آنژین ناپایدار","انژین ناپایدار"],
-      "Positive perfusion scan":["positive perfusion scan","اسکن پرفیوژن مثبت","پرفیوژن مثبت"],
-      "Positive ETT":["positive ett","تست ورزش مثبت","تست ورزش"],
-      "Smoking":["smoking","سیگار","مصرف دخانیات","سیگاری"],
-      "DM":["دیابت","قند خون","diabetes","dm"],
-      "HTN":["فشار خون","پرفشاری خون","hypertension","htn"],
-      "HLP":["چربی خون","هایپرلیپیدمی","کلسترول بالا","hlp","dyslipidemia"],
-      "Familial CAD":["سابقه خانوادگی بیماری قلبی","سابقه خانوادگی بیماری عروق کرونر","سابقه فامیلی","familial cad"],
+      "Positive perfusion scan":["positive perfusion scan","perfusion scan positive","اسکن پرفیوژن مثبت","پرفیوژن مثبت","اسکن مثبت پرفیوژن"],
+      "Positive ETT":["positive ett","ett positive","e t t","ای تی تی مثبت","تست ورزش مثبت","تست ورزش مثبت است","تست ورزش"],
+      "Smoking":["smoking","سیگار","مصرف دخانیات","سیگاری","استعمال دخانیات"],
+      "DM":["دیابت","قند خون","diabetes","d m","دیابت دارد"],
+      "HTN":["فشار خون","پرفشاری خون","hypertension","h t n","هایپرتنشن"],
+      "HLP":["چربی خون","هایپرلیپیدمی","کلسترول بالا","hlp","dyslipidemia","دیس لیپیدمی"],
+      "Familial CAD":["سابقه خانوادگی بیماری قلبی","سابقه خانوادگی بیماری عروق کرونر","سابقه فامیلی","familial cad","family history of cad"],
       "angulated":["angulated","آنژوله","زاویه دار","زاویه‌دار"]
     };
-    let matched=false;
     const controls=[...document.querySelectorAll('#reportShell input[type="checkbox"]')];
+    let matched=[];
+    const containsPhrase=(phrase)=>{
+      const token=normalize(phrase);if(!token)return false;
+      const padded=" "+heard+" ";
+      if(padded.includes(" "+token+" "))return true;
+      // Mobile dictation often spells clinical abbreviations letter by letter (S T E M I).
+      const compact=token.replace(/\s+/g,"");
+      if(/^[a-z]{2,8}$/i.test(compact)){
+        const escaped=compact.split("").map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*");
+        if(new RegExp("(?:^|\\s)"+escaped+"(?:$|\\s)","i").test(heard))return true;
+      }
+      return false;
+    };
     controls.forEach(input=>{
-      const key=input.value||input.getAttribute("data-report-check");
-      const terms=aliases[key]||[];
+      const key=input.getAttribute("data-report-check")||input.value||"";
+      const label=input.closest("label")?.textContent?.trim()||"";
+      const terms=[...(aliases[key]||[]),key,label].filter(Boolean);
       const found=terms.some(term=>{
-        const token=normalize(term);if(!token)return false;
-        if(/^[a-z0-9 ]+$/i.test(token))return (" "+heard+" ").includes(" "+token+" ");
-        return heard.includes(token);
+        if(!containsPhrase(term))return false;
+        const normalizedTerm=normalize(term);
+        const at=heard.indexOf(normalizedTerm);
+        const prefix=at>=0?heard.slice(Math.max(0,at-24),at):"";
+        if(/(?:بدون|فاقد|منفی|ندارد|نمی\s*کشد|مصرف نمی|no|not|negative|absent)\s*$/.test(prefix))return false;
+        return true;
       });
       if(found&&!input.checked){
         input.checked=true;
+        input.dispatchEvent(new Event("input",{bubbles:true}));
         input.dispatchEvent(new Event("change",{bubbles:true}));
-        matched=true;
-        const label=input.closest("label")?.textContent?.trim()||key;
-        $("reportSectionStatus").textContent="گزینه ثبت و تیک زده شد: "+label+"؛ مورد بعدی را بیان کنید.";
+        matched.push(label||key);
       }
     });
-    return matched;
+    if(matched.length){
+      $("reportSectionStatus").textContent="تیک زده شد: "+matched.join("، ")+"؛ گزینه‌های قبلی حفظ شدند. مورد بعدی را بگویید.";
+      return true;
+    }
+    return false;
   }
   function reportSpokenNumberGroups(raw){
     const normalized=reportNormalizeDigits(raw).toLowerCase()
@@ -2149,6 +2168,11 @@
       // Guided SYNTAX answers are short; process the finalized recognition once.
       lastHeard=finalParts.join(" ").trim();
       // Route patient-form speech directly from recognition; do not let wake-word/session or TTS guards swallow a recognized name.
+      // Route spoken checkbox labels directly from finalized recognition so other
+      // dialogue guards (TTS, patient-field state, or wake-word handling) cannot swallow them.
+      if(reportActive&&reportSections[reportSectionIndex]?.key!=="patient"&&reportCheckSpokenOptions(lastHeard)){
+        return;
+      }
       if(reportActive&&reportPatientStarted&&reportSections[reportSectionIndex]?.key==="patient"){
         reportQueuePatientField(lastHeard);
       }else{
