@@ -515,7 +515,7 @@ const lesionSpeechPosition = main.indexOf("if(reportDetailPending){", missingSpe
 assert.ok(missingSpeechPosition >= 0 && lesionSpeechPosition > missingSpeechPosition,
   "Voice answers for general report follow-up are routed before lesion-specific follow-up.");
 const sectionReviewPosition = main.indexOf("function reportRenderSectionReview");
-const globalReviewEndPosition = main.indexOf("\n  $("reportAnalyzeSection").addEventListener", sectionReviewPosition);
+const globalReviewEndPosition = main.indexOf('\n  $("reportAnalyzeSection").addEventListener', sectionReviewPosition);
 assert.ok(sectionReviewPosition >= 0 && globalReviewEndPosition > sectionReviewPosition,
   "The full-dictation review is a distinct, testable flow.");
 const globalReviewSource = main.slice(sectionReviewPosition, globalReviewEndPosition);
