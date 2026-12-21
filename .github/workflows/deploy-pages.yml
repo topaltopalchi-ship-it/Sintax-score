@@ -33,36 +33,8 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Stage Tiny-Ava V1 Parisa and Persian G2P assets
-        run: |
-          set -euxo pipefail
-          rm -rf docs/tts-source docs/tts-model docs/tts/onnxruntime
-          mkdir -p docs/tts-model docs/tts/onnxruntime
-          BASE="https://raw.githubusercontent.com/mallahyari/tiny-ava/eb4dd87438aef3235c6efaed1faba714f0d75ae5/demo/assets"
-          curl -fL --retry 4 --retry-delay 3 "$BASE/g2p/g2p_encoder.onnx" -o docs/tts-model/g2p_encoder.onnx
-          curl -fL --retry 4 --retry-delay 3 "$BASE/g2p/g2p_decoder.onnx" -o docs/tts-model/g2p_decoder.onnx
-          curl -fL --retry 4 --retry-delay 3 "$BASE/tiny-ava-parisa.onnx" -o docs/tts-model/tiny-ava-parisa.onnx
-          curl -fL --retry 4 --retry-delay 3 "https://raw.githubusercontent.com/mallahyari/tiny-ava/eb4dd87438aef3235c6efaed1faba714f0d75ae5/models/parisa/tiny-ava-parisa.json" -o docs/tts-model/tiny-ava-parisa.json
-          test "$(stat -c%s docs/tts-model/g2p_encoder.onnx)" = "3459754"
-          test "$(stat -c%s docs/tts-model/g2p_decoder.onnx)" = "5305604"
-          test "$(stat -c%s docs/tts-model/tiny-ava-parisa.onnx)" = "21361734"
-          test "$(stat -c%s docs/tts-model/tiny-ava-parisa.json)" = "761"
-
-      - name: Stage local ONNX Runtime Web for offline inference
-        run: |
-          set -euxo pipefail
-          mkdir -p /tmp/ort-package
-          cd /tmp/ort-package
-          npm pack onnxruntime-web@1.20.1
-          tar -xzf onnxruntime-web-1.20.1.tgz
-          cp package/dist/ort.wasm.min.js "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
-          cp package/dist/ort-wasm-simd-threaded.mjs "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"
-          for wasm in package/dist/ort*.wasm; do cp "$wasm" "$GITHUB_WORKSPACE/docs/tts/onnxruntime/"; done
-          test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort.wasm.min.js"
-          test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.mjs"
-          test -s "$GITHUB_WORKSPACE/docs/tts/onnxruntime/ort-wasm-simd-threaded.wasm"
-          test -n "$(find "$GITHUB_WORKSPACE/docs/tts/onnxruntime" -maxdepth 1 -type f -name 'ort*.wasm' -print -quit)"
-          ls -lh "$GITHUB_WORKSPACE/docs/tts/onnxruntime"
+      - name: Prepare shared Parisa and ONNX Runtime assets
+        run: bash scripts/prepare-static-site.sh
 
       - name: Test and stage SYNTAX Score I engine
         run: |
