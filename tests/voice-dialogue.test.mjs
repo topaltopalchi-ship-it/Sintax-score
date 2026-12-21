@@ -44,6 +44,14 @@ assert.equal(vesselParser({type:"vessels"}, "right coronary artery and left ante
   "Full English coronary artery names are accepted.");
 assert.equal(vesselParser({type:"vessels"}, "left circumflex and left main"), "LCX, Left Main",
   "English circumflex and left-main names are accepted.");
+const segmentParser = vesselParser;
+assert.equal(segmentParser({type:"segments",key:"lesion1_segments"}, "1.2.6"), "1, 2, 6",
+  "Dotted numeric segment sequences are parsed as separate segment numbers.");
+assert.equal(segmentParser({type:"segments",key:"lesion1_segments"}, "one point two point six"), "1, 2, 6",
+  "English spoken number words separated by point are parsed.");
+assert.match(main, /numbersAndSave[\s\S]*?pendingAnswerText\.replace[\s\S]*?submitAnswer\(q,\[\.\.\.picker\.selected\]/,
+  "A spoken sequence followed by save is parsed, added to the selection, and submitted immediately.");
+
 
 const vesselsStart = main.indexOf('    if (q.type === "vessels") {', interpretStart);
 const vesselsEnd = main.indexOf('\n    if (q.type === "text" && q.key.endsWith("_sideBranch"))', vesselsStart);
