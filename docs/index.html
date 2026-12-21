@@ -90,6 +90,15 @@
     <p>اطلاعات را با صدای پزشک و در قالب سؤال‌های مرحله‌ای ثبت کنید. داده‌ها فعلاً فقط در همین صفحه نگهداری می‌شوند.</p>
   </section>
 
+  <section class="card" id="languageCard">
+    <h3 class="section-title">زبان سیستم / System language</h3>
+    <div class="row" role="group" aria-label="Language selection">
+      <button class="btn" type="button" id="languageFa" aria-pressed="true">فارسی</button>
+      <button class="btn secondary" type="button" id="languageEn" aria-pressed="false">English</button>
+    </div>
+    <p class="hint" id="languageHint">زبان سؤال‌ها و پاسخ صوتی را انتخاب کنید. / Choose the language for questions and voice answers.</p>
+  </section>
+
   <section class="card">
     <h3 class="section-title">۱. مصاحبهٔ مرحله‌ای سینتاکس</h3>
     <div class="row">
@@ -204,7 +213,31 @@
   // Do not reload on service-worker controller changes: doing so can interrupt
   // the first model download and restart it from the beginning.
   const $ = id => document.getElementById(id);
-  const status = (message) => { $("voiceStatus").textContent = correctPersianPrompt(message); };
+  let currentLanguage = "fa";
+  const status = (message) => { $("voiceStatus").textContent = currentLanguage==="en" ? englishStatus(message) : correctPersianPrompt(message); };
+  function englishStatus(message){
+    const map={
+      "منتظر شنیدن «کاردیو» است؛ سپس سؤال‌ها را یکی‌یکی می‌پرسد و پزشک پاسخ می‌دهد.":"Waiting for the wake word “Cardio”. Then the system will ask questions one by one.",
+      "یک‌بار میکروفون را فعال کنید؛ سپس فقط بگویید «کاردیو».":"Activate the microphone once, then say “Cardio”.",
+      "درخواست دسترسی میکروفون؛ پس از اجازه، فقط بگویید «کاردیو».":"Requesting microphone access. After permission, say “Cardio”.",
+      "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».":"Microphone is active. Waiting for the wake word “Cardio”.",
+      "میکروفون فعال است؛ منتظر پاسخ پزشک.":"Microphone is active. Waiting for the clinician’s answer.",
+      "گزارش آنژیوگرافی فعال شد؛ پاسخ‌ها را صوتی یا متنی وارد کنید.":"Angiography report mode is active. Enter answers by voice or text.",
+      "در حال تشخیص گفتار:":"Recognizing speech:",
+      "پاسخ هنوز کامل یا واضح نیست؛ کمی مکث کنید و دوباره بگویید، یا از گزینه‌های روی صفحه استفاده کنید.":"The answer is unclear or incomplete. Please repeat it or use the on-screen options.",
+      "حداقل یک رگ دارای ضایعه را انتخاب کنید.":"Select at least one diseased vessel.",
+      "صدایی دریافت نشد؛ نزدیک میکروفون صحبت کنید و دوباره آزمایش کنید.":"No speech was detected. Speak closer to the microphone and try again.",
+      "مرورگر اجازه میکروفون یا سرویس تشخیص گفتار را نداد":"The browser denied microphone or speech-recognition access",
+      "میکروفون پیدا نشد یا در دسترس نیست (audio-capture).":"Microphone not found or unavailable (audio-capture).",
+      "سرویس تشخیص گفتار خطای شبکه داد (network).":"Speech recognition reported a network error.",
+      "تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از مرورگر سازگار یا نسخه بومی برنامه استفاده کنید.":"Speech recognition is not supported in this browser. Use a compatible browser or the native app."
+    };
+    if(map[message]) return map[message];
+    if(message.startsWith("در حال تشخیص گفتار:")) return "Recognizing speech: "+message.slice("در حال تشخیص گفتار:".length);
+    if(message.startsWith("خطای تشخیص صدا:")) return "Speech recognition error: "+message.slice("خطای تشخیص صدا:".length);
+    if(message.startsWith("پاسخ شنیده شد:")) return "Answer received: "+message.slice("پاسخ شنیده شد:".length);
+    return message;
+  }
   const speechDebug = (entry) => { const box=$("speechDebug"); if(!box)return; const lines=(box.value?box.value.split("\n"):[]); lines.push(JSON.stringify({time:new Date().toISOString().slice(11,23),...entry})); box.value=lines.slice(-35).join("\n"); box.scrollTop=box.scrollHeight; };
   document.addEventListener("click", event => { if(event.target && event.target.id==="clearSpeechDebug" && $("speechDebug")) $("speechDebug").value=""; });
   const syntaxEnginePromise = import("./syntax-engine.js").then(module => module).catch(error => ({ loadError:error }));
@@ -269,23 +302,81 @@
     starting = false;
     try { recognition.stop(); } catch (_) {}
   }
+  const englishVesselNames={"RCA":"right coronary artery (RCA)","LAD":"left anterior descending artery (LAD)","LCX":"left circumflex artery (LCX)","Left Main":"left main coronary artery","شاخه اینترمدیت":"ramus intermedius"};
+  function englishQuestion(q){
+    const key=q.key||"", n=(key.match(/^lesion(\\d+)_/)||[])[1]||"", vessel=englishVesselNames[answers["lesion"+n+"_vessel"]]||"the selected vessel";
+    const exact={
+      dominance:"Is the coronary circulation right-dominant or left-dominant?",
+      affectedVessels:"Which coronary arteries contain lesions?",
+      serialLesionsPresent:"Are there multiple consecutive lesions in the same vessel?",
+      serialLesionsGrouped:"Is the distance between the two lesions less than three times the vessel diameter?",
+      lesionCount:"How many lesions are present?",
+      leftMainStenosis:"Is there stenosis of the left main coronary artery?",
+      leftMainPercent:"What is the percentage stenosis of the left main coronary artery?",
+      leftMainDiameter:"Is the left main coronary artery diameter at least 1.5 mm?",
+      diffuseDiseasePresent:"Is the vessel diameter less than 2 mm over at least 75% of the segment length?",
+      diffuseDiseaseSegments:"Diffuse disease: which segments are involved?"
+    };
+    if(exact[key]) return exact[key];
+    if(/^vesselCount_/.test(key)) return "How many lesions are present in the "+(englishVesselNames[key.slice(11)]||"selected vessel")+"?";
+    const patterns=[
+      [/^lesion\\d+_totalOcclusion$/,"Is blood flow in "+vessel+" completely occluded?"],
+      [/^lesion\\d+_stenosisPercent$/,"What is the percentage stenosis of lesion "+n+" in "+vessel+"?"],
+      [/^lesion\\d+_segments$/,"Which coronary segments are involved in lesion "+n+" in "+vessel+"?"],
+      [/^lesion\\d+_vesselDiameterAtLeast15$/,"Is the vessel diameter at least 1.5 mm?"],
+      [/^lesion\\d+_occlusionAge$/,"What is the age of the occlusion: more than 3 months, less than 3 months, or unknown?"],
+      [/^lesion\\d+_bluntStump$/,"Does the occlusion have a blunt stump?"],
+      [/^lesion\\d+_bridging$/,"Are there bridging collateral vessels crossing the occlusion?"],
+      [/^lesion\\d+_distalVisibility$/,"How many non-visible segments are there between the occlusion and the first visible segment?"],
+      [/^lesion\\d+_sideBranch$/,"Is there a side branch at the occlusion site, and what is its size?"],
+      [/^lesion\\d+_trifurcation$/,"Is a trifurcation present?"],
+      [/^lesion\\d+_trifurcationJunction$/,"Which trifurcation junction is involved?"],
+      [/^lesion\\d+_bifurcation$/,"Is a bifurcation present?"],
+      [/^lesion\\d+_bifurcationWithin3mm$/,"Is the stenosis within 3 mm of a bifurcation?"],
+      [/^lesion\\d+_medina$/,"What is the three-digit Medina classification?"],
+      [/^lesion\\d+_bifurcationAngle$/,"Is the bifurcation angle less than 70 degrees?"],
+      [/^lesion\\d+_bifurcationJunction$/,"Which bifurcation junction is involved?"],
+      [/^lesion\\d+_aortoOstial$/,"Is the lesion within 3 mm of the vessel ostium at the aorta?"],
+      [/^lesion\\d+_aortoOstialDoubleOstium$/,"Are there two separate ostia?"],
+      [/^lesion\\d+_tortuosity$/,"Is there one bend of 90 degrees or at least three bends of 45 degrees before the lesion?"],
+      [/^lesion\\d+_length20$/,"Is the lesion length greater than 20 mm?"],
+      [/^lesion\\d+_calcification$/,"Is severe calcification visible in more than one angiographic view?"],
+      [/^lesion\\d+_thrombus$/,"Is thrombus visible within the vessel lumen?"]
+    ];
+    const hit=patterns.find(([re])=>re.test(key)); return hit?hit[1]:(q.prompt||"");
+  }
+  function applyLanguage(language){
+    currentLanguage=language==="en"?"en":"fa";
+    document.documentElement.lang=currentLanguage==="en"?"en":"fa";
+    document.documentElement.dir=currentLanguage==="en"?"ltr":"rtl";
+    $("languageFa").setAttribute("aria-pressed",String(currentLanguage==="fa"));
+    $("languageEn").setAttribute("aria-pressed",String(currentLanguage==="en"));
+    $("languageFa").className=currentLanguage==="fa"?"btn":"btn secondary";
+    $("languageEn").className=currentLanguage==="en"?"btn":"btn secondary";
+    $("languageHint").textContent=currentLanguage==="en"?"English selected. Questions, answer choices and speech recognition will use English.":"زبان فارسی انتخاب شد. سؤال‌ها و پاسخ‌ها به فارسی خواهند بود.";
+    if(recognition) recognition.lang=currentLanguage==="en"?"en-US":"fa-IR";
+    if(sessionActive&&questions[questionIndex]) renderQuestion(questions[questionIndex]);
+    status(currentLanguage==="en"?"Language set to English.":"زبان فارسی انتخاب شد.");
+  }
+  $("languageFa").addEventListener("click",()=>applyLanguage("fa"));
+  $("languageEn").addEventListener("click",()=>applyLanguage("en"));
   function renderQuestion(q) {
     activeSegmentPicker = null;
     const panel=$("questionPanel"), choices=$("answerChoices"), entry=$("answerEntry"), input=$("answerInput");
     if(!q){panel.hidden=true;return;}
 
-    panel.hidden=false;const visiblePrompt=q.type==="dominance"?"غلبهٔ سیستم کرونری راست است یا چپ؟":q.prompt;$("currentQuestion").textContent=correctPersianPrompt(visiblePrompt);choices.replaceChildren();entry.hidden=true;input.value="";
+    panel.hidden=false;const visiblePrompt=currentLanguage==="en"?englishQuestion(q):(q.type==="dominance"?"غلبهٔ سیستم کرونری راست است یا چپ؟":q.prompt);$("currentQuestion").textContent=currentLanguage==="en"?visiblePrompt:correctPersianPrompt(visiblePrompt);choices.replaceChildren();entry.hidden=true;input.value="";
     const add=(label,value)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",()=>submitAnswer(q,value));choices.appendChild(b);};
-    if(q.type==="dominance"){add("راست غالب","راست غالب");add("چپ غالب","چپ غالب");}
-    else if(q.type==="occlusionAge"){add("بیش از سه ماه","over3months");add("کمتر از سه ماه","under3months");add("نامشخص","unknown");}
-    else if(q.type==="yesno"){add("بله","بله");add("خیر","خیر");}
-    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent="ثبت درصد تنگی";}
+    if(q.type==="dominance"){add(currentLanguage==="en"?"Right dominant":"راست غالب","راست غالب");add(currentLanguage==="en"?"Left dominant":"چپ غالب","چپ غالب");}
+    else if(q.type==="occlusionAge"){add(currentLanguage==="en"?"More than 3 months":"بیش از سه ماه","over3months");add(currentLanguage==="en"?"Less than 3 months":"کمتر از سه ماه","under3months");add(currentLanguage==="en"?"Unknown":"نامشخص","unknown");}
+    else if(q.type==="yesno"){add(currentLanguage==="en"?"Yes":"بله","بله");add(currentLanguage==="en"?"No":"خیر","خیر");}
+    else if(q.type==="stenosis"){[50,60,70,80,90,95,99,100].forEach(n=>add(String(n)+"٪",String(n)));entry.hidden=false;input.type="number";input.inputMode="numeric";input.min="0";input.max="100";input.step="1";input.placeholder="درصد دقیق، از صفر تا صد";$("submitAnswer").textContent=currentLanguage==="en"?"Submit stenosis":"ثبت درصد تنگی";}
     else if(q.type==="junction"){(q.options||[]).forEach(value=>add(value,value));}
     else if(q.type==="vessels"){
       const selected=new Set();
-      const options=[["کرونر راست","RCA"],["نزولی قدامی چپ","LAD"],["سیرکومفلکس","LCX"],["تنهٔ اصلی چپ","Left Main"]];
+      const options=currentLanguage==="en"?[["Right coronary (RCA)","RCA"],["Left anterior descending (LAD)","LAD"],["Left circumflex (LCX)","LCX"],["Left main","Left Main"]]:[["کرونر راست","RCA"],["نزولی قدامی چپ","LAD"],["سیرکومفلکس","LCX"],["تنهٔ اصلی چپ","Left Main"]];
       options.forEach(([label,value])=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>{if(selected.has(value)){selected.delete(value);b.setAttribute("aria-pressed","false");b.classList.remove("selected");}else{selected.add(value);b.setAttribute("aria-pressed","true");b.classList.add("selected");}});choices.appendChild(b);});
-      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت رگ‌های انتخاب‌شده";done.addEventListener("click",()=>{if(!selected.size){status("حداقل یک رگ دارای ضایعه را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
+      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent=currentLanguage==="en"?"Confirm selected vessels":"ثبت رگ‌های انتخاب‌شده";done.addEventListener("click",()=>{if(!selected.size){status("حداقل یک رگ دارای ضایعه را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.type==="count"){for(let n=1;n<=12;n++)add(String(n),String(n));}
     else if(q.type==="segments"){
@@ -335,11 +426,11 @@
       activeSegmentPicker = {q, selected, sync};
       panel.querySelectorAll("[data-segment]").forEach(el=>el.addEventListener("click",()=>{const seg=el.dataset.segment;if(selected.has(seg))selected.delete(seg);else selected.add(seg);sync();}));
       panel.querySelectorAll(".segment-map-hotspot").forEach(el=>el.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();el.dispatchEvent(new Event("click"));}}));
-      if(q.key==="diffuseDiseaseSegments") add("هیچ‌کدام","هیچ‌کدام");
-      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent="ثبت سگمنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لطفاً حداقل یک سگمنت را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
+      if(q.key==="diffuseDiseaseSegments") add(currentLanguage==="en"?"None":"هیچ‌کدام","هیچ‌کدام");
+      const done=document.createElement("button");done.type="button";done.className="btn";done.textContent=currentLanguage==="en"?"Confirm segments":"ثبت سگمنت‌ها";done.addEventListener("click",()=>{if(!selected.size){status("لطفاً حداقل یک سگمنت را انتخاب کنید.");return;}submitAnswer(q,[...selected].join(", "));});choices.appendChild(done);
     }
     else if(q.key.endsWith("_sideBranch")){add("بدون شاخه","بدون شاخه");add("فقط شاخه کوچک","فقط شاخه کوچک");add("هر دو اندازه","هر دو اندازه");add("فقط شاخه بزرگ","فقط شاخه بزرگ");}
-    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?"مثال: ۱،۱،۰":"پاسخ را وارد کنید";$("submitAnswer").textContent="ثبت پاسخ";}
+    else{entry.hidden=false;input.type="text";input.inputMode="text";input.placeholder=q.key.endsWith("_medina")?(currentLanguage==="en"?"Example: 1,1,0":"مثال: ۱،۱،۰"):(currentLanguage==="en"?"Enter answer":"پاسخ را وارد کنید");$("submitAnswer").textContent=currentLanguage==="en"?"Submit answer":"ثبت پاسخ";}
   }
   function submitAnswer(q,raw){
     if(!sessionActive||questions[questionIndex]!==q)return;
@@ -740,6 +831,7 @@
   function interpretAnswer(q, heard) {
     const low = heard.toLowerCase();
     if (q.type === "occlusionAge") {
+      if(currentLanguage==="en"){const v=low.toLowerCase();if(/unknown|not sure|uncertain/.test(v))return "unknown";if(/more than three|over three|chronic|old/.test(v))return "over3months";if(/less than three|under three|acute/.test(v))return "under3months";}
       // The on-screen choices submit canonical values directly; accept them before speech parsing.
       if (["over3months","under3months","unknown"].includes(heard.trim())) return heard.trim();
       const normalized=normalizeSpeech(low).replace(/[،,؛.!؟?]/g," ").replace(/\s+/g," ").trim();
@@ -749,6 +841,7 @@
       return null;
     }
     if (q.type === "yesno") {
+      if(currentLanguage==="en"){const v=low.toLowerCase().replace(/[.,!?]/g," ").trim();if(/\\b(no|not|negative)\\b/.test(v))return "خیر";if(/\\b(yes|yeah|yep|positive)\\b/.test(v))return "بله";}
       const normalized = normalizeSpeech(low).replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
       const tokens = normalized.split(" ");
       const noPhrases = ["خیر","نه","نخیر","خیرم","درست نیست","صحیح نیست","اشتباه است","غلط است"];
@@ -760,6 +853,7 @@
       return null;
     }
     if (q.type === "dominance") {
+      if(currentLanguage==="en"){const v=low.toLowerCase();if(/right|rca/.test(v))return "راست غالب";if(/left|lcx/.test(v))return "چپ غالب";return null;}
       const normalized = normalizeSpeech(heard).toLowerCase()
         .replace(/[،,؛.!؟?]/g, " ").replace(/\s+/g, " ").trim();
       if (/\bRCA\b|آر سی ای|آر‌سی‌ای|کرونر راست|راست غالب/i.test(normalized) ||
@@ -769,6 +863,7 @@
       return null;
     }
     if (q.type === "vessels") {
+      if(currentLanguage==="en"){const v=low.toLowerCase(),selected=[];if(/\\brca\\b|right coronary/.test(v))selected.push("RCA");if(/\\blad\\b|left anterior descending/.test(v))selected.push("LAD");if(/\\blcx\\b|left circumflex/.test(v))selected.push("LCX");if(/left main|\\blm\\b/.test(v))selected.push("Left Main");if(/ramus intermedius|ramus/.test(v))selected.push("شاخه اینترمدیت");return selected.length?[...new Set(selected)].join(", "):null;}
       const normalized=normalizeSpeech(heard).toLowerCase()
         .replace(/[\u200c\u200fـ]/g," ")
         .replace(/[،,؛.!؟?]/g," ")
@@ -1521,7 +1616,7 @@
     status("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از مرورگر سازگار یا نسخه بومی برنامه استفاده کنید.");
   } else {
     recognition = new SpeechRecognition();
-    recognition.lang = "fa-IR";
+    recognition.lang = currentLanguage==="en"?"en-US":"fa-IR";
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.onstart = () => { processedFinalResults.clear(); starting = false; listening = true; status((sessionActive ? "میکروفون فعال است؛ منتظر پاسخ پزشک." : "میکروفون فعال است؛ منتظر شنیدن کلمه «کاردیو».") + (lastHeard ? " آخرین گفتار تشخیص‌داده‌شده: «" + lastHeard + "»." : "")); };
