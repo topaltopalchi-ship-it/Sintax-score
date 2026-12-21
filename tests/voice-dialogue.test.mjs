@@ -518,16 +518,16 @@ const sectionReviewPosition = main.indexOf("function reportRenderSectionReview")
 const globalReviewEndPosition = main.indexOf('\n  $("reportAnalyzeSection").addEventListener', sectionReviewPosition);
 assert.ok(sectionReviewPosition >= 0 && globalReviewEndPosition > sectionReviewPosition,
   "The full-dictation review is a distinct, testable flow.");
-const globalReviewSource = main.slice(sectionReviewPosition, globalReviewEndPosition);
-assert.match(globalReviewSource, /Object\.keys\(reportSectionFieldSpecs\)\.forEach/,
+const globalReviewFlowSource = main.slice(sectionReviewPosition, globalReviewEndPosition);
+assert.match(globalReviewFlowSource, /Object\.keys\(reportSectionFieldSpecs\)\.forEach/,
   "The full-dictation review extracts values across every report section in one pass.");
-assert.match(globalReviewSource, /button\.addEventListener\("click",\(\)=>\{/,
+assert.match(globalReviewFlowSource, /button\.addEventListener\("click",\(\)=>\{/,
   "Extracted values are transferred only from the physician approval action.");
-assert.match(globalReviewSource, /if\(!confirm\(/,
+assert.match(globalReviewFlowSource, /if\(!confirm\(/,
   "The physician must explicitly confirm before extracted values are transferred.");
-assert.match(globalReviewSource, /allFields\.forEach\(field=>\{const input=document\.querySelector/,
+assert.match(globalReviewFlowSource, /allFields\.forEach\(field=>\{const input=document\.querySelector/,
   "Approved extracted fields are mapped into their corresponding report inputs.");
-assert.doesNotMatch(globalReviewSource, /reportStartMissingSectionFields/,
+assert.doesNotMatch(globalReviewFlowSource, /reportStartMissingSectionFields/,
   "The global review does not start section-by-section missing-field questions before completing one-pass extraction.");
 
 
