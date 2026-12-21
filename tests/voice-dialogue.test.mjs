@@ -684,9 +684,9 @@ assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmat
 
 
 assert.match(main, /reportPatientStarted=true/, "Patient dictation begins after the software says شروع کنید.");
-assert.match(main, /بگویید شروع کن/, "The app speaks the start command aloud and accepts the informal command.");
-assert.match(main, /reportPatientStarted=true/, "After the start button, the app waits directly for the patient name.");
-assert.match(main, /منتظر فرمان صوتی «شروع کنید» هستیم/, "The app does not ask the first question before the start command.");
+assert.doesNotMatch(html, /id="reportStart"/, "The separate start button is removed; report mode starts the dialogue automatically.");
+assert.doesNotMatch(main, /\$\("reportStart"\)\.addEventListener/, "No removed start-button handler remains.");
+assert.match(main, /reportStart\(\);status\("گزارش آنژیوگرافی فعال شد/, "Selecting angiography report automatically starts voice intake.");
 assert.match(main, /function reportQueuePatientName\(heard\)/, "The complete patient name is buffered before saving.");
 assert.match(main, /reportPatientNameBuffer=\(reportPatientNameBuffer\+" "\+part\)/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /},8000\)/, "The app waits eight seconds after the last recognized name fragment before saving.");
