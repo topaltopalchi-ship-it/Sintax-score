@@ -1388,28 +1388,64 @@
     reportAskNextMissingSectionField();
   }
   function reportRenderSectionReview(){
-    const review=$("reportGeneralReview"),section=reportSections[reportSectionIndex],raw=$("reportDictation").value.trim();
+    const review=$("reportGeneralReview"),raw=$("reportDictation").value.trim();
     review.hidden=false;review.replaceChildren();
-    if(!reportSectionFieldSpecs[section.key]){
-      const message=document.createElement("p");message.textContent="برای این بخش، ابزار بررسی اختصاصی نتایج یا PCI را استفاده کنید.";review.appendChild(message);return;
+    if(!raw){const p=document.createElement("p");p.textContent="ابتدا توضیحات پزشک را وارد کنید.";review.appendChild(p);return;}
+    const allFields=[],allChecks=[],errors=[];
+    Object.keys(reportSectionFieldSpecs).forEach(sectionKey=>{
+      const parsed=reportParseSectionFields(sectionKey,raw);
+      if(!parsed.ok){errors.push(parsed.reason);return;}
+      parsed.fields.forEach(field=>{if(!allFields.some(item=>item.key===field.key))allFields.push(field);});
+      parsed.checks.forEach(check=>{if(!allChecks.some(item=>item.group===check.group&&item.value===check.value))allChecks.push(check);});
+    });
+    let stenosis=[];
+    try{stenosis=reportFindStenosisCandidates(raw);}catch(_){stenosis=[];}
+    const heading=document.createElement("p");
+    heading.textContent="کل متن پزشک برای تمام بخش‌های گزارش بررسی شد. موارد زیر فقط پیشنهاد هستند و تا تأیید پزشک در فرم ثبت نمی‌شوند.";
+    review.appendChild(heading);
+    const groups=[
+      {title:"مشخصات بیمار",keys:["patientName","date","age","fileNumber","code","cardiologist","resident","referralPhysician"]},
+      {title:"سوابق و اکو",keys:["riskOther","lvSize","ef","sys","dias"]},
+      {title:"روش و تجهیزات",keys:["indicationOther","procedure","approach","jl","jr","pigtail","otherCath","contrast"]},
+      {title:"سایر یافته‌ها",keys:["dominancy","lvef","lvSizeOther","mrSeverity","rwma","lvPreangio","aorta"]},
+      {title:"نتیجه و توصیه",keys:["result","recommendation"]}
+    ];
+    let displayed=0;
+    groups.forEach(group=>{
+      const fields=allFields.filter(field=>group.keys.includes(field.key));
+      if(!fields.length)return;
+      const title=document.createElement("h4");title.textContent=group.title;review.appendChild(title);
+      fields.forEach(field=>{const line=document.createElement("p");line.textContent=field.label+": "+field.value;review.appendChild(line);displayed++;});
+    });
+    if(allChecks.length){
+      const title=document.createElement("h4");title.textContent="عوامل خطر و اندیکاسیون‌های شناسایی‌شده (نیازمند تأیید)";review.appendChild(title);
+      allChecks.forEach(check=>{const line=document.createElement("p");line.textContent=check.label;review.appendChild(line);displayed++;});
     }
-    const result=reportParseSectionFields(section.key,raw);
-    if(!result.ok){const message=document.createElement("p");message.textContent=result.reason;review.appendChild(message);return;}
-    if(!result.fields.length&&!result.checks.length){const message=document.createElement("p");message.textContent="فیلد دارای برچسب روشن یا عامل خطرِ صریح پیدا نشد. برای جلوگیری از ثبت اشتباه، چیزی به فرم منتقل نشد.";review.appendChild(message);return;}
-    const heading=document.createElement("p");heading.textContent="پیش‌نمایش فیلدهای استخراج‌شده؛ هنوز در فرم ثبت نشده‌اند.";review.appendChild(heading);
-    result.fields.forEach(field=>{const line=document.createElement("p");line.textContent=field.label+": "+field.value;review.appendChild(line);});
-    result.checks.forEach(check=>{const line=document.createElement("p");line.textContent="عامل خطر برای تأیید: "+check.label;review.appendChild(line);});
-    const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید پزشک و انتقال به فرم";
+    if(stenosis.length){
+      const title=document.createElement("h4");title.textContent="یافته‌های عروق کرونر";review.appendChild(title);
+      stenosis.forEach(item=>{const line=document.createElement("p");line.textContent=item.name+": "+item.percent+"% تنگی";review.appendChild(line);displayed++;});
+    }
+    if(!displayed){
+      const p=document.createElement("p");p.textContent="با قواعد فعلی هیچ فیلد قابل‌اعتمادی از متن استخراج نشد. متن خام حفظ شده است؛ لطفاً از روی آن فرم را بازبینی کنید.";review.appendChild(p);
+      return;
+    }
+    if(errors.length){const p=document.createElement("p");p.textContent="برخی فیلدها به علت چند مقدار یا ابهام استخراج نشدند و خالی می‌مانند.";review.appendChild(p);}
+    const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="تأیید پزشک و انتقال همه موارد به فرم";
     button.addEventListener("click",()=>{
-      const conflicts=result.fields.filter(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');return input&&input.value.trim();});
-      if(conflicts.length&&!confirm("برای "+conflicts.map(field=>field.label).join("، ")+" مقدار قبلی وجود دارد. جایگزین شوند؟"))return;
-      if(!confirm("آیا مقادیر نمایش‌داده‌شده را تأیید و به فرم منتقل می‌کنید؟"))return;
-      result.fields.forEach(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');if(input)input.value=field.value;});
-      result.checks.forEach(check=>{if(check.group==="report-check"){const input=document.querySelector('[data-report-check="'+check.value+'"]');if(input)input.checked=true;return;}const group=document.querySelector('[data-checkgroup="'+check.group+'"]');const input=group&&[...group.querySelectorAll("input[type=checkbox]")].find(item=>item.value===check.value);if(input)input.checked=true;});
-      button.disabled=true;button.textContent="با تأیید پزشک به فرم منتقل شد";
-      $("reportSectionStatus").textContent="فیلدهای تأییدشده منتقل شدند؛ فیلدهای متنیِ خالی همین بخش یکی‌یکی پرسیده می‌شوند.";
-      reportSaveSection();
-      reportStartMissingSectionFields(section.key);
+      const conflicts=allFields.filter(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');return input&&input.value.trim();});
+      const vesselConflicts=stenosis.filter(item=>{const input=document.querySelector('[data-vessel="'+item.index+'-stenosis"]');return input&&input.value.trim();});
+      if((conflicts.length||vesselConflicts.length)&&!confirm("برای بعضی فیلدها مقدار قبلی وجود دارد. آیا مقادیر استخراج‌شده جایگزین شوند؟"))return;
+      if(!confirm("آیا همه موارد نمایش‌داده‌شده را بازبینی کرده و انتقال آن‌ها به فرم را تأیید می‌کنید؟"))return;
+      allFields.forEach(field=>{const input=document.querySelector('[data-report="'+field.key+'"]');if(input)input.value=field.value;});
+      allChecks.forEach(check=>{
+        if(check.group==="report-check"){const input=document.querySelector('[data-report-check="'+check.value+'"]');if(input)input.checked=true;return;}
+        const group=document.querySelector('[data-checkgroup="'+check.group+'"]');
+        const input=group&&[...group.querySelectorAll('input[type="checkbox"]')].find(item=>item.value===check.value);
+        if(input)input.checked=true;
+      });
+      stenosis.forEach(item=>{const input=document.querySelector('[data-vessel="'+item.index+'-stenosis"]');if(input)input.value=String(item.percent);});
+      button.disabled=true;button.textContent="موارد تأییدشده به فرم منتقل شدند";
+      $("reportSectionStatus").textContent="اطلاعات قابل‌شناسایی از کل متن به فیلدهای مربوط منتقل شد. موارد مبهم یا تشخیص‌داده‌نشده را دستی بازبینی کنید.";
     });
     review.appendChild(button);
   }
