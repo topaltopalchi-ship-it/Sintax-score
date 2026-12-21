@@ -416,6 +416,10 @@ assert.match(pciReviewSource, /reportAddPciRow\(\)/,
   "The stepwise PCI dialogue creates one dedicated intervention row.");
 assert.match(pciReviewSource, /لغو ورود این ردیف PCI/,
   "The clinician can cancel and remove an unfinished PCI row.");
+assert.match(main, /completed\?\.cancelButton\?\.remove\(\)/,
+  "The unfinished-row cancel control is removed when all PCI steps are completed.");
+assert.match(pciReviewSource, /cancel\.remove\(\)/,
+  "The cancel control is removed immediately when the clinician cancels the PCI row.");
 
 const detailParserStart = main.indexOf("function reportParseDetailValue");
 const detailParserEnd = main.indexOf("function reportCommitDetail", detailParserStart);
