@@ -1078,20 +1078,30 @@
   function reportQueuePatientField(heard){
     const part=String(heard||"").trim();if(!part)return;
     const step=reportPatientSteps[reportPatientStepIndex];if(!step)return;
-    const previous=step.key==="patientName"?reportPatientNameBuffer:reportPatientStepBuffer;
-    const combined=(previous+" "+part).trim();
-    if(step.key==="patientName")reportPatientNameBuffer=combined;else reportPatientStepBuffer=combined;
+    const isName=step.key==="patientName";
+    const previous=isName?reportPatientNameBuffer:reportPatientStepBuffer;
+    const normalizeChunk=value=>normalizeSpeech(String(value||"")).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[،؛.!؟?,]/g," ").replace(/\s+/g," ").trim();
+    const incoming=normalizeChunk(part),existing=normalizeChunk(previous);
+    if(!incoming)return;
+    // Recognition may resend a final phrase after a microphone restart; do not duplicate it.
+    const combined=existing===incoming?previous:(existing&&incoming.startsWith(existing)?part:(previous+" "+part).trim());
+    if(isName)reportPatientNameBuffer=combined;else reportPatientStepBuffer=combined;
     $("reportDictation").value=combined;
-    $("reportSectionStatus").textContent="در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ گفتار کامل را بیان کنید. پس از ۱٫۵ ثانیه مکث، مقدار در خانهٔ مربوط ثبت می‌شود؛ قطع موقت میکروفون گفتار دریافت‌شده را پاک نمی‌کند.";
-    const timer=step.key==="patientName"?reportPatientNameTimer:reportPatientStepTimer;
+    $("reportSectionStatus").textContent="گفتار دریافت شد؛ در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+".";
+    const timer=isName?reportPatientNameTimer:reportPatientStepTimer;
     if(timer)clearTimeout(timer);
+    // Full names can arrive in separate recognition results; allow a short joining window.
+    const waitMs=isName?2600:1100;
     const nextTimer=window.setTimeout(()=>{
-      const complete=step.key==="patientName"?reportPatientNameBuffer.trim():reportPatientStepBuffer.trim();
-      if(step.key==="patientName"){reportPatientNameBuffer="";reportPatientNameTimer=null;}
-      else {reportPatientStepBuffer="";reportPatientStepTimer=null;}
-      if(complete)reportCommitPatientStep(complete);
-    },1500);
-    if(step.key==="patientName")reportPatientNameTimer=nextTimer;else reportPatientStepTimer=nextTimer;
+      const complete=(isName?reportPatientNameBuffer:reportPatientStepBuffer).trim();
+      if(!complete)return;
+      const committed=reportCommitPatientStep(complete);
+      if(committed){
+        if(isName){reportPatientNameBuffer="";reportPatientNameTimer=null;}
+        else {reportPatientStepBuffer="";reportPatientStepTimer=null;}
+      }
+    },waitMs);
+    if(isName)reportPatientNameTimer=nextTimer;else reportPatientStepTimer=nextTimer;
   }
   function reportSpeakPrompt(){
     const section=reportSections[reportSectionIndex],step=section?.key==="patient"?reportPatientSteps[reportPatientStepIndex]:null;
@@ -1940,7 +1950,8 @@
       }
       return;
     }
-    if(speaking)return;
+    // Do not discard finalized patient-field speech merely because the TTS flag is still settling.
+    if(speaking&&!(reportActive&&reportPatientStarted&&reportSections[reportSectionIndex]?.key==="patient"))return;
     if(reportHandleCorrectionSpeech(heard))return;
     if(reportPciPending){
       const command=normalizeSpeech(heard).toLowerCase().trim();
