@@ -446,8 +446,8 @@ const parsedIndicationFields = reportParseSectionFields("equipment", "Indication
 assert.deepEqual(parsedIndicationFields.checks.map(check => [check.group, check.value]), [
   ["indication", "STEMI"], ["report-check", "angulated"]
 ], "Spoken main indication and angulated status are previewed as their matching report checkboxes.");
-assert.match(main, /if\(check\.group===\"report-check\"\)/,
-  "The physician-confirmed review transfers the angulated checkbox through its dedicated form selector.");
+assert.doesNotMatch(main, /if\(check\.group===\"report-check\"\)/,
+  "The removed global review no longer bulk-transfers extracted checkboxes.");
 
 const parsedEchoFields = reportParseSectionFields("history", "اندازه بطن چپ در اکو: طبیعی؛ کسر جهشی اکو: ۵۵ درصد؛ فشار سیستولیک: ۱۲۰؛ فشار دیاستولیک: ۸۰");
 assert.deepEqual(parsedEchoFields.fields.map(field => [field.key, field.value]), [
