@@ -590,7 +590,7 @@ assert.match(submitFollowupSource, /if\(!String\(answer\|\|""\)\.trim\(\)\)/,
   "An empty follow-up box produces a clear instruction instead of silently doing nothing.");
 assert.match(submitFollowupSource, /reportSaveSection\(\);/,
   "When no field-specific question is pending, the typed answer is saved into the current section transcript.");
-assert.match(submitFollowupSource, /پاسخ تکمیلی در متن همین بخش ذخیره شد/,
+assert.match(submitFollowupSource, /پاسخ تکمیلی ذخیره شد؛ خانه‌های اختصاصی را بازبینی کنید/,
   "The fallback save gives the clinician visible feedback.");
 const missingSpeechPosition = main.indexOf("if(reportMissingFieldPending){");
 const lesionSpeechPosition = main.indexOf("if(reportDetailPending){", missingSpeechPosition);
