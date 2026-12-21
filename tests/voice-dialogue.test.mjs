@@ -679,14 +679,16 @@ assert.match(html, /<input id="reportDictation" type="text"/, "The large multili
 assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
 assert.doesNotMatch(html, /reportTranscriptPreview|report-transcript-preview/, "The large general report preview element and styling are removed, not merely hidden.");
 assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks its current sequential question.");
-assert.match(main, /key:"patientFirstName",prompt:"نام کوچک بیمار را بگویید\."/,
-  "The first name is requested as its own spoken step.");
-assert.match(main, /key:"patientLastName",prompt:"نام خانوادگی بیمار را بگویید\."/,
-  "The last name is requested separately so it cannot be lost with the first name.");
-assert.match(main, /fieldKey=\(step\.key==="patientFirstName"\|\|step\.key==="patientLastName"\)\?"patientName":step\.key/,
-  "Both spoken name parts are stored in the report's Patient Name field.");
-assert.match(main, /reportPatientNameParts\.first,reportPatientNameParts\.last/,
-  "The patient name field combines first name and surname in the correct order.");
+
+
+
+
+assert.match(main, /reportPatientStarted=false/, "Patient dictation waits for the physician to say شروع کنید.");
+assert.match(main, /منتظر فرمان صوتی «شروع کنید» هستیم/, "The app does not ask the first question before the start command.");
+assert.match(main, /function reportQueuePatientName\(heard\)/, "The complete patient name is buffered before saving.");
+assert.match(main, /reportPatientNameBuffer=\(reportPatientNameBuffer\+" "\+part\)/, "Recognition fragments are combined so first and last name are not split.");
+assert.match(main, /},2000\)/, "The app allows a two-second pause to finish saying the full name.");
+assert.match(main, /نام و نام خانوادگی اصلاح‌شده ثبت شد/, "The corrected full name replaces the original after re-listening.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /پاسخ ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود/, "Each patient answer is saved and the next question follows automatically.");
 assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
