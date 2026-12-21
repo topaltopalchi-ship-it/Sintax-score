@@ -1351,7 +1351,8 @@
     });
     if(sectionKey==="patient"){
       const positionalKeys=["patientName","age","fileNumber","code","cardiologist","resident"];
-      const chunks=text.split(/[،,;؛\n]+/).map(value=>value.trim()).filter(Boolean);
+      const patientText=reportSections[reportSectionIndex]?.key==="patient"?String($("reportDictation").value||""):String(reportTranscripts.patient||"");
+      const chunks=reportNormalizeDigits(patientText).split(/[،,;؛\n]+/).map(value=>value.trim()).filter(Boolean);
       if(chunks.length>=2){
         positionalKeys.forEach((key,index)=>{
           const value=chunks[index];
