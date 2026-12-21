@@ -74,7 +74,7 @@ const $=id=>document.getElementById(id);
 let recognition=null,active=false,index=0,candidate=null,mode="notes";
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const questions=[
-["procedure","Planned procedure","What is the planned cardiac surgery procedure? Say isolated CABG, isolated valve surgery, CABG plus valve surgery, other cardiac surgery, or not yet determined."],
+["procedure","Planned procedure","What is the planned cardiac surgery procedure? Say isolated coronary artery bypass grafting (CABG), isolated valve surgery, CABG plus valve surgery, other cardiac surgery, or not yet determined."],
 ["urgency","Surgical urgency","What is the surgical urgency? Say elective, urgent, emergent, salvage, or not yet determined."],
 ["age","Age","What is the patient's age in years?"],
 ["sex","Sex","What sex is recorded for the model? Say female, male, or not documented."],
@@ -96,7 +96,7 @@ function listen(m){if(!recognition){status("This browser does not support speech
 function ask(){if(!active)return;if(recognition){try{recognition.stop();}catch(e){}}if(index>=questions.length){active=false;$("interviewProgress").textContent="Interview complete. Review every field in the medical record.";status("All interview questions have been asked. Please review the entries.");speak("The voice interview is complete. Please review every answer.");return;}candidate=null;const q=questions[index];$("interviewProgress").textContent="Question "+(index+1)+" of "+questions.length+": "+q[1];speak(q[2],()=>listen("interview"));}
 function parse(q,raw){const txt=norm(raw),el=$(q[0]);if(el.tagName==="SELECT"){const opts=[...el.options].filter(o=>o.value);let found=opts.filter(o=>norm(o.text)===txt||norm(o.value)===txt);if(found.length===1)return found[0].value;
 const patterns={
-procedure:[["Isolated CABG",/\bcabg\b/],["Isolated valve surgery",/\bvalve\b/],["CABG plus valve surgery",/cabg.*valve|valve.*cabg/],["Other cardiac surgery",/\bother\b/],["Not yet determined",/not yet determined|undetermined|unknown/]],
+procedure:[["CABG plus valve surgery",/cabg.*valve|valve.*cabg/],["Isolated CABG",/\b(isolated\s+)?cabg\b|coronary artery bypass grafting/],["Isolated valve surgery",/\b(isolated\s+)?valve\b/],["Other cardiac surgery",/\bother\b/],["Not yet determined",/not yet determined|undetermined|unknown/]],
 urgency:[["Elective",/elective/],["Urgent",/urgent/],["Emergent",/emergent|emergency/],["Salvage",/salvage/],["Not yet determined",/not yet determined|unknown/]],
 sex:[["Female",/female|woman/],["Male",/male|man/],["Not documented",/not documented|unknown/]],
 diabetes:[["No",/^no$/],["Yes — diet controlled",/diet controlled/],["Yes — oral medication",/oral medication|oral agents|tablets/],["Yes — insulin",/insulin/],["Unknown",/unknown/]],
