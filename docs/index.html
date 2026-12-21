@@ -1030,7 +1030,7 @@
 
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
-  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false, reportPatientStarted=false, reportPatientNameBuffer="", reportPatientNameTimer=null, reportPatientStepBuffer="", reportPatientStepTimer=null, reportCorrectionNameBuffer="", reportCorrectionNameTimer=null;
+  let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false, reportPatientStarted=false, reportPatientRetryPending=false, reportPatientNameBuffer="", reportPatientNameTimer=null, reportPatientStepBuffer="", reportPatientStepTimer=null, reportCorrectionNameBuffer="", reportCorrectionNameTimer=null;
   let reportLastCommittedField=null, reportCorrectionPending=null;
   let reportPciPending=null;
   const reportTranscripts={};
@@ -1085,7 +1085,7 @@
     const incoming=normalizeChunk(part),existing=normalizeChunk(previous);
     if(!incoming)return;
     // Recognition may resend a final phrase after a microphone restart; do not duplicate it.
-    const combined=existing===incoming?previous:(existing&&incoming.startsWith(existing)?part:(previous+" "+part).trim());
+    const combined=reportPatientRetryPending?part:(existing===incoming?previous:(existing&&incoming.startsWith(existing)?part:(previous+" "+part).trim()));reportPatientRetryPending=false;
     if(isName)reportPatientNameBuffer=combined;else reportPatientStepBuffer=combined;
     $("reportDictation").value=combined;
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+".";
@@ -1097,7 +1097,8 @@
       const complete=(isName?reportPatientNameBuffer:reportPatientStepBuffer).trim();
       if(!complete)return;
       const committed=reportCommitPatientStep(complete);
-      if(committed){
+      if(!committed)reportPatientRetryPending=true;
+      if(committed){reportPatientRetryPending=false;
         if(isName){reportPatientNameBuffer="";reportPatientNameTimer=null;}
         else {reportPatientStepBuffer="";reportPatientStepTimer=null;}
       }
@@ -1245,7 +1246,7 @@
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ متن تکراریِ تشخیص صدا حذف شد. برای تفکیک فیلدها بگویید «پایان گفتار» یا دکمه پایان گفتار را بزنید.";
   }
   function reportStart(){
-    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;reportPatientStarted=true;reportPatientNameBuffer="";
+    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;reportPatientStarted=true;reportPatientRetryPending=false;reportPatientNameBuffer="";
     if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;
     $("reportShell").classList.add("active");$("reportDictation").value="";
     $("reportPrompt").textContent="شروع کنید؛ پزشک به‌ترتیب فیلدها را بیان کند.";
