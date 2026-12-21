@@ -700,3 +700,5 @@ assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances
 assert.match(main, /reportPatientStepBuffer="";if\(reportPatientStepTimer\)clearTimeout/, "The next field starts with a clean capture buffer.");
 assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
 assert.match(main, /reportHandleCorrectionSpeech\(heard\)/, "The spoken correction command is intercepted before the active question handler.");
+
+assert.match(main, /reportQueuePatientField\(lastHeard\)/, "Recognized patient speech is routed directly from the microphone result into the active field.");
