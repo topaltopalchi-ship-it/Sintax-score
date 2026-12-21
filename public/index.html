@@ -1034,23 +1034,24 @@
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
   let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false;
   const reportTranscripts={};
-  let reportDetailPending=null, reportDetailBuffer="", reportMissingFieldPending=null, reportMissingFieldBuffer="";
+  let reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false, reportMissingFieldPending=null, reportMissingFieldBuffer="";
   // Repeated same-segment lesions are review-only and never enter the single-value score form.
   let reportMultiLesionRecords=[], reportMultiLesionSequence=0;
   let reportFinalApproved=false;
   function reportAskNextDetail(){
     if(!reportDetailPending)return;
+    reportDetailAwaitingConfirmation=false;
     const field=reportDetailPending.fields[0];
     if(!field){
-      const name=reportDetailPending.name;reportDetailPending=null;reportDetailBuffer="";
-      $("reportSectionStatus").textContent="پاسخ‌های تکمیلی برای "+name+" ثبت شدند؛ لطفاً جدول را بازبینی کنید.";
+      const name=reportDetailPending.name;reportDetailPending=null;reportDetailBuffer="";reportDetailAwaitingConfirmation=false;
+      $("reportSectionStatus").textContent="پاسخ‌های تکمیلی برای "+name+" ثبت شدند؛ همه خانه‌ها قابل اصلاح دستی هستند؛ لطفاً جدول را بازبینی کنید.";
       $("reportPrompt").textContent="پاسخ‌های تکمیلی ثبت شد؛ جدول را بازبینی کنید.";
       speakPrompt("پاسخ‌های تکمیلی ثبت شد. لطفاً جدول را بازبینی کنید.");return;
     }
     $("reportDictation").value="";reportDetailBuffer="";
     const question="برای "+reportDetailPending.name+"، "+field.label+" را اعلام کنید.";
     $("reportPrompt").textContent=question;
-    $("reportSectionStatus").textContent="پاسخ تکمیلی؛ پاسخ را صوتی یا تایپی وارد و ثبت کنید.";
+    $("reportSectionStatus").textContent="پاسخ را بگویید؛ مقدار بلافاصله در خانه همین فیلد قرار می‌گیرد. سپس برای رفتن به مورد بعد بگویید «تأیید می‌شود». برای اصلاح، مقدار درست را دوباره بگویید.";
     speakPrompt(question);
   }
   function reportParseDetailValue(raw,suffix){
@@ -1075,16 +1076,22 @@
     if(!reportDetailPending)return;
     const field=reportDetailPending.fields[0],parsed=reportParseDetailValue(raw,field.suffix);
     if(!parsed.ok){$("reportSectionStatus").textContent=parsed.reason;return;}
-    const stored=parsed.value;
     const input=document.querySelector('[data-vessel="'+reportDetailPending.index+field.suffix+'"]');
     if(!input){$("reportSectionStatus").textContent="فیلد مقصد پیدا نشد؛ پاسخ ثبت نشد.";return;}
-    if(input.value.trim()&&!confirm("برای "+reportDetailPending.name+" این خانه مقدار دارد. جایگزین شود؟"))return;
-    if(!confirm("مقدار «"+stored+"» در فیلد «"+field.label+"» برای "+reportDetailPending.name+" ثبت شود؟"))return;
-    input.value=stored;reportDetailPending.fields.shift();reportAskNextDetail();
+    input.value=parsed.value;
+    $("reportDictation").value="";
+    reportDetailAwaitingConfirmation=true;
+    $("reportSectionStatus").textContent="مقدار «"+parsed.value+"» بلافاصله در خانه «"+field.label+"» قرار گرفت. اگر درست است بگویید «تأیید می‌شود»؛ اگر اشتباه است مقدار صحیح را دوباره بیان کنید تا همین خانه اصلاح شود.";
+    speakPrompt("مقدار در خانه خودش قرار گرفت. برای رفتن به سؤال بعد بگویید تأیید می‌شود؛ برای اصلاح مقدار درست را دوباره بگویید.");
   }
   function reportSubmitDetailFromBox(){
     const answer=$("reportDictation").value;
-    if(reportDetailPending){reportCommitDetail(answer);return;}
+    if(reportDetailPending){
+      const isConfirm=/(تأیید می.?شود|تایید می.?شود|تأیید شد|تایید شد|درسته|درست است|confirmed|confirm)/i.test(answer);
+      if(reportDetailAwaitingConfirmation&&isConfirm){reportDetailAwaitingConfirmation=false;reportDetailPending.fields.shift();reportAskNextDetail();}
+      else reportCommitDetail(answer);
+      return;
+    }
     if(reportMissingFieldPending){reportCommitMissingSectionField(answer);return;}
     if(!String(answer||"").trim()){
       $("reportSectionStatus").textContent="ابتدا پاسخ پزشک را در کادر وارد یا بیان کنید؛ سپس ثبت پاسخ تکمیلی را بزنید.";
@@ -1978,7 +1985,14 @@
       return;
     }
     const reportCommand=normalizeSpeech(heard).toLowerCase();if(reportModeSelected&&(reportCommand.includes("پایان گفتار")||reportCommand.includes("تفکیک مشخصات")||reportCommand.includes("تحلیل گفتار"))){$("reportAnalyzeSection").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل بخش")||reportCommand.includes("بررسی بخش"))){$("reportAnalyzeSection").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل pci")||reportCommand.includes("بررسی pci")||reportCommand.includes("تحلیل آنژیوپلاستی"))){$("reportAnalyzePci").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل نتایج")||reportCommand.includes("بررسی نتایج"))){$("reportAnalyzeFindings").click();return;}if(reportModeSelected&&(reportCommand.includes("پرینت کن")||reportCommand.includes("چاپ کن")||reportCommand.includes("چاپ گزارش"))){$("reportPrint").click();return;}
-    if(reportActive){const command=reportCommand;if(reportSections[reportSectionIndex]?.key==="patient"){const isConfirm=/(تأیید می.?شود|تایید می.?شود|تأیید شد|تایید شد|درسته|درست است|confirmed|confirm)/i.test(command);reportCommitPatientStep(heard,isConfirm);return;}if(command.includes("بخش بعدی")){if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
+    if(reportActive){const command=reportCommand;
+    if(reportDetailPending){
+      const isDetailConfirm=/(تأیید می.?شود|تایید می.?شود|تأیید شد|تایید شد|درسته|درست است|confirmed|confirm)/i.test(command);
+      if(reportDetailAwaitingConfirmation&&isDetailConfirm){reportDetailAwaitingConfirmation=false;reportDetailPending.fields.shift();reportAskNextDetail();}
+      else reportCommitDetail(heard);
+      return;
+    }
+    if(reportSections[reportSectionIndex]?.key==="patient"){const isConfirm=/(تأیید می.?شود|تایید می.?شود|تأیید شد|تایید شد|درسته|درست است|confirmed|confirm)/i.test(command);reportCommitPatientStep(heard,isConfirm);return;}if(command.includes("بخش بعدی")){if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
     if(modeSelectionPending){
       const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
       if(choice.includes("سینتاکس")||choice.includes("syntax")){selectMode("syntax");return;}
