@@ -205,7 +205,7 @@
     <div class="report-actions"><button class="btn secondary" id="reportAnalyzePci" type="button">تحلیل گفتار PCI و پیش‌نمایش</button></div>
     <div id="reportPciReview" class="report-review" hidden aria-live="polite"></div>
     <textarea id="reportDictation" placeholder="پاسخ پزشک را اینجا تایپ کنید یا با میکروفون بیان کنید..."></textarea>
-    <div class="report-actions"><button class="btn secondary" id="reportSubmitDetail" type="button">ثبت پاسخ تکمیلی</button></div>
+    <div class="report-actions"><button class="btn secondary" id="reportSubmitDetail" type="button">ثبت پاسخ تکمیلی</button><button class="btn" id="reportCommitPatientStep" type="button">ثبت این مورد و رفتن به مورد بعدی</button></div>
     <div class="report-actions"><button class="btn" id="reportStart">شروع گفت‌وگوی گزارش</button><button class="btn secondary" id="reportPrev">بخش قبلی</button><button class="btn secondary" id="reportNext">ثبت و بخش بعدی</button><button class="btn secondary" id="reportFinish">پایان و بازبینی</button></div>
   </div>
   <div id="reportPrintAppendix" class="report-print-appendix" hidden></div>
@@ -1032,6 +1032,7 @@
 
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
+  let reportPatientStepIndex=0;
   const reportTranscripts={};
   let reportDetailPending=null, reportDetailBuffer="", reportMissingFieldPending=null, reportMissingFieldBuffer="";
   // Repeated same-segment lesions are review-only and never enter the single-value score form.
@@ -1100,14 +1101,50 @@
     {key:"findings",title:"نتایج آنژیوگرافی",enTitle:"Angiographic findings",prompt:"لُطفاً رگ‌های دارای ضایعه و جزئیات هر ضایعه را اعلام کنید. اگر همه عروق و شاخه‌های فرم طبیعی هستند، بگویید تمام عروق نرمال هستند.",enPrompt:"Please describe the diseased coronary vessels and the details of each lesion. If all vessels and branches are normal, explicitly say: all coronary vessels are normal.",target:""},
     {key:"recommendation",title:"توصیه و دستورات پزشک",enTitle:"Recommendations and physician orders",prompt:"لُطفاً نَتیجه، تَوصیه‌ها و دَستوراتِ نِهایی را با ذِکرِ عُنوانِ هر مورد اِعلام کنید.",enPrompt:"Please state the final result, recommendations, and physician orders. Clearly identify each item.",target:"recommendation"},
   ];
+  const reportPatientSteps=[
+    {key:"patientName",prompt:"نام و نام خانوادگی بیمار را بگویید."},
+    {key:"age",prompt:"سن بیمار را فقط به عدد بگویید."},
+    {key:"fileNumber",prompt:"شماره پرونده را دو رقم دو رقم بخوانید."},
+    {key:"code",prompt:"کد بیمار را بخوانید."},
+    {key:"cardiologist",prompt:"نام متخصص قلب را فقط با گفتن اسم بیان کنید."},
+    {key:"resident",prompt:"نام رزیدنت را فقط با گفتن اسم بیان کنید."}
+  ];
   function reportSpeakPrompt(){
     const section=reportSections[reportSectionIndex];
-    const title=currentLanguage==="en"?(section.enTitle||section.title):section.title;
-    const prompt=currentLanguage==="en"?(section.enPrompt||section.prompt):section.prompt;
+    const step=section.key==="patient"?reportPatientSteps[reportPatientStepIndex]:null;
+    const englishPrompts={patientName:"Say the patient's full name.",age:"Say the patient's age as a number only.",fileNumber:"Read the file number two digits at a time.",code:"Say the patient code.",cardiologist:"Say the cardiologist's name only.",resident:"Say the resident's name only."};
+    const prompt=step?(currentLanguage==="en"?englishPrompts[step.key]:step.prompt):(currentLanguage==="en"?(section.enPrompt||section.prompt):section.prompt);
     $("reportPrompt").textContent=prompt;
-    $("reportSectionStatus").textContent=currentLanguage==="en"?"Section "+(reportSectionIndex+1)+" of "+reportSections.length+": "+title+" — raw dictation is retained; structured fields require clinician review and confirmation.":"بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+title+" — پاسخ خام ذخیره می‌شود؛ ثبت ساختاریافته نیازمند بازبینی پزشک است.";
-    $("reportTranscriptPreview").textContent=reportTranscripts[section.key]?(currentLanguage==="en"?"Previously recorded text: ":"متن ثبت‌شده قبلی: ")+reportTranscripts[section.key]:(currentLanguage==="en"?"No answer has been recorded for this section yet.":"هنوز پاسخی برای این بخش ثبت نشده است.");
+    $("reportSectionStatus").textContent=step?(currentLanguage==="en"?"Item "+(reportPatientStepIndex+1)+" of "+reportPatientSteps.length+". The answer is placed immediately and can be edited manually.":"مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ پاسخ بلافاصله در خانه خودش قرار می‌گیرد و پزشک می‌تواند دستی اصلاح کند."):(currentLanguage==="en"?"Section "+(reportSectionIndex+1)+" of "+reportSections.length+": "+section.title+" — dictated text is retained.":"بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+section.title+" — متن گفتار ذخیره می‌شود.");
+    $("reportTranscriptPreview").textContent=reportTranscripts[section.key]||"";
     speakPrompt(prompt);
+  }
+  function reportCommitPatientStep(){
+    if(reportSections[reportSectionIndex]?.key!=="patient")return false;
+    const step=reportPatientSteps[reportPatientStepIndex];
+    if(!step)return false;
+    const answer=String($("reportDictation").value||"").trim();
+    if(!answer){$("reportSectionStatus").textContent="ابتدا پاسخ همین مورد را بیان یا تایپ کنید.";return true;}
+    const input=document.querySelector('[data-report="'+step.key+'"]');
+    if(!input){$("reportSectionStatus").textContent="خانه مقصد پیدا نشد؛ پاسخ ثبت نشد.";return true;}
+    const value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();
+    if(step.key==="age"){
+      const numbers=[...value.matchAll(/\d+/g)].map(match=>Number(match[0]));
+      if(numbers.length!==1||!Number.isInteger(numbers[0])||numbers[0]<0||numbers[0]>120){$("reportSectionStatus").textContent="سن باید یک عدد صحیح بین صفر تا ۱۲۰ باشد. دوباره بگویید یا دستی اصلاح کنید.";return true;}
+      input.value=String(numbers[0]);
+    }else input.value=value;
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    reportTranscripts.patient=reportPatientSteps.slice(0,reportPatientStepIndex+1).map(item=>document.querySelector('[data-report="'+item.key+'"]')?.value||"").join("، ");
+    $("reportDictation").value="";
+    reportPatientStepIndex++;
+    if(reportPatientStepIndex>=reportPatientSteps.length){
+      $("reportSectionStatus").textContent="شش مورد مشخصات بیمار در خانه‌های مربوط قرار گرفتند. پزشک می‌تواند هر خانه را دستی اصلاح کند؛ تاریخ جداگانه وارد شود.";
+      $("reportTranscriptPreview").textContent=reportTranscripts.patient;
+      reportMove(1);
+      return true;
+    }
+    reportSpeakPrompt();
+    return true;
   }
   function reportAppendDictation(value){
     const box=$("reportDictation"),incoming=String(value||"").trim();
@@ -1165,9 +1202,9 @@
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ متن تکراریِ تشخیص صدا حذف شد. برای تفکیک فیلدها بگویید «پایان گفتار» یا دکمه پایان گفتار را بزنید.";
   }
   function reportStart(){
-    reportActive=true;reportModeSelected=true;reportSectionIndex=0;
+    reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;
     $("reportShell").classList.add("active");
-    $("reportDictation").value=reportTranscripts.patient||"";
+    $("reportDictation").value="";
     reportSpeakPrompt();$("reportDictation").focus();
   }
   function reportIsExplicitAllNormal(raw){
@@ -1791,10 +1828,11 @@
     review.appendChild(confirmButton);
   }
   $("reportAnalyzePci").addEventListener("click",reportRenderPciReview);
-  function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));$("reportDictation").value="";reportSpeakPrompt();}
+  function reportMove(delta){reportSectionIndex=Math.max(0,Math.min(reportSections.length-1,reportSectionIndex+delta));if(reportSections[reportSectionIndex]?.key==="patient")reportPatientStepIndex=0;$("reportDictation").value="";reportSpeakPrompt();}
   $("reportStart").addEventListener("click",reportStart);
   $("reportPrev").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex>0){reportSectionIndex--;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}});
-  $("reportNext").addEventListener("click",()=>{reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ متن‌ها و تمام خانه‌های گزارش را پزشک باید بازبینی کند.";});
+  $("reportCommitPatientStep").addEventListener("click",reportCommitPatientStep);
+  $("reportNext").addEventListener("click",()=>{if(reportSections[reportSectionIndex]?.key==="patient"&&reportPatientStepIndex<reportPatientSteps.length){$("reportSectionStatus").textContent="ابتدا شش مورد مشخصات بیمار را یکی‌یکی ثبت کنید؛ هر پاسخ بلافاصله در خانه خودش قرار می‌گیرد.";return;}reportSaveSection();if(reportSectionIndex<reportSections.length-1){reportSectionIndex++;$("reportDictation").value=reportTranscripts[reportSections[reportSectionIndex].key]||"";reportSpeakPrompt();}else $("reportSectionStatus").textContent=reportSections.length+" بخش تکمیل شد؛ فیلدهای ثبت‌شده قابل اصلاح دستی هستند.";});
   function reportRenderFinalReview(){
     const panel=$("reportFinalReview");panel.hidden=false;panel.replaceChildren();reportFinalApproved=false;
     const title=document.createElement("h3");title.textContent="بازبینی نهایی گزارش";panel.appendChild(title);
@@ -1932,7 +1970,7 @@
       return;
     }
     const reportCommand=normalizeSpeech(heard).toLowerCase();if(reportModeSelected&&(reportCommand.includes("پایان گفتار")||reportCommand.includes("تفکیک مشخصات")||reportCommand.includes("تحلیل گفتار"))){$("reportAnalyzeSection").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل بخش")||reportCommand.includes("بررسی بخش"))){$("reportAnalyzeSection").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل pci")||reportCommand.includes("بررسی pci")||reportCommand.includes("تحلیل آنژیوپلاستی"))){$("reportAnalyzePci").click();return;}if(reportModeSelected&&(reportCommand.includes("تحلیل نتایج")||reportCommand.includes("بررسی نتایج"))){$("reportAnalyzeFindings").click();return;}if(reportModeSelected&&(reportCommand.includes("پرینت کن")||reportCommand.includes("چاپ کن")||reportCommand.includes("چاپ گزارش"))){$("reportPrint").click();return;}
-    if(reportActive){const command=reportCommand;if(command.includes("بخش بعدی")||command==="بعدی"){reportSaveSection();if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
+    if(reportActive){const command=reportCommand;if(command==="بعدی"&&reportSections[reportSectionIndex]?.key==="patient"){reportCommitPatientStep();return;}if(command.includes("بخش بعدی")){if(reportSectionIndex<reportSections.length-1)reportMove(1);return;}if(command.includes("پایان دیکته")){$("reportFinish").click();return;}reportAppendDictation(heard);return;}
     if(modeSelectionPending){
       const choice=normalizeSpeech(heard).replace(/[\s‌ـ،؛.!؟?]/g,"");
       if(choice.includes("سینتاکس")||choice.includes("syntax")){selectMode("syntax");return;}
