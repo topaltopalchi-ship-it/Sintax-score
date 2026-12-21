@@ -1085,17 +1085,41 @@
     const incoming=normalizeChunk(part),existing=normalizeChunk(previous);
     if(!incoming)return;
     // Recognition may resend a final phrase after a microphone restart; do not duplicate it.
-    const combined=reportPatientRetryPending?part:(existing===incoming?previous:(existing&&incoming.startsWith(existing)?part:(previous+" "+part).trim()));reportPatientRetryPending=false;
+    let combined;
+    if(step.key==="code"){
+      const oldDigits=existing.replace(/\D/g,""),newDigits=incoming.replace(/\D/g,"");
+      // Code digits can arrive in multiple finalized chunks. Accumulate chunks
+      // until all six digits are present; repeated full transcripts replace, not duplicate.
+      if(oldDigits.length===6&&newDigits.length===6)combined=incoming;
+      else if(newDigits.length===6)combined=incoming;
+      else if(oldDigits&&newDigits.startsWith(oldDigits))combined=incoming;
+      else if(oldDigits&&oldDigits.endsWith(newDigits))combined=previous;
+      else combined=(previous+" "+part).trim();
+    }else{
+      combined=reportPatientRetryPending?part:(existing===incoming?previous:(existing&&incoming.startsWith(existing)?part:(previous+" "+part).trim()));
+    }
+    reportPatientRetryPending=false;
     if(isName)reportPatientNameBuffer=combined;else reportPatientStepBuffer=combined;
     $("reportDictation").value=combined;
     $("reportSectionStatus").textContent="گفتار دریافت شد؛ در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+".";
     const timer=isName?reportPatientNameTimer:reportPatientStepTimer;
     if(timer)clearTimeout(timer);
     // Full names can arrive in separate recognition results; allow a short joining window.
-    const waitMs=isName?2200:1900;
+    const waitMs=isName?2600:(step.key==="code"?5200:2300);
     const nextTimer=window.setTimeout(()=>{
       const complete=(isName?reportPatientNameBuffer:reportPatientStepBuffer).trim();
       if(!complete)return;
+      if(step.key==="code"){
+        const numeric=reportNormalizeDigits(complete).replace(/\D/g,"");
+        const spoken=reportPersianIntegerValue(complete);
+        const count=numeric.length===6||spoken?6:Math.min(6,numeric.length);
+        if(count<6){
+          reportPatientRetryPending=true;
+          $("reportSectionStatus").textContent="کد دریافت شد: "+count+" رقم از ۶ رقم؛ میکروفون باز می‌ماند، ادامه کد را بگویید.";
+          reportPatientStepTimer=null;
+          return;
+        }
+      }
       const committed=reportCommitPatientStep(complete);
       if(!committed)reportPatientRetryPending=true;
       if(committed){reportPatientRetryPending=false;
