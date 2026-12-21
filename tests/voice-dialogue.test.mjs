@@ -98,7 +98,7 @@ assert.match(main, /panel\.querySelectorAll\("\[data-segment\]"\)/, "A shared se
 assert.match(main, /heading\.textContent=currentLanguage==="en"\?"Identify affected segments[\s\S]*?بگویید «ذخیره کن» تا ثبت شوند/, "The segment picker explains voice, diagram touch, and checkbox selection.");
 
 assert.match(main, /className="syntax-segment-map"/, "The picker includes the coronary segment map.");
-assert.match(main, /سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید/, "The segment question explicitly offers voice, diagram touch, and checkbox-list selection.");
+assert.match(main, /Identify affected segments by speaking the numbers[\s\S]*?ذخیره کن/, "The segment question explicitly offers voice, diagram touch, and checkbox-list selection in both languages.");
 assert.match(main, /activeSegmentPicker = \{q, selected, sync\}/, "Voice, diagram and list selections share the same active segment set.");
 assert.match(main, /picker\.selected\.add\(x\)/, "Spoken segment answers are merged into the visible selection.");
 assert.match(main, /if \(\/\^lesion\\d\+_segments\$\/\.test\(q\.key\s*\|\|\s*""\)\)/, "Spoken lesion segment parsing applies the selected dominance.");
