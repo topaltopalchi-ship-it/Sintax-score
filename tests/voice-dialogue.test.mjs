@@ -74,7 +74,7 @@ assert.equal(interpretVesselsEnglish(vesselQuestion, "R C A, L A D"), "RCA, LAD"
 assert.equal(interpretVesselsEnglish(vesselQuestion, "I am not sure"), null,
   "Unrecognized speech does not silently select a vessel.");
 assert.match(main, /آر\\s\*سی\\s\*ای[\s\S]*?نزولی\\s\*قدامی[\s\S]*?سیرکومفلکس/, "Speech parser accepts common Persian vessel names with flexible spacing.");
-assert.match(main, /if\(q\.type==="vessels"\)\{[\s\S]*?pendingAnswerTimer=window\.setTimeout\([\s\S]*?submitAnswer\(target,text\)[\s\S]*?\},2000\);\s*return;/, "Spoken vessel selection auto-submits after two seconds of silence.");
+assert.match(main, /if\(q\.type==="vessels"\)\{[\s\S]*?pendingAnswerTimer=window\.setTimeout\([\s\S]*?submitAnswer\(target,text\)[\s\S]*?\},8000\);\s*return;/, "Spoken vessel selection auto-submits after eight seconds of silence.");
 assert.ok(main.includes(String.raw`const command=normalizeSpeech(part).toLowerCase().replace(/[\u200c\u200fـ]/g," ").replace(/\s+/g," ").trim();`), "Spoken segment finish commands normalize real whitespace and Persian joiners.");
 assert.match(main, /ثبت رگ ها\|ثبت رگها\|تمام\|تموم\|پایان\|ادامه/, "Voice selection advances only after an explicit spoken confirmation.");
 assert.match(main, /پس از مکث کوتاه، خودکار ثبت می‌شود/, "The app tells the doctor vessel names are automatically submitted after a short pause.");
