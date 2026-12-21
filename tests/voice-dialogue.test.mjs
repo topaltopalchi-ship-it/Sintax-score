@@ -29,6 +29,23 @@ assert.equal(interpretAnswerEnglish({type:"dominance"}, "left dominant"), "چپ 
   "Spoken English left dominance remains accepted.");
 
 assert.match(main, /compact\.includes\("rca"\)[\s\S]*?compact\.includes\("lad"\)[\s\S]*?compact\.includes\("lcx"\)/, "Speech parser recognizes English abbreviations for multiple vessels.");
+const vesselsStart = main.indexOf('    if (q.type === "vessels") {', interpretStart);
+const vesselsEnd = main.indexOf('\n    if (q.type === "text" && q.key.endsWith("_sideBranch"))', vesselsStart);
+assert.ok(vesselsStart >= 0 && vesselsEnd > vesselsStart, "The affected-vessel parser is isolated for regression tests.");
+const interpretVesselsEnglish = new Function("currentLanguage", "normalizeSpeech", "answers", main.slice(interpretStart, interpretEnd) + "; return interpretAnswer;")(
+  "en", value => String(value).normalize("NFKC"), {}
+);
+const vesselQuestion = {type:"vessels"};
+assert.equal(interpretVesselsEnglish(vesselQuestion, "RCA, LAD"), "RCA, LAD",
+  "The exact canonical values submitted by the English vessel-selection buttons are accepted.");
+assert.equal(interpretVesselsEnglish(vesselQuestion, "Right coronary artery and left anterior descending artery"), "RCA, LAD",
+  "Full English coronary artery names are accepted together.");
+assert.equal(interpretVesselsEnglish(vesselQuestion, "LCX and left main"), "LCX, Left Main",
+  "English LCX and left-main names are accepted together.");
+assert.equal(interpretVesselsEnglish(vesselQuestion, "R C A, L A D"), "RCA, LAD",
+  "Letter-by-letter spoken coronary abbreviations are accepted.");
+assert.equal(interpretVesselsEnglish(vesselQuestion, "I am not sure"), null,
+  "Unrecognized speech does not silently select a vessel.");
 assert.match(main, /آر\\s\*سی\\s\*ای[\s\S]*?نزولی\\s\*قدامی[\s\S]*?سیرکومفلکس/, "Speech parser accepts common Persian vessel names with flexible spacing.");
 assert.match(main, /if\(q\.type==="vessels"\)\{[\s\S]*?pendingAnswerTimer=window\.setTimeout\([\s\S]*?submitAnswer\(target,text\)[\s\S]*?\},2000\);\s*return;/, "Spoken vessel selection auto-submits after two seconds of silence.");
 assert.ok(main.includes(String.raw`const command=normalizeSpeech(part).toLowerCase().replace(/[\u200c\u200fـ]/g," ").replace(/\s+/g," ").trim();`), "Spoken segment finish commands normalize real whitespace and Persian joiners.");
