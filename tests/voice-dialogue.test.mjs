@@ -679,6 +679,14 @@ assert.match(html, /<input id="reportDictation" type="text"/, "The large multili
 assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
 assert.doesNotMatch(html, /reportTranscriptPreview|report-transcript-preview/, "The large general report preview element and styling are removed, not merely hidden.");
 assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks its current sequential question.");
+assert.match(main, /key:"patientFirstName",prompt:"نام کوچک بیمار را بگویید\."/,
+  "The first name is requested as its own spoken step.");
+assert.match(main, /key:"patientLastName",prompt:"نام خانوادگی بیمار را بگویید\."/,
+  "The last name is requested separately so it cannot be lost with the first name.");
+assert.match(main, /fieldKey=\(step\.key==="patientFirstName"\|\|step\.key==="patientLastName"\)\?"patientName":step\.key/,
+  "Both spoken name parts are stored in the report's Patient Name field.");
+assert.match(main, /reportPatientNameParts\.first,reportPatientNameParts\.last/,
+  "The patient name field combines first name and surname in the correct order.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /پاسخ ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود/, "Each patient answer is saved and the next question follows automatically.");
 assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
