@@ -1082,7 +1082,7 @@
     const combined=(previous+" "+part).trim();
     if(step.key==="patientName")reportPatientNameBuffer=combined;else reportPatientStepBuffer=combined;
     $("reportDictation").value=combined;
-    $("reportSectionStatus").textContent="در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ گفتار کامل را بیان کنید. پس از ۲۰ ثانیه مکث، مقدار در خانهٔ مربوط ثبت می‌شود؛ قطع موقت میکروفون گفتار دریافت‌شده را پاک نمی‌کند.";
+    $("reportSectionStatus").textContent="در حال ثبت مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ گفتار کامل را بیان کنید. پس از ۱٫۵ ثانیه مکث، مقدار در خانهٔ مربوط ثبت می‌شود؛ قطع موقت میکروفون گفتار دریافت‌شده را پاک نمی‌کند.";
     const timer=step.key==="patientName"?reportPatientNameTimer:reportPatientStepTimer;
     if(timer)clearTimeout(timer);
     const nextTimer=window.setTimeout(()=>{
@@ -1090,7 +1090,7 @@
       if(step.key==="patientName"){reportPatientNameBuffer="";reportPatientNameTimer=null;}
       else {reportPatientStepBuffer="";reportPatientStepTimer=null;}
       if(complete)reportCommitPatientStep(complete);
-    },20000);
+    },1500);
     if(step.key==="patientName")reportPatientNameTimer=nextTimer;else reportPatientStepTimer=nextTimer;
   }
   function reportSpeakPrompt(){
@@ -1164,9 +1164,10 @@
     reportActive=true;reportModeSelected=true;reportSectionIndex=0;reportPatientStepIndex=0;reportPatientAwaitingConfirmation=false;reportPatientStarted=true;reportPatientNameBuffer="";
     if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;
     $("reportShell").classList.add("active");$("reportDictation").value="";
-    $("reportPrompt").textContent="شروع کنید؛ لطفاً نام و نام خانوادگی بیمار را بیان کنید.";
-    $("reportSectionStatus").textContent="گفت‌وگوی گزارش آماده است؛ پزشک فیلدها را به ترتیب بیان کند. نرم‌افزار هیچ سؤالی نمی‌پرسد و هر مورد را پس از مکث ثبت می‌کند.";
+    $("reportPrompt").textContent="شروع کنید؛ پزشک به‌ترتیب فیلدها را بیان کند.";
+    $("reportSectionStatus").textContent="فرمان شروع از طرف نرم‌افزار اعلام می‌شود؛ سپس هر فیلد پس از مکث کوتاه در خانهٔ خودش ثبت می‌شود.";
     $("reportDictation").focus();
+    speakPrompt("شروع کنید.");
   }
   function reportIsExplicitAllNormal(raw){
     const normalized=String(raw||"").toLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064b-\u065f\u0670]/g,"").replace(/[\u200cـ]/g," ").replace(/[.!؟،؛]/g," ").replace(/\s+/g," ").trim();
@@ -1896,8 +1897,8 @@
           target.input.value=correctedName;target.input.dispatchEvent(new Event("input",{bubbles:true}));
           reportCorrectionPending=null;reportLastCommittedField=target;$("reportDictation").value="";
           $("reportSectionStatus").textContent="نام و نام خانوادگی اصلاح‌شده ثبت شد.";reportSpeakPrompt();
-        },20000);
-        $("reportSectionStatus").textContent="نام اصلاح‌شده در حال دریافت است؛ پس از ۲۰ ثانیه مکث ثبت می‌شود.";
+        },1500);
+        $("reportSectionStatus").textContent="نام اصلاح‌شده در حال دریافت است؛ پس از ۱٫۵ ثانیه مکث ثبت می‌شود.";
         return true;
       }
       let parsed;
