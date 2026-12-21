@@ -45,3 +45,11 @@ assert.match(html, /coronary artery bypass/, "STS recognizes the full spoken CAB
 assert.match(html, /saved automatically\\. Moving to the next question/, "Recognized answers are auto-saved and the next question is asked.");
 assert.doesNotMatch(html, /Confirm answer|Say “confirm”/, "No per-answer confirmation prompt remains.");
 assert.match(html, /That answer did not match an available option/, "Unmatched speech is not saved.");
+
+const questionBlock = html.match(/const questions=\[([\s\S]*?)\n\];/);
+assert.ok(questionBlock, "STS voice interview question list exists.");
+assert.equal((questionBlock[1].match(/^\[/gm)||[]).length, 14, "STS voice interview contains exactly 14 questions.");
+assert.match(html, /isolated coronary artery bypass grafting \(CABG\)/i, "The spoken procedure prompt includes the full English CABG name.");
+const procedureParser = html.match(/procedure:\[([\s\S]*?)\],\nurgency:/);
+assert.ok(procedureParser, "STS procedure answer parser exists.");
+assert.ok(procedureParser[1].indexOf("CABG plus valve surgery") < procedureParser[1].indexOf("Isolated CABG"), "Combined CABG and valve surgery must be matched before isolated CABG.");
