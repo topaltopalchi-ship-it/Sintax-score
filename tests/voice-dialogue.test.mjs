@@ -359,16 +359,26 @@ assert.match(main, /reportActive=false;reportModeSelected=false/,
 const pciReviewStart = main.indexOf("function reportRenderPciReview");
 const pciReviewEnd = main.indexOf('$("reportAnalyzePci").addEventListener', pciReviewStart);
 assert.ok(pciReviewStart >= 0 && pciReviewEnd > pciReviewStart,
-  "PCI review UI exists as a distinct preview-and-confirm stage.");
+  "PCI entry is exposed as a dedicated stepwise dialogue.");
 const pciReviewSource = main.slice(pciReviewStart, pciReviewEnd);
-assert.match(pciReviewSource, /پیش‌نمایش پیشنهادی؛ هنوز در جدول ثبت نشده است/,
-  "Parsed PCI values are explicitly presented as an uncommitted preview.");
-const pciConfirmIndex = pciReviewSource.indexOf('confirm("آیا تمام مقادیر نمایش‌داده‌شده را تأیید می‌کنید؟');
-const pciInsertIndex = pciReviewSource.indexOf("reportAddPciRow()");
-assert.ok(pciConfirmIndex >= 0 && pciInsertIndex > pciConfirmIndex,
-  "A PCI row cannot be added before the physician confirms the preview.");
-assert.match(pciReviewSource, /confirmButton\.disabled=true/,
-  "The PCI preview confirmation button is disabled after successful insertion to prevent duplicate rows.");
+assert.match(main, /const reportPciSteps=\[/,
+  "PCI dialogue defines a fixed sequence of separately confirmed fields.");
+assert.match(main, /function reportCommitPciStep\(raw,confirmOnly=false\)/,
+  "Each PCI answer is committed through a dedicated step handler.");
+assert.match(main, /reportPciPending\.awaitingConfirmation=true/,
+  "Each PCI field waits for physician confirmation before advancing.");
+assert.match(main, /reportPciPending\.index\+\+/,
+  "The PCI dialogue advances only after confirmation.");
+assert.match(pciReviewSource, /ورود مرحله‌ای PCI آغاز شد/,
+  "Starting PCI entry explains that answers go into their own row fields.");
+assert.match(main, /if\(reportPciPending\)\{reportCommitPciStep\(answer\);return;\}/,
+  "The manual response box is connected to the active PCI step.");
+assert.match(main, /if\(reportPciPending\)\{\s*const command=normalizeSpeech\(heard\)/,
+  "Speech responses are routed to the active PCI step before other report flows.");
+assert.match(pciReviewSource, /reportAddPciRow\(\)/,
+  "The stepwise PCI dialogue creates one dedicated intervention row.");
+assert.match(pciReviewSource, /لغو ورود این ردیف PCI/,
+  "The clinician can cancel and remove an unfinished PCI row.");
 
 const detailParserStart = main.indexOf("function reportParseDetailValue");
 const detailParserEnd = main.indexOf("function reportCommitDetail", detailParserStart);
