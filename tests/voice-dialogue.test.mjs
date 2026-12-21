@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const html = fs.readFileSync("docs/index.html", "utf8");
 const publicHtml = fs.readFileSync("public/index.html", "utf8");
 assert.match(html, /<style>[\s\S]*?<\/style>\s*<\/head>\s*<body>/, "The stylesheet must close before the body so the browser renders the app markup.");
-assert.match(publicHtml, /id="reportDictation" type="text"/, "Cloudflare serves the compact single-line report answer field.");
+assert.match(publicHtml, /id="reportDictation" type="hidden"/, "Cloudflare serves the compact single-line report answer field.");
 assert.match(publicHtml, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Cloudflare serves the physician-confirmation patient dialogue state.");
 assert.match(publicHtml, /reportCommitPatientStep\(heard\);return;/, "Cloudflare routes each spoken patient answer directly to its field.");
 assert.doesNotMatch(publicHtml, /<textarea id="reportDictation"/, "Cloudflare does not serve the removed multiline dictation box.");
@@ -675,7 +675,7 @@ assert.match(main, /if\(reportDetailPending\)\{reportCommitDetail\(heard\);retur
 assert.match(main, /reportLastCommittedField=\{kind:"detail",input,suffix:field\.suffix\}/, "The last lesion detail remains available for voice correction.");
 assert.match(main, /قابل اصلاح دستی هستند/, "The clinician is told that each inserted value remains manually editable.");
 
-assert.match(html, /<input id="reportDictation" type="text"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
+assert.match(html, /<input id="reportDictation" type="hidden"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
 assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
 assert.doesNotMatch(html, /reportTranscriptPreview|report-transcript-preview/, "The large general report preview element and styling are removed, not merely hidden.");
 assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks its current sequential question.");
@@ -690,12 +690,12 @@ assert.match(main, /reportStart\(\);status\("گزارش آنژیوگرافی ف�
 assert.match(main, /function reportQueuePatientField\(heard\)/, "All patient fields are captured in sequence without spoken questions.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /reportPatientStepBuffer=combined/, "Recognition fragments are combined for file number, code, and clinician names.");
-assert.match(main, /},12000\)/, "Each patient field has a twelve-second silence window before automatic saving.");
+assert.match(main, /},20000\)/, "Each patient field has a twenty-second silence window before automatic saving.");
 assert.match(main, /نرم‌افزار هیچ پرسشی مطرح نمی‌کند/, "Patient intake does not speak questions or field prompts.");
 assert.doesNotMatch(main.slice(main.indexOf("function reportSpeakPrompt"),main.indexOf("function reportCommitPatientStep")), /speakPrompt\(/, "Patient field progression does not play spoken prompts.");
 assert.match(main, /نام و نام خانوادگی اصلاح‌شده ثبت شد/, "The corrected full name replaces the original after re-listening.");
 assert.match(main, /reportPatientStepBuffer \? 500 : 250/, "Recognition restarts gently while patient fields are being collected.");
-assert.match(main, /پس از ۱۲ ثانیه مکث/, "The interface explains the longer patient-field capture pause.");
+assert.match(main, /پس از ۲۰ ثانیه مکث/, "The interface explains the longer patient-field capture pause.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /reportPatientStepBuffer="";if\(reportPatientStepTimer\)clearTimeout/, "The next field starts with a clean capture buffer.");
 assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
