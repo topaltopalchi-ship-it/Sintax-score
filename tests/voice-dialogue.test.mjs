@@ -412,8 +412,8 @@ assert.match(main, /if\(reportPciPending\)\{reportCommitPciStep\(answer\);return
   "The manual response box is connected to the active PCI step.");
 assert.match(main, /if\(reportPciPending\)\{\s*const command=normalizeSpeech\(heard\)/,
   "Speech responses are routed to the active PCI step before other report flows.");
-assert.match(pciReviewSource, /reportAddPciRow\(\)/,
-  "The stepwise PCI dialogue creates one dedicated intervention row.");
+assert.match(pciReviewSource, /lastRowIsEmpty[\s\S]*?if\(!lastRowIsEmpty\)reportAddPciRow\(\)/,
+  "The stepwise PCI dialogue reuses the initial empty row and only creates a row when the last row contains data.");
 assert.match(pciReviewSource, /لغو ورود این ردیف PCI/,
   "The clinician can cancel and remove an unfinished PCI row.");
 assert.match(main, /completed\?\.cancelButton\?\.remove\(\)/,
