@@ -1853,13 +1853,13 @@
   reportAddPciRow();
 
   function reportHandleCorrectionSpeech(heard){
-    const command=normalizeSpeech(heard).toLowerCase().replace(/[\\s‌ـ،؛.!؟?]/g,"");
+    const command=normalizeSpeech(heard).toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"");
     if(reportCorrectionPending){
       const target=reportCorrectionPending;let parsed;
       if(target.kind==="patient"){
         const value=reportNormalizeDigits(heard).trim();
         if(target.step.key==="age"){
-          const nums=[...value.matchAll(/\\d+/g)].map(m=>Number(m[0]));
+          const nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));
           if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن اصلاح‌شده باید عدد صحیح صفر تا ۱۲۰ باشد؛ دوباره بگویید.";return true;}
           parsed={ok:true,value:String(nums[0])};
         }else parsed={ok:!!value,value};
