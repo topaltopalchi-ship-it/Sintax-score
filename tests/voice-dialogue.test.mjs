@@ -136,7 +136,6 @@ assert.match(main, /const reportSections=/, "The five-part angiography report di
 assert.match(main, /function reportGetFullTranscript\(\)[\s\S]*?reportSections\.map\(section=>[\s\S]*?join\("\\n"\)/, "The report review combines every saved section with the current dictation.");
 assert.doesNotMatch(html, /id="reportGeneralReview"/, "The global all-fields report review box is removed from the dialogue.");
 assert.match(main, /const ambiguousKeys=Object\.keys\(counts\)\.filter\(key=>counts\[key\]>1\)/, "Repeated values for one destination are flagged for clinician review rather than silently chosen.");
-assert.match(main, /مقادیر متناقض در بخش‌های مختلف گفتار/, "Conflicting values across report sections remain explicitly ambiguous.");
 
 assert.match(main, /reportTranscripts\[section.key\]=text/, "Each section preserves the physician original dictation.");
 assert.match(main, /هیچ درصد تنگی یا مشخصه ضایعه‌ای به‌صورت خودکار حدس زده نشد/, "Uncertain lesion details are never guessed into structured fields.");
@@ -246,20 +245,10 @@ assert.match(main, /enPrompt:"Give the items in order, without saying any labels
 assert.match(main, /currentLanguage==="en"\?\(section\.enPrompt\|\|section\.prompt\)/, "Report dialogue selects the prompt matching the physician language.");
 assert.match(main, /if\(reportModeSelected\) reportSpeakPrompt\(\)/, "Changing language refreshes the active report prompt and spoken language.");
 assert.match(main, /Angiography report voice and text dialogue/, "Report dialogue heading has an English translation.");
-assert.match(main, /Analyze full dictation and map all fields/, "Report review controls have an English translation.");
 assert.match(main, /Add intervention row/, "PCI row action has an English translation.");
 assert.match(main, /Each row represents one intervention on one vessel\/lesion/, "PCI instructions are translated into English.");
 
 assert.match(main, /function reportInferNarrativeFields\(sectionKey,raw\)/, "Free-form physician dictation has a dedicated narrative extraction layer.");
-assert.match(html, /پزشک می‌تواند توضیحات را طبیعی و پیوسته بیان کند/, "The report UI tells clinicians that natural continuous dictation is supported.");
-assert.match(html, /تحلیل کل توضیحات و تفکیک به همه فیلدها/, "The report UI clearly offers one-pass extraction across the entire dictation.");
-assert.match(main, /Analyze full dictation and map all fields/, "The full-dictation action is localized in English.");
-const globalReviewStart=main.indexOf("function reportRenderSectionReview");
-const globalReviewEnd=main.indexOf("function reportFindStenosisCandidates",globalReviewStart);
-assert.ok(globalReviewStart>=0&&globalReviewEnd>globalReviewStart, "The all-section report review is isolated.");
-const globalReviewSource=main.slice(globalReviewStart,globalReviewEnd);
-assert.match(globalReviewSource, /Object\.keys\(reportSectionFieldSpecs\)\.forEach/, "One-pass review parses every report section from the same raw dictation.");
-assert.match(globalReviewSource, /reportFindStenosisCandidates\(raw\)/, "The same full dictation is also checked for coronary stenosis candidates.");
 assert.doesNotMatch(html, /id="reportAnalyzeSection"/, "The bulk full-report analysis button is removed.");
 const narrativeStart=main.indexOf("function reportInferNarrativeFields");
 const narrativeEnd=main.indexOf("\n  function reportParseSectionFields",narrativeStart);
@@ -405,7 +394,7 @@ assert.deepEqual(reportParseDetailValue("نامشخص", "-timi"), {ok:true,value
 
 const sectionNormalizerStart = main.indexOf("function reportNormalizeDigits");
 const sectionSpecsStart = main.indexOf("const reportSectionFieldSpecs", sectionNormalizerStart);
-const sectionParserEnd = main.indexOf("function reportRenderSectionReview", sectionSpecsStart);
+const sectionParserEnd = main.indexOf("function reportFindStenosisCandidates", sectionSpecsStart);
 assert.ok(sectionNormalizerStart >= 0 && sectionSpecsStart > sectionNormalizerStart && sectionParserEnd > sectionSpecsStart,
   "General report sections have a separate labeled-field parser.");
 const sectionParserSource = main.slice(sectionNormalizerStart, sectionParserEnd);
@@ -510,7 +499,7 @@ assert.match(main, /if\(!otherData\.ok\|\|!otherData\.fields\.length\)/,
 
 
 const missingFollowupStart = main.indexOf("function reportAskNextMissingSectionField");
-const missingFollowupEnd = main.indexOf("function reportRenderSectionReview", missingFollowupStart);
+const missingFollowupEnd = main.indexOf("function reportFindStenosisCandidates", missingFollowupStart);
 assert.ok(missingFollowupStart >= 0 && missingFollowupEnd > missingFollowupStart,
   "Adaptive follow-up for empty scalar report fields exists.");
 const missingFollowupSource = main.slice(missingFollowupStart, missingFollowupEnd);
@@ -588,7 +577,6 @@ assert.ok(allNormalConfirm >= 0 && allNormalWrite > allNormalConfirm,
 
 assert.match(html, /id="reportFinalReview"/, "The report has a dedicated final review panel.");
 assert.match(main, /function reportRenderFinalReview\(\)/, "Final review summarizes report completion and missing fields.");
-assert.match(main, /reportRenderSectionReview\(\);reportRenderFindingsReview\(\);reportRenderPciReview\(\);reportRenderFinalReview\(\)/, "Finish and review opens general, angiography, PCI, and final report reviews.");
 assert.match(main, /if\(!reportFinalApproved\)[\s\S]*?برای چاپ، ابتدا/, "Printing is blocked until explicit final physician approval.");
 assert.match(main, /reportFinalApproved=true/, "Final physician approval is tracked explicitly.");
 assert.match(main, /تأیید نهایی قبلی باطل شد/, "Editing the report invalidates prior final approval.");
