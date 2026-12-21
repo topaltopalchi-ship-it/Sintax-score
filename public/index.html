@@ -115,7 +115,7 @@
     <details style="margin-top:8px;font-size:12px;color:#9db0c8"><summary>گزارش فنی تشخیص صدا (برای عیب‌یابی)</summary><textarea id="speechDebug" readonly rows="7" style="margin-top:8px;direction:ltr;text-align:left;font-family:monospace;font-size:11px" placeholder="پس از یک آزمایش کوتاه، رویدادهای خام تشخیص صدا اینجا ثبت می‌شوند."></textarea><button class="btn secondary" id="clearSpeechDebug" type="button" style="margin-top:6px">پاک‌کردن گزارش فنی</button></details>
     <div id="questionPanel" class="question-panel" hidden>
       <div id="currentQuestion" class="current-question"></div>
-      <div class="voice-answer-guide"><span class="voice-answer-icon" aria-hidden="true">🎙</span><span><strong>پاسخ را با صدا بگویید</strong><small>پارسا پاسخ شما را می‌شنود؛ دکمه‌های زیر فقط روش جایگزین هستند.</small></span></div>
+      <div class="voice-answer-guide"><span class="voice-answer-icon" aria-hidden="true">🎙</span><span><strong id="answerGuideTitle">پاسخ را با صدا بگویید</strong><small id="answerGuideText">پارسا پاسخ شما را می‌شنود؛ دکمه‌های زیر فقط روش جایگزین هستند.</small></span></div>
       <div id="answerChoices" class="answer-choices"></div>
       <div id="answerEntry" class="answer-entry" hidden>
         <input id="answerInput" type="text" inputmode="text" autocomplete="off" placeholder="پاسخ را وارد کنید">
@@ -355,6 +355,8 @@
     $("languageEn").className=currentLanguage==="en"?"btn":"btn secondary";
     $("languageHint").textContent=currentLanguage==="en"?"English selected. Questions, answer choices and speech recognition will use English.":"زبان فارسی انتخاب شد. سؤال‌ها و پاسخ‌ها به فارسی خواهند بود.";
     if(recognition) recognition.lang=currentLanguage==="en"?"en-US":"fa-IR";
+    $("answerGuideTitle").textContent=currentLanguage==="en"?"Speak your answer":"پاسخ را با صدا بگویید";
+    $("answerGuideText").textContent=currentLanguage==="en"?"The assistant listens to your answer. On-screen buttons are an alternative.":"پارسا پاسخ شما را می‌شنود؛ دکمه‌های زیر فقط روش جایگزین هستند.";
     if(sessionActive&&questions[questionIndex]) renderQuestion(questions[questionIndex]);
     status(currentLanguage==="en"?"Language set to English.":"زبان فارسی انتخاب شد.");
   }
@@ -752,21 +754,21 @@
   async function finishScoring() {
     const engine=await syntaxEnginePromise;
     if(engine.loadError){
-      const message="پرسش‌ها تمام شد، اما موتور محاسبه بارگذاری نشد.";
+      const message=currentLanguage==="en"?"The questions are complete, but the scoring engine could not be loaded.":"پرسش‌ها تمام شد، اما موتور محاسبه بارگذاری نشد.";
       await speakPrompt(message);
       status(message+" "+String(engine.loadError));
       return;
     }
     const result=engine.calculateSyntaxScoreI(buildSyntaxCase());
     if(result.status==="prototype_calculation"){
-      const breakdown=result.breakdown.map(x=>"ضایعه "+x.lesion+": "+x.total+" امتیاز").join("؛ ");
-      const message="امتیاز آزمایشی سینتکس "+result.score+" است. این عدد هنوز برای تصمیم بالینی اعتبارسنجی نشده است.";
+      const breakdown=result.breakdown.map(x=>(currentLanguage==="en"?"Lesion ":"ضایعه ")+x.lesion+": "+x.total+(currentLanguage==="en"?" points":" امتیاز")).join(currentLanguage==="en"?"; ":"؛ ");
+      const message=currentLanguage==="en"?"Prototype SYNTAX Score I: "+result.score+". This result has not been clinically validated and must not be used alone for clinical decisions.":"امتیاز آزمایشی سینتکس "+result.score+" است. این عدد هنوز برای تصمیم بالینی اعتبارسنجی نشده است.";
       await speakPrompt(message);
-      status(message+" "+breakdown+"؛ بیماری منتشر: "+result.diffuseDisease.points+" امتیاز.");
+      status(message+" "+breakdown+(currentLanguage==="en"?"; diffuse disease: "+result.diffuseDisease.points+" points.":"؛ بیماری منتشر: "+result.diffuseDisease.points+" امتیاز."));
     } else {
-      const message="محاسبه انجام نشد؛ اطلاعات لازم کامل نیست.";
+      const message=currentLanguage==="en"?"Scoring could not be completed because required information is missing.":"محاسبه انجام نشد؛ اطلاعات لازم کامل نیست.";
       await speakPrompt(message);
-      status(message+" موارد ناقص: "+result.errors.join("؛ "));
+      status(message+(currentLanguage==="en"?" Missing items: ":" موارد ناقص: ")+result.errors.join(currentLanguage==="en"?"; ":"؛ "));
     }
   }
   function vesselNameForSegments(value) {
@@ -1573,7 +1575,7 @@
       if(wakeWord.includes("کاردیو")||wakeWord.includes("cardio")){
         sessionActive=true;modeSelectionPending=true;answers={};questions=[];questionIndex=-1;
         renderModeChoice();
-        speakPrompt("بفرمایید؛ سینتاکس یا گزارش؟");
+        speakPrompt(currentLanguage==="en"?"Would you like SYNTAX scoring or an angiography report?":"بفرمایید؛ سینتاکس یا گزارش؟");
       }
       return;
     }
@@ -1613,12 +1615,12 @@
   function renderModeChoice(){
     const panel=$("questionPanel"),choices=$("answerChoices"),entry=$("answerEntry");
     panel.hidden=false;entry.hidden=true;choices.replaceChildren();
-    $("currentQuestion").textContent="بفرمایید؛ سینتاکس یا گزارش؟";
-    [["سینتاکس","syntax"],["گزارش","report"]].forEach(([label,value])=>{
+    $("currentQuestion").textContent=currentLanguage==="en"?"Would you like SYNTAX scoring or an angiography report?":"بفرمایید؛ سینتاکس یا گزارش؟";
+    (currentLanguage==="en"?[["SYNTAX Score","syntax"],["Angiography report","report"]]:[["سینتاکس","syntax"],["گزارش","report"]]).forEach(([label,value])=>{
       const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;
       b.addEventListener("click",()=>selectMode(value));choices.appendChild(b);
     });
-    status("کاردیو فعال شد؛ سینتاکس یا گزارش را انتخاب کنید.");
+    status(currentLanguage==="en"?"Cardio is active. Choose SYNTAX Score or angiography report.":"کاردیو فعال شد؛ سینتاکس یا گزارش را انتخاب کنید.");
   }
   function selectMode(mode){
     if(!modeSelectionPending)return;
