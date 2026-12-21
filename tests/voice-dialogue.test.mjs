@@ -705,3 +705,7 @@ assert.match(main, /reportQueuePatientField\(lastHeard\)/, "Recognized patient s
 
 assert.match(main, /function reportCheckSpokenOptions\(raw\)/, "Report checkbox options can be selected by speaking their names.");
 assert.match(main, /if\(reportCheckSpokenOptions\(heard\)\)return/, "Recognized checkbox names are handled before free-form report dictation.");
+
+assert.match(main, /input\.checked=true/, "Speaking a recognized checkbox option checks it without toggling an existing selection off.");
+assert.match(main, /Positive perfusion scan.*اسکن پرفیوژن مثبت/, "Persian and English indication names are mapped to the same checkbox.");
+assert.match(main, /Familial CAD.*سابقه خانوادگی بیماری قلبی/, "Persian family-history terms select the matching risk checkbox.");
