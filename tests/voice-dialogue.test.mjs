@@ -386,6 +386,20 @@ assert.ok(pciReviewStart >= 0 && pciReviewEnd > pciReviewStart,
 const pciReviewSource = main.slice(pciReviewStart, pciReviewEnd);
 assert.match(main, /const reportPciSteps=\[/,
   "PCI dialogue defines a fixed sequence of separately confirmed fields.");
+const pciStepsStart = main.indexOf("const reportPciSteps=[");
+const pciStepsEnd = main.indexOf("function reportAskPciStep", pciStepsStart);
+const pciRowStart = main.indexOf("function reportAddPciRow");
+const pciRowEnd = main.indexOf('$("reportAddPciRow").addEventListener', pciRowStart);
+assert.ok(pciStepsStart >= 0 && pciStepsEnd > pciStepsStart && pciRowStart >= 0 && pciRowEnd > pciRowStart,
+  "PCI step definitions and the row builder are both present.");
+const pciStepKeys = [...main.slice(pciStepsStart, pciStepsEnd).matchAll(/key:"([^"]+)"/g)].map(match => match[1]);
+const pciRowFieldsMatch = main.slice(pciRowStart, pciRowEnd).match(/const fields=\[([^\]]+)\]/);
+assert.ok(pciRowFieldsMatch, "The PCI row builder declares its destination fields.");
+const pciRowFieldKeys = [...pciRowFieldsMatch[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+assert.deepEqual(pciStepKeys, pciRowFieldKeys,
+  "Every spoken PCI step maps to an existing row field in the same order.");
+assert.match(main.slice(pciRowStart, pciRowEnd), /input\.setAttribute\("data-pci",key\)/,
+  "Dynamically created PCI inputs expose the data-pci keys used by step commits.");
 assert.match(main, /function reportCommitPciStep\(raw,confirmOnly=false\)/,
   "Each PCI answer is committed through a dedicated step handler.");
 assert.match(main, /reportPciPending\.awaitingConfirmation=true/,
