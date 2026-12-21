@@ -235,6 +235,27 @@ assert.match(main, /Angiography report voice and text dialogue/, "Report dialogu
 assert.match(main, /Finish dictation and extract fields/, "Report review controls have an English translation.");
 assert.match(main, /Add intervention row/, "PCI row action has an English translation.");
 assert.match(main, /Each row represents one intervention on one vessel\/lesion/, "PCI instructions are translated into English.");
+
+assert.match(main, /function reportInferNarrativeFields\(sectionKey,raw\)/, "Free-form physician dictation has a dedicated narrative extraction layer.");
+assert.match(main, /پزشک می‌تواند توضیحات را طبیعی و پیوسته بیان کند/, "The report UI tells clinicians that natural continuous dictation is supported.");
+const narrativeStart=main.indexOf("function reportInferNarrativeFields");
+const narrativeEnd=main.indexOf("\n  function reportParseSectionFields",narrativeStart);
+assert.ok(narrativeStart>=0&&narrativeEnd>narrativeStart,"Narrative extraction helper is isolated for regression tests.");
+const narrativeSource=main.slice(narrativeStart,narrativeEnd);
+const reportSectionFieldSpecs={
+  patient:[{key:"age",label:"Age"}],
+  history:[{key:"ef",label:"EF"},{key:"sys",label:"Systolic"},{key:"dias",label:"Diastolic"},{key:"lvSize",label:"LV size"}],
+  equipment:[{key:"approach",label:"Approach"},{key:"jl",label:"JL"},{key:"jr",label:"JR"},{key:"contrast",label:"Contrast"}]
+};
+const inferNarrative=new Function("reportNormalizeDigits","reportSectionFieldSpecs",narrativeSource+";return reportInferNarrativeFields;")(
+  value=>String(value).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)),
+  reportSectionFieldSpecs
+);
+assert.deepEqual(inferNarrative("patient","بیمار ۶۷ ساله است").map(x=>[x.key,x.value]),[["age","67"]]);
+assert.deepEqual(inferNarrative("history","EF حدود ۴۵ درصد، فشار سیستولیک ۱۲۰ و فشار دیاستولیک ۸۰ است").map(x=>[x.key,x.value]),[["ef","45"],["sys","120"],["dias","80"]]);
+assert.deepEqual(inferNarrative("history","اندازه بطن چپ طبیعی است").map(x=>[x.key,x.value]),[["lvSize","طبیعی"]]);
+assert.deepEqual(inferNarrative("equipment","آنژیو از راه رادیال انجام شد؛ JL 4 و JR 3 استفاده شد و ماده حاجب ۸۰ میلی‌لیتر بود").map(x=>[x.key,x.value]),[["approach","رادیال"],["jl","4"],["jr","3"],["contrast","80"]]);
+
 console.log("Adaptive vessel-first voice dialogue checks passed.");
 
 assert.doesNotMatch(html, /۲\. ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "The separate manual lesion-entry form is removed.");
