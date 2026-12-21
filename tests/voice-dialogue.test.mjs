@@ -6,7 +6,7 @@ const publicHtml = fs.readFileSync("public/index.html", "utf8");
 assert.match(html, /<style>[\s\S]*?<\/style>\s*<\/head>\s*<body>/, "The stylesheet must close before the body so the browser renders the app markup.");
 assert.match(publicHtml, /id="reportDictation" type="hidden"/, "Cloudflare serves the compact single-line report answer field.");
 assert.match(publicHtml, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Cloudflare serves the physician-confirmation patient dialogue state.");
-assert.match(publicHtml, /reportCommitPatientStep\(heard\);return;/, "Cloudflare routes each spoken patient answer directly to its field.");
+assert.match(publicHtml, /reportQueuePatientField\\(heard\\);return;/, "Cloudflare routes each spoken patient answer directly to its field.");
 assert.doesNotMatch(publicHtml, /<textarea id="reportDictation"/, "Cloudflare does not serve the removed multiline dictation box.");
 assert.match(html, /\.report-dialogue,\.report-actions,\.report-ptca,footer(?:,[.#\w-]+)*\{display:none!important\}/, "Diagnostic print CSS hides the dialogue and paused PCI controls, as well as non-print UI.");
 assert.doesNotMatch(publicHtml, /ثبت ضایعه عروق کرونر|name="lesionSegment"|id="addLesion"/, "Cloudflare must not retain the legacy manual lesion-entry form.");
@@ -667,7 +667,7 @@ assert.match(html, /unicode-bidi:isolate;text-align:left/, "Numeric report field
 assert.match(html, /id="reportCommitPatientStep"/, "The report provides a one-item-at-a-time patient dictation control.");
 assert.match(main, /const reportPatientSteps=\[([\s\S]*?)resident[\s\S]*?\]/, "Patient information is collected as ordered individual steps.");
 assert.match(main, /input\.value=String\(numbers\[0\]\)|input\.value=value/, "Each patient answer is immediately written into its matching form field.");
-assert.match(main, /reportCommitPatientStep\(heard\);return;/, "Patient speech is routed directly to the current field.");
+assert.match(main, /reportQueuePatientField\\(heard\\);return;/, "Patient speech is routed directly to the current field.");
 assert.match(main, /reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false/, "Angiography detail entry tracks its active question.");
 assert.match(main, /input\.value=parsed\.value;input\.dispatchEvent\(new Event\("input",\{bubbles:true\}\)\);reportLastCommittedField=\{kind:"detail",input,suffix:field\.suffix\}/, "Each lesion detail is inserted immediately into its dedicated table cell.");
 assert.match(main, /reportDetailPending\.fields\.shift\(\);reportAskNextDetail\(\)/, "Lesion dialogue advances automatically after each saved answer.");
