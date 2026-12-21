@@ -673,7 +673,7 @@ assert.match(main, /input\.value=parsed\.value;input\.dispatchEvent\(new Event\(
 assert.match(main, /reportDetailPending\.fields\.shift\(\);reportAskNextDetail\(\)/, "Lesion dialogue advances automatically after each saved answer.");
 assert.match(main, /if\(reportDetailPending\)\{reportCommitDetail\(heard\);return;\}/, "Spoken lesion answers are committed directly without a confirmation phrase.");
 assert.match(main, /reportLastCommittedField=\{kind:"detail",input,suffix:field\.suffix\}/, "The last lesion detail remains available for voice correction.");
-assert.match(main, /پزشک می‌تواند دستی اصلاح کند/, "The clinician is told that each inserted value remains manually editable.");
+assert.match(main, /قابل اصلاح دستی هستند/, "The clinician is told that each inserted value remains manually editable.");
 
 assert.match(html, /<input id="reportDictation" type="text"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
 assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
