@@ -42,7 +42,7 @@ assert.match(html, /Microphone permission is blocked/, "STS explains microphone 
 assert.match(html, /service-not-allowed/, "STS explains when the browser speech service is unavailable.");
 assert.match(html, /coronary artery bypass/, "STS recognizes the full spoken CABG procedure name.");
 
-assert.match(html, /saved automatically\\. Moving to the next question/, "Recognized answers are auto-saved and the next question is asked.");
+assert.ok(html.includes("saved automatically. Moving to the next question."), "Recognized answers are auto-saved and the next question is asked.");
 assert.doesNotMatch(html, /Confirm answer|Say “confirm”/, "No per-answer confirmation prompt remains.");
 assert.match(html, /That answer did not match an available option/, "Unmatched speech is not saved.");
 
