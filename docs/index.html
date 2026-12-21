@@ -507,7 +507,7 @@
         const text=pendingAnswerText, target=pendingAnswerQuestion;
         pendingAnswerTimer=null; pendingAnswerQuestion=null; pendingAnswerText="";
         if(target && questions[questionIndex]===target) submitAnswer(target,text);
-      },2000);
+      },6000);
       return;
     }
     pendingAnswerTimer=window.setTimeout(()=>{
@@ -1077,7 +1077,7 @@
     const part=String(heard||"").trim();if(!part)return;
     reportPatientNameBuffer=(reportPatientNameBuffer+" "+part).trim();
     $("reportDictation").value=reportPatientNameBuffer;
-    $("reportSectionStatus").textContent="نام بیمار در حال دریافت است؛ نام و نام خانوادگی را کامل بگویید. پس از مکث کوتاه ثبت می‌شود.";
+    $("reportSectionStatus").textContent="نام بیمار در حال دریافت است؛ نام و نام خانوادگی را کامل بگویید. پس از ۶ ثانیه مکث ثبت می‌شود؛ اگر میکروفون موقتاً قطع شود، نام دریافتی حفظ می‌شود.";
     if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);
     reportPatientNameTimer=window.setTimeout(()=>{const completeName=reportPatientNameBuffer.trim();reportPatientNameBuffer="";reportPatientNameTimer=null;if(completeName)reportCommitPatientStep(completeName);},2000);
   }
@@ -1875,8 +1875,8 @@
           target.input.value=correctedName;target.input.dispatchEvent(new Event("input",{bubbles:true}));
           reportCorrectionPending=null;reportLastCommittedField=target;$("reportDictation").value="";
           $("reportSectionStatus").textContent="نام و نام خانوادگی اصلاح‌شده ثبت شد.";reportSpeakPrompt();
-        },2000);
-        $("reportSectionStatus").textContent="نام اصلاح‌شده در حال دریافت است؛ نام و نام خانوادگی را کامل بگویید.";
+        },6000);
+        $("reportSectionStatus").textContent="نام اصلاح‌شده در حال دریافت است؛ نام و نام خانوادگی را کامل بگویید. پس از ۶ ثانیه مکث ثبت می‌شود.";
         return true;
       }
       let parsed;
@@ -2049,7 +2049,7 @@
     recognition.onend = () => {
       listening = false;
       starting = false;
-      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, 120);
+      if (listeningRequested && !speaking && !document.hidden) window.setTimeout(startListening, reportActive && reportPatientStarted && reportPatientNameBuffer ? 350 : 120);
     };
     const activate = () => {
       if (listeningRequested) return;
