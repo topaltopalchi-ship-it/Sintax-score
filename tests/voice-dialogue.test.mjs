@@ -535,7 +535,6 @@ assert.ok(submitFollowupStart >= 0 && submitFollowupEnd > submitFollowupStart,
 const submitFollowupSource = main.slice(submitFollowupStart, submitFollowupEnd);
 assert.match(submitFollowupSource, /reportDetailAwaitingConfirmation&&isConfirm[\\s\\S]*?reportDetailPending\\.fields\\.shift\\(\\)/, "Typed confirmation advances to the next lesion detail.");
 assert.match(submitFollowupSource, /else reportCommitDetail\\(answer\\)/, "A repeated typed answer corrects the active lesion field.");
-  "Typed lesion details are written immediately; confirmation advances and a repeated value corrects the active field.");
 assert.match(submitFollowupSource, /if\(reportMissingFieldPending\)\{reportCommitMissingSectionField\(answer\);return;\}/,
   "General missing-field answers retain their dedicated confirmation flow.");
 assert.match(submitFollowupSource, /if\(!String\(answer\|\|""\)\.trim\(\)\)/,
