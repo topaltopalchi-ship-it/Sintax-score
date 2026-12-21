@@ -134,7 +134,7 @@ assert.match(main, /function renderModeChoice\(/,
   "The mode question is also available as on-screen buttons.");
 assert.match(main, /const reportSections=/, "The five-part angiography report dialogue is available.");
 assert.match(main, /function reportGetFullTranscript\(\)[\s\S]*?reportSections\.map\(section=>[\s\S]*?join\("\\n"\)/, "The report review combines every saved section with the current dictation.");
-assert.match(main, /const review=\$\("reportGeneralReview"\),raw=reportGetFullTranscript\(\)/, "The all-fields review parses the complete report, not only the active section.");
+assert.doesNotMatch(html, /id="reportGeneralReview"/, "The global all-fields report review box is removed from the dialogue.");
 assert.match(main, /const ambiguousKeys=Object\.keys\(counts\)\.filter\(key=>counts\[key\]>1\)/, "Repeated values for one destination are flagged for clinician review rather than silently chosen.");
 assert.match(main, /مقادیر متناقض در بخش‌های مختلف گفتار/, "Conflicting values across report sections remain explicitly ambiguous.");
 
@@ -260,7 +260,7 @@ assert.ok(globalReviewStart>=0&&globalReviewEnd>globalReviewStart, "The all-sect
 const globalReviewSource=main.slice(globalReviewStart,globalReviewEnd);
 assert.match(globalReviewSource, /Object\.keys\(reportSectionFieldSpecs\)\.forEach/, "One-pass review parses every report section from the same raw dictation.");
 assert.match(globalReviewSource, /reportFindStenosisCandidates\(raw\)/, "The same full dictation is also checked for coronary stenosis candidates.");
-assert.match(main, /\$\("reportAnalyzeSection"\)\.addEventListener\("click",reportRenderSectionReview\)/, "The full-dictation review button invokes the global parser.");
+assert.doesNotMatch(html, /id="reportAnalyzeSection"/, "The bulk full-report analysis button is removed.");
 const narrativeStart=main.indexOf("function reportInferNarrativeFields");
 const narrativeEnd=main.indexOf("\n  function reportParseSectionFields",narrativeStart);
 assert.ok(narrativeStart>=0&&narrativeEnd>narrativeStart,"Narrative extraction helper is isolated for regression tests.");
@@ -547,21 +547,7 @@ const missingSpeechPosition = main.indexOf("if(reportMissingFieldPending){");
 const lesionSpeechPosition = main.indexOf("if(reportDetailPending){", missingSpeechPosition);
 assert.ok(missingSpeechPosition >= 0 && lesionSpeechPosition > missingSpeechPosition,
   "Voice answers for general report follow-up are routed before lesion-specific follow-up.");
-const sectionReviewPosition = main.indexOf("function reportRenderSectionReview");
-const globalReviewEndPosition = main.indexOf('\n  $("reportAnalyzeSection").addEventListener', sectionReviewPosition);
-assert.ok(sectionReviewPosition >= 0 && globalReviewEndPosition > sectionReviewPosition,
-  "The full-dictation review is a distinct, testable flow.");
-const globalReviewFlowSource = main.slice(sectionReviewPosition, globalReviewEndPosition);
-assert.match(globalReviewFlowSource, /Object\.keys\(reportSectionFieldSpecs\)\.forEach/,
-  "The full-dictation review extracts values across every report section in one pass.");
-assert.match(globalReviewFlowSource, /button\.addEventListener\("click",\(\)=>\{/,
-  "Extracted values are transferred only from the physician approval action.");
-assert.match(globalReviewFlowSource, /if\(!confirm\(/,
-  "The physician must explicitly confirm before extracted values are transferred.");
-assert.match(globalReviewFlowSource, /allFields\.forEach\(field=>\{const input=document\.querySelector/,
-  "Approved extracted fields are mapped into their corresponding report inputs.");
-assert.doesNotMatch(globalReviewFlowSource, /reportStartMissingSectionFields/,
-  "The global review does not start section-by-section missing-field questions before completing one-pass extraction.");
+assert.doesNotMatch(main, /reportAnalyzeSection|reportGeneralReview|reportTranscriptPreview/, "The stepwise dialogue has no global report preview or bulk-review UI references.");
 
 
 // Angiography all-normal declaration must be explicit and physician-confirmed.
@@ -643,7 +629,7 @@ assert.match(main, /پزشک می‌تواند دستی اصلاح کند/, "The
 
 assert.match(html, /<input id="reportDictation" type="text"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
 assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
-assert.match(html, /\.report-transcript-preview\{display:none!important\}/, "The large transcript preview box is hidden from the dialogue UI.");
+assert.doesNotMatch(html, /reportTranscriptPreview|report-transcript-preview/, "The large general report preview element and styling are removed, not merely hidden.");
 assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks a separate physician-confirmation state.");
 assert.match(main, /if\(reportPatientAwaitingConfirmation\)[\s\S]*?reportPatientStepIndex\+\+/, "The patient interview advances only after the current value is confirmed.");
 assert.match(main, /پاسخ بلافاصله در کادر مخصوص خودش قرار گرفت[\s\S]*?تأیید می‌شود/, "Each patient answer is immediately inserted and then awaits spoken confirmation.");
