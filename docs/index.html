@@ -414,7 +414,7 @@
       const labels={"1":"RCA proximal","2":"RCA mid","3":"RCA distal","4":"Right posterior descending","16":"Right posterolateral","16a":"Right posterolateral branch 1","16b":"Right posterolateral branch 2","16c":"Right posterolateral branch 3","5":"Left main","6":"LAD proximal","7":"LAD mid","8":"LAD apical","9":"First diagonal","9a":"Additional first diagonal","10":"Second diagonal","10a":"Additional second diagonal","11":"Proximal circumflex","12":"Intermediate / anterolateral","12a":"Obtuse marginal","12b":"Obtuse marginal","13":"Distal circumflex","14":"Left posterolateral","14a":"Left posterolateral","14b":"Left posterolateral","15":"Posterior descending"};
       const panel=document.createElement("div");panel.className="syntax-segment-picker";
       const table=document.createElement("div");table.className="syntax-segment-table";
-      const heading=document.createElement("div");heading.className="segment-picker-heading";heading.textContent="سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب مربع‌های فهرست مشخص کنید؛ هر سه روش هم‌زمان هماهنگ هستند.";
+      const heading=document.createElement("div");heading.className="segment-picker-heading";heading.textContent=currentLanguage==="en"?"Identify affected segments by speaking the numbers, tapping the coronary diagram, or selecting rows. Then say “Save” or “Save segments” to confirm.":"سگمنت‌های درگیر را با گفتار، لمس تصویر رگ‌ها یا انتخاب فهرست مشخص کنید؛ سپس بگویید «ذخیره کن» تا ثبت شوند.";
       const isLesionSegmentQuestion=/^lesion\d+_segments$/.test(q.key||"");
       const dominance=answers.dominance;
       const applicableRows=segmentRows.filter(([group,name,seg])=>{
@@ -477,9 +477,11 @@
       const command=normalizeSpeech(part).toLowerCase().replace(/[\u200c\u200fـ]/g," ").replace(/\s+/g," ").trim();
       const picker=activeSegmentPicker;
       if(!picker||picker.q!==q){status("جدول و نقشهٔ سگمنت در دسترس نیست؛ لطفاً سؤال را دوباره باز کنید.");return;}
-      if(/^(ثبت|ثبت سگمنت|ثبت سگمنت ها|ثبت سگمنتها|تمام|تموم|پایان|ادامه)$/.test(command)){
-        if(picker.selected.size) submitAnswer(q,[...picker.selected].join(", "));
-        else status("ابتدا شمارهٔ سگمنت را بگویید یا روی نقشه لمس کنید.");
+      if(/^(ثبت|ثبت سگمنت|ثبت سگمنت ها|ثبت سگمنتها|ذخیره کن|ذخیره|سیو کن|save|save segments|confirm segments|تمام|تموم|پایان|ادامه)$/.test(command)){
+        if(picker.selected.size){
+          status(currentLanguage==="en"?"Saving selected segments…":"سگمنت‌های انتخاب‌شده در حال ثبت هستند…");
+          submitAnswer(q,[...picker.selected].join(", "));
+        }else status(currentLanguage==="en"?"Please say at least one segment number first, or select it on the diagram.":"ابتدا شمارهٔ سگمنت را بگویید یا روی نقشه لمس کنید.");
         return;
       }
       const parsed=interpretAnswer(q,pendingAnswerText);
