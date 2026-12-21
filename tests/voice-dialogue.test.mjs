@@ -630,5 +630,14 @@ assert.match(html, /unicode-bidi:isolate;text-align:left/, "Numeric report field
 assert.match(html, /id="reportCommitPatientStep"/, "The report provides a one-item-at-a-time patient dictation control.");
 assert.match(main, /const reportPatientSteps=\[([\s\S]*?)resident[\s\S]*?\]/, "Patient information is collected as ordered individual steps.");
 assert.match(main, /input\.value=String\(numbers\[0\]\)|input\.value=value/, "Each patient answer is immediately written into its matching form field.");
-assert.match(main, /reportCommitPatientStep\(\);return;/, "The spoken next command commits the current patient field and advances.");
+assert.match(main, /reportCommitPatientStep\(heard,isConfirm\);return;/, "Patient speech is routed to the current field or the spoken confirmation gate.");
 assert.match(main, /پزشک می‌تواند دستی اصلاح کند/, "The clinician is told that each inserted value remains manually editable.");
+
+assert.match(html, /<input id="reportDictation" type="text"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
+assert.doesNotMatch(html, /<textarea id="reportDictation"/, "The large general report textarea is removed.");
+assert.match(html, /\.report-transcript-preview\{display:none!important\}/, "The large transcript preview box is hidden from the dialogue UI.");
+assert.match(main, /let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false/, "Patient intake tracks a separate physician-confirmation state.");
+assert.match(main, /if\(reportPatientAwaitingConfirmation\)[\s\S]*?reportPatientStepIndex\+\+/, "The patient interview advances only after the current value is confirmed.");
+assert.match(main, /پاسخ بلافاصله در کادر مخصوص خودش قرار گرفت[\s\S]*?تأیید می‌شود/, "Each patient answer is immediately inserted and then awaits spoken confirmation.");
+assert.match(main, /هنوز مقداری برای تأیید ثبت نشده است/, "A confirmation phrase cannot be mistaken for a patient field value.");
+assert.match(main, /const isConfirm=\/\(تأیید می.?شود\|تایید می.?شود/, "The phrase 'تأیید می‌شود' is recognized as the step-advance command.");
