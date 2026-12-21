@@ -615,3 +615,8 @@ assert.match(html, /@media\(max-width:650px\)\{\.report-fields\{grid-template-co
 assert.match(html, /\.report-checks\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, "Mobile indication and risk checkboxes use a balanced two-column grid.");
 assert.match(html, /\.report-field input,\.report-field select\{width:100%;min-width:0;box-sizing:border-box\}/, "Mobile report inputs stay within their field containers.");
 
+
+assert.doesNotMatch(html, /Referral Physician|referralPhysician|پزشک ارجاع‌دهنده/, "The referral physician field is removed from the report.");
+assert.match(main, /Give the items in order, without saying any labels|اول نام و نام خانوادگی بیمار؛ دوم سن فقط به عدد؛ سوم شماره پرونده/, "Patient details are requested in a fixed order without spoken field labels.");
+assert.match(main, /const positionalKeys=\["patientName","age","fileNumber","code","cardiologist","resident"\]/, "Unlabeled patient dictation is mapped by position to the intended fields.");
+assert.doesNotMatch(main, /referralPhysician/, "The removed referral physician field is not retained in parser mappings.");
