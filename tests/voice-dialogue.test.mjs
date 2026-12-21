@@ -12,6 +12,9 @@ assert.ok(main, "Main app script exists.");
 new Function(main);
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
+assert.match(main, /ذخیره کن\|ذخیره\|سیو کن\|save\|save segments\|confirm segments/, "The segment picker accepts a spoken save command in Persian and English.");
+assert.match(main, /say “Save” or “Save segments” to confirm/, "The English segment picker explains the spoken save command.");
+assert.match(main, /بگویید «ذخیره کن» تا ثبت شوند/, "The Persian segment picker explains the spoken save command.");
 
 const interpretStart = main.indexOf("function interpretAnswer");
 const interpretEnd = main.indexOf("\n  function ", interpretStart + 10);
