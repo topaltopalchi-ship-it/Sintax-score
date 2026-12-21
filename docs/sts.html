@@ -56,7 +56,7 @@ button,.button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-w
 <section class="card">
 <h2>4. English voice input</h2>
 <p class="muted">Use the microphone to dictate notes in English. Speech recognition depends on browser and device support and may require an internet connection.</p>
-<div class="voicebox"><div class="actions"><button type="button" id="start">Start listening</button><button type="button" class="secondary" id="stop">Stop</button><button type="button" class="secondary" id="speak">Read prompt aloud</button></div><div class="status" id="status" role="status" aria-live="polite">Ready. Press Start listening and speak in English.</div><div class="transcript" id="transcript" aria-live="polite"></div></div>
+<div class="voicebox"><div class="actions"><button type="button" id="startInterview">Start voice interview</button><button type="button" class="secondary" id="start">Start / resume listening</button><button type="button" class="secondary" id="stop">Stop</button><button type="button" class="secondary" id="speak">Read current question</button></div><div class="actions" style="margin-top:8px"><button type="button" id="confirmAnswer" disabled>Confirm answer</button><button type="button" class="secondary" id="repeatQuestion">Repeat question</button><button type="button" class="secondary" id="skipQuestion">Skip question</button></div><div class="muted" id="interviewProgress">Voice interview not started.</div><div class="voicebox" id="candidateBox" hidden><strong>Proposed answer:</strong><div id="candidateText"></div><span class="muted">Say “confirm” or tap Confirm answer to put this value into the form.</span></div><div class="status" id="status" role="status" aria-live="polite">Ready. Press Start listening and speak in English.</div><div class="transcript" id="transcript" aria-live="polite"></div></div>
 <label for="notes" style="display:block;color:var(--muted);font-size:12px;margin:12px 0 4px">Clinician notes (English)</label><textarea id="notes" rows="4" placeholder="Enter additional clinical notes here..."></textarea>
 </section>
 <section class="card">
@@ -70,16 +70,54 @@ button,.button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-w
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-let recognition=null;
+let recognition=null,active=false,index=0,candidate=null,mode="notes";
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){recognition=new SR();recognition.lang="en-US";recognition.continuous=true;recognition.interimResults=true;
-recognition.onresult=e=>{let parts=[];for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]&&e.results[i][0].transcript;if(t&&e.results[i].isFinal)parts.push(t.trim());}if(parts.length){const value=parts.join(" ");$("transcript").textContent+=($("transcript").textContent?" ":"")+value;$("notes").value+=($("notes").value?" ":"")+value;}};
-recognition.onerror=e=>$("status").textContent="Speech recognition error: "+e.error;
-recognition.onend=()=>{$("status").textContent="Listening stopped.";};
-}else{$("start").disabled=true;$("status").textContent="Speech recognition is not supported in this browser. You can type notes in English.";}
-$("start").addEventListener("click",()=>{if(recognition){try{recognition.start();$("status").textContent="Listening in English...";}catch(e){$("status").textContent="Microphone is already active or unavailable.";}}});
-$("stop").addEventListener("click",()=>{if(recognition)recognition.stop();});
-$("speak").addEventListener("click",()=>{if("speechSynthesis" in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("Please select the planned procedure, then complete the patient information and relevant clinical history. Review all entries before proceeding.");u.lang="en-US";speechSynthesis.speak(u);}else $("status").textContent="Speech output is not supported in this browser.";});
+const questions=[
+["procedure","Planned procedure","What is the planned cardiac surgery procedure? Say isolated CABG, isolated valve surgery, CABG plus valve surgery, other cardiac surgery, or not yet determined."],
+["urgency","Surgical urgency","What is the surgical urgency? Say elective, urgent, emergent, salvage, or not yet determined."],
+["age","Age","What is the patient's age in years?"],
+["sex","Sex","What sex is recorded for the model? Say female, male, or not documented."],
+["height","Height","What is the patient's height in centimeters?"],
+["weight","Weight","What is the patient's weight in kilograms?"],
+["diabetes","Diabetes status","What is the diabetes status? Say no, diet controlled, oral medication, insulin, or unknown."],
+["renal","Renal function","What is the renal status? Say no known renal disease, chronic renal impairment, on dialysis, or unknown."],
+["lung","Chronic lung disease","What is the chronic lung disease severity? Say none, mild, moderate, severe, or unknown."],
+["vascular","Vascular disease","Is peripheral or cerebrovascular disease present? Say yes, no, or unknown."],
+["heartfailure","Heart failure","Is heart failure present? Say yes, no, or unknown."],
+["ef","Ejection fraction","What is the left ventricular ejection fraction in percent?"],
+["mi","Recent myocardial infarction","Has there been a recent myocardial infarction? Say yes, no, or unknown."],
+["shock","Cardiogenic shock","Is cardiogenic shock present? Say yes, no, or unknown."]
+];
+const norm=v=>String(v||"").toLowerCase().normalize("NFKC").replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();
+function status(v){$("status").textContent=v;}
+function speak(v,done){if(!("speechSynthesis"in window)){if(done)done();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang="en-US";u.onend=()=>{if(done)done();};speechSynthesis.speak(u);}
+function listen(m){if(!recognition){status("Speech recognition is not supported. Use the form controls.");return;}mode=m||mode;try{recognition.start();status(mode==="interview"?"Listening for the current STS answer in English…":"Listening for English notes…");}catch(e){status("Microphone is already active or unavailable. Tap Start / resume listening.");}}
+function ask(){if(!active)return;if(index>=questions.length){active=false;$("interviewProgress").textContent="Interview complete. Review every field in the medical record.";$("candidateBox").hidden=true;status("All interview questions have been asked. Please review the entries.");speak("The voice interview is complete. Please review every answer.");return;}candidate=null;$("candidateBox").hidden=true;$("confirmAnswer").disabled=true;const q=questions[index];$("interviewProgress").textContent="Question "+(index+1)+" of "+questions.length+": "+q[1];speak(q[2],()=>listen("interview"));}
+function parse(q,raw){const txt=norm(raw),el=$(q[0]);if(el.tagName==="SELECT"){const opts=[...el.options].filter(o=>o.value);let found=opts.filter(o=>norm(o.text)===txt||norm(o.value)===txt);if(found.length===1)return found[0].value;
+const patterns={
+procedure:[["Isolated CABG",/\bcabg\b/],["Isolated valve surgery",/\bvalve\b/],["CABG plus valve surgery",/cabg.*valve|valve.*cabg/],["Other cardiac surgery",/\bother\b/],["Not yet determined",/not yet determined|undetermined|unknown/]],
+urgency:[["Elective",/elective/],["Urgent",/urgent/],["Emergent",/emergent|emergency/],["Salvage",/salvage/],["Not yet determined",/not yet determined|unknown/]],
+sex:[["Female",/female|woman/],["Male",/male|man/],["Not documented",/not documented|unknown/]],
+diabetes:[["No",/^no$/],["Yes — diet controlled",/diet controlled/],["Yes — oral medication",/oral medication|oral agents|tablets/],["Yes — insulin",/insulin/],["Unknown",/unknown/]],
+renal:[["No known renal disease",/no known renal disease|no kidney disease/],["Chronic renal impairment",/chronic renal|renal impairment|chronic kidney/],["On dialysis",/dialysis/],["Unknown",/unknown/]],
+lung:[["None",/^none$|no lung disease/],["Mild",/^mild$/],["Moderate",/^moderate$/],["Severe",/^severe$/],["Unknown",/^unknown$/]],
+vascular:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
+heartfailure:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
+mi:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
+shock:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]]
+};
+const hits=(patterns[q[0]]||[]).filter(([v,re])=>re.test(txt));if(hits.length===1){const op=opts.find(o=>o.text===hits[0][0]);if(op)return op.value;}return null;}
+const m=txt.match(/\d+(?:\.\d+)?/);if(!m)return null;const n=Number(m[0]);if(q[0]==="age"&&(n<0||n>120))return null;if(q[0]==="ef"&&(n<0||n>100))return null;if(["height","weight"].includes(q[0])&&n<=0)return null;return String(n);}
+function propose(raw){const q=questions[index],value=parse(q,raw);if(value===null){status("I could not confidently match that answer to "+q[1]+". Please repeat the answer.");speak("I could not confidently identify that answer. Please repeat.");return;}candidate={id:q[0],value};const el=$(q[0]);const shown=el.tagName==="SELECT"?(el.querySelector('option[value="'+CSS.escape(value)+'"]')?.textContent||value):value;$("candidateText").textContent=q[1]+": "+shown;$("candidateBox").hidden=false;$("confirmAnswer").disabled=false;status("Proposed answer ready. Say confirm or tap Confirm answer.");speak("I heard "+shown+". Say confirm to save this answer, or say repeat.");}
+function commit(){if(!candidate)return;$(candidate.id).value=candidate.value;candidate=null;$("candidateBox").hidden=true;$("confirmAnswer").disabled=true;index++;ask();}
+if(SR){recognition=new SR();recognition.lang="en-US";recognition.continuous=true;recognition.interimResults=false;recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const heard=e.results[i][0]?.transcript?.trim();if(!heard)continue;if(mode==="interview"&&active){const cmd=norm(heard);if(candidate&&/^(confirm|yes confirm|save|accept)$/.test(cmd)){commit();continue;}if(/^(repeat|repeat question|say again)$/.test(cmd)){ask();continue;}if(/^(skip|skip question)$/.test(cmd)){candidate=null;index++;ask();continue;}if(candidate){status("Please say confirm, repeat, or skip.");continue;}propose(heard);}else{$("transcript").textContent+=($("transcript").textContent?" ":"")+heard;$("notes").value+=($("notes").value?" ":"")+heard;}}};recognition.onerror=e=>status("Speech recognition error: "+e.error);recognition.onend=()=>{if(active&&mode==="interview"&&!candidate)status("Listening paused. Tap Start / resume listening to answer.");else if(!active)status("Listening stopped.");};}else{$("start").disabled=true;status("Speech recognition is not supported in this browser. You can still complete the form manually.");}
+$("startInterview").addEventListener("click",()=>{if(!recognition){status("Speech recognition is unavailable in this browser.");return;}active=true;index=0;candidate=null;ask();});
+$("start").addEventListener("click",()=>listen(active?"interview":"notes"));
+$("stop").addEventListener("click",()=>{if(recognition)recognition.stop();status("Listening stopped.");});
+$("speak").addEventListener("click",()=>{if(active&&questions[index])speak(questions[index][2]);else speak("Please select the planned procedure, then complete the patient information and relevant clinical history.");});
+$("confirmAnswer").addEventListener("click",commit);
+$("repeatQuestion").addEventListener("click",()=>{if(active)ask();else speak("Please select the planned procedure, then complete the patient information and relevant clinical history.");});
+$("skipQuestion").addEventListener("click",()=>{if(active){candidate=null;index++;ask();}});
 $("review").addEventListener("click",()=>{const fields=[["Procedure","procedure"],["Urgency","urgency"],["Age","age"],["Sex","sex"],["Height","height"],["Weight","weight"],["Diabetes","diabetes"],["Renal status","renal"],["Lung disease","lung"],["Vascular disease","vascular"],["Heart failure","heartfailure"],["Ejection fraction","ef"],["Recent MI","mi"],["Cardiogenic shock","shock"]];const filled=fields.filter(([label,id])=>$(id).value.trim());$("reviewOutput").textContent=filled.length+" fields entered. Please verify each value in the medical record. No STS risk estimate has been calculated.";});
 })();
 </script>
