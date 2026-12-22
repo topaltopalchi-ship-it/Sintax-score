@@ -2228,6 +2228,53 @@
     sessionActive=true;answers={};questions=[];questionIndex=-1;renderQuestion(null);reportStart();status("گزارش آنژیوگرافی فعال شد؛ پاسخ‌ها را صوتی یا متنی وارد کنید.");
   }
 
+  // Live preview writes unstable interim recognition into the active form field only.
+  // The previous committed value is retained and restored before final-result routing.
+  let reportLivePreviewTarget=null;
+  function reportClearLivePreview(){
+    if(!reportLivePreviewTarget)return;
+    const {input,previous}=reportLivePreviewTarget;
+    if(input && input.isConnected){input.value=previous;input.dispatchEvent(new Event("input",{bubbles:true}));}
+    reportLivePreviewTarget=null;
+  }
+  function reportShowLivePreview(raw){
+    if(!reportActive || !raw)return;
+    let input=null,preview=String(raw).trim();
+    if(reportCorrectionPending?.input){input=reportCorrectionPending.input;}
+    else if(reportPciPending){
+      const step=reportPciSteps[reportPciPending.index];
+      input=step?reportPciPending.row?.querySelector('[data-pci="'+step.key+'"]'):null;
+    }else if(reportDetailPending){
+      const field=reportDetailPending.fields[0];
+      input=field?document.querySelector('[data-vessel="'+reportDetailPending.index+field.suffix+'"]'):null;
+    }else if(reportSections[reportSectionIndex]?.key==="patient" && reportPatientStarted){
+      const step=reportPatientSteps[reportPatientStepIndex];
+      input=step?document.querySelector('[data-report="'+step.key+'"]'):null;
+      const buffer=step?.key==="patientName"?reportPatientNameBuffer:reportPatientStepBuffer;
+      if(buffer)preview=buffer+" "+preview;
+    }else{
+      return; // Do not preview free-form speech or toggle clinical checkboxes.
+    }
+    if(!input || !input.isConnected)return;
+    if(reportLivePreviewTarget?.input!==input){
+      reportClearLivePreview();
+      reportLivePreviewTarget={input,previous:input.value};
+    }
+    let display=preview;
+    if(input.dataset.report==="code")display=reportNormalizeDigits(preview).replace(/\\D/g,"").slice(0,6);
+    else if(input.dataset.report==="fileNumber"){
+      const digits=reportNormalizeDigits(preview).replace(/\\D/g,"");
+      display=digits.match(/.{1,2}/g)?.join(" ")||preview;
+    }else if(["date","age"].includes(input.dataset.report)){
+      display=reportNormalizeDigits(preview);
+    }
+    input.value=display;
+    if(["date","age","fileNumber","code"].includes(input.dataset.report)){
+      input.dir="ltr";input.style.direction="ltr";input.style.unicodeBidi="isolate";input.style.textAlign="left";
+    }
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    $("reportSectionStatus").textContent="در حال نوشتار زنده در خانه فعال: "+preview;
+  }
   if (!SpeechRecognition) {
     status("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ از مرورگر سازگار یا نسخه بومی برنامه استفاده کنید.");
   } else {
@@ -2263,9 +2310,13 @@
       const interim=event.results.length ? event.results[event.results.length-1] : null;
       if(interim && !interim.isFinal && interim[0] && interim[0].transcript){
         const preview=interim[0].transcript.trim();
-        if(preview) status("در حال تشخیص گفتار: «"+preview+"»");
+        if(preview && reportActive) reportShowLivePreview(preview);
+        else if(preview) status("در حال تشخیص گفتار: «"+preview+"»");
+      }else if(reportLivePreviewTarget){
+        reportClearLivePreview();
       }
       if(!finalParts.length)return;
+      reportClearLivePreview();
       // Guided SYNTAX answers are short; process the finalized recognition once.
       lastHeard=finalParts.join(" ").trim();
       // Correction is the highest-priority report command. Route it before checkbox
