@@ -384,6 +384,8 @@ assert.match(main, /function reportHandleCorrectionSpeech\(heard\)/, "The app re
 assert.match(main, /command==="اصلاح"/, "The spoken word اصلاح starts correction mode.");
 assert.match(main, /replace\(\/\[\\s‌ـ،؛.!؟\?\]\/g/, "Correction command strips whitespace and punctuation.");
 assert.match(main, /matchAll\(\/\\d\+\/g\)/, "Corrected patient ages are parsed as digits.");
+assert.match(main, /if\(nums\.length!==1\)nums=reportSpokenNumberGroups\(value\)/, "Corrected patient ages also accept spoken Persian number words.");
+assert.match(main, /reportPatientSteps\[reportPatientStepIndex\]\?\.key===target\.step\.key[\s\S]*?reportPatientStepIndex\+\+/, "Correcting the active patient field resumes at the next patient field.");
 assert.match(main, /reportCorrectionPending=reportLastCommittedField/, "Correction mode targets the last saved field rather than advancing the current question.");
 assert.match(main, /target\.input\.value=parsed\.value/, "A corrected answer replaces the value in the original field.");
 assert.match(main, /لطفاً پاسخ اصلاح‌شده را بگویید/, "The app prompts the physician to repeat the corrected answer.");
