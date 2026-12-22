@@ -700,7 +700,7 @@ assert.ok(main.includes('[data-checkgroup="risk"]')&&main.includes('reportSetSec
 assert.ok(main.includes("reportDetailPending.index+field.suffix")&&main.includes("reportSetVoiceField"), "Angiographic lesion detail fields receive a speak-now indicator.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /reportPatientStepBuffer=combined/, "Recognition fragments are combined for file number, code, and clinician names.");
-assert.match(main, /const waitMs=isName\?450:\(step\.key===\"code\"\?(codeComplete?0:450):250\)/, "Patient fields use short pauses while the six-digit code retains a adaptive short capture window.");
+assert.ok(main.includes('const waitMs=isName?450:(step.key==="code"?(codeComplete?0:450):250);'), "Patient fields use short pauses while the six-digit code retains an adaptive short capture window.");
 assert.match(main, /نرم‌افزار هیچ پرسشی مطرح نمی‌کند/, "Patient intake does not speak questions or field prompts.");
 assert.doesNotMatch(main.slice(main.indexOf("function reportSpeakPrompt"),main.indexOf("function reportCommitPatientStep")), /speakPrompt\(/, "Patient field progression does not play spoken prompts.");
 assert.match(main, /نام و نام خانوادگی اصلاح‌شده ثبت شد/, "The corrected full name replaces the original after re-listening.");
