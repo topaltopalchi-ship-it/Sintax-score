@@ -691,7 +691,7 @@ assert.match(main, /reportStart\(\);status\("گزارش آنژیوگرافی ف�
 assert.match(main, /function reportQueuePatientField\(heard\)/, "All patient fields are captured in sequence without spoken questions.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /reportPatientStepBuffer=combined/, "Recognition fragments are combined for file number, code, and clinician names.");
-assert.match(main, /const waitMs=isName\?1100:\(step\.key===\"code\"\?5200:900\)/, "Patient names and ordinary fields use short pauses while the six-digit code keeps a longer capture window.");
+assert.match(main, /const waitMs=isName\?1100:\(step\.key===\"code\"\?5200:900\)/, "Patient fields use short pauses while the six-digit code retains a longer capture window.");
 assert.match(main, /نرم‌افزار هیچ پرسشی مطرح نمی‌کند/, "Patient intake does not speak questions or field prompts.");
 assert.doesNotMatch(main.slice(main.indexOf("function reportSpeakPrompt"),main.indexOf("function reportCommitPatientStep")), /speakPrompt\(/, "Patient field progression does not play spoken prompts.");
 assert.match(main, /نام و نام خانوادگی اصلاح‌شده ثبت شد/, "The corrected full name replaces the original after re-listening.");
@@ -717,7 +717,7 @@ assert.ok(main.includes('value=groupedDigits.match(/.{1,2}/g).join(" ")'), "File
 assert.match(main, /codeDigits\.length!==6/, "Patient code must contain exactly six digits.");
 
 assert.match(main, /function reportSpokenNumberGroups\(raw\)/, "Persian number words can be converted into numeric values.");
-assert.match(main, /const waitMs=isName\?2600:\(step\.key===\"code\"\?5200:2300\)/, "Patient fields and the six-digit code have sufficient pause windows to collect split recognition results.");
+assert.match(main, /const waitMs=isName\?1100:\(step\.key===\"code\"\?5200:900\)/, "Patient fields use short pauses while the six-digit code retains a longer capture window.");
 assert.match(main, /پاسخ قبلی حفظ شد/, "Invalid patient values are retained for correction instead of being silently discarded.");
 
 assert.match(main, /function reportPersianIntegerValue\(raw\)/, "Patient code accepts a six-digit spoken Persian cardinal number.");
