@@ -388,6 +388,13 @@ assert.match(html, /data-report="age" dir="ltr" inputmode="numeric"/, "Age expli
 assert.match(html, /data-report="code" dir="ltr" inputmode="numeric"/, "Patient code explicitly uses left-to-right numeric entry.");
 
 assert.match(main, /command==="اصلاح"/, "The spoken word اصلاح starts correction mode.");
+const correctionHandlerStart=main.indexOf("function reportHandleCorrectionSpeech(heard)");
+const correctionCommandStart=main.indexOf('if(command==="اصلاح"',correctionHandlerStart);
+const correctionPendingStart=main.indexOf("if(reportCorrectionPending)",correctionHandlerStart);
+assert.ok(correctionCommandStart>=0&&correctionPendingStart>correctionCommandStart,
+  "Every repeated اصلاح command is handled before pending correction speech, so it re-arms the blue field indicator instead of being saved as field content.");
+assert.match(main.slice(correctionCommandStart,correctionPendingStart),/reportCorrectionPending=reportLastCommittedField/,
+  "Repeating اصلاح always returns to the most recently committed field.");
 assert.match(main, /replace\(\/\[\\s‌ـ،؛.!؟\?\]\/g/, "Correction command strips whitespace and punctuation.");
 assert.match(main, /matchAll\(\/\\d\+\/g\)/, "Corrected patient ages are parsed as digits.");
 assert.match(main, /if\(nums\.length!==1\)nums=reportSpokenNumberGroups\(value\)/, "Corrected patient ages also accept spoken Persian number words.");
