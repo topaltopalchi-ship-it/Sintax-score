@@ -395,8 +395,8 @@ const correctionCommandStart=main.indexOf('if(command==="اصلاح"',correction
 const correctionPendingStart=main.indexOf("if(reportCorrectionPending)",correctionHandlerStart);
 assert.ok(correctionCommandStart>=0&&correctionPendingStart>correctionCommandStart,
   "Every repeated اصلاح command is handled before pending correction speech, so it re-arms the blue field indicator instead of being saved as field content.");
-assert.match(main.slice(correctionCommandStart,correctionPendingStart),/reportCorrectionPending=reportLastCommittedField/,
-  "Repeating اصلاح always returns to the most recently committed field.");
+assert.match(main.slice(correctionCommandStart,correctionPendingStart),/reportCorrectionHistoryIndex=Math\.max\(0,reportCorrectionHistoryIndex-1\)/,
+  "Each repeated اصلاح moves one position backward through committed-field history.");
 assert.match(main, /replace\(\/\[\\s‌ـ،؛.!؟\?\]\/g/, "Correction command strips whitespace and punctuation.");
 assert.match(main, /matchAll\(\/\\d\+\/g\)/, "Corrected patient ages are parsed as digits.");
 assert.match(main, /if\(nums\.length!==1\)nums=reportSpokenNumberGroups\(value\)/, "Corrected patient ages also accept spoken Persian number words.");
@@ -770,3 +770,7 @@ assert.match(main, /کد دریافت شد: \"\+count\+\" رقم از ۶ رقم�
   "Partial code recognition keeps the field open and waits for remaining digits.");
 assert.match(main, /else combined=\(previous\+\" \"\+part\)\.trim\(\)/,
   "Code fragments from consecutive recognition results are accumulated.");
+
+assert.match(main, /const waitMs=isName\?1500:\(step\.key==="code"\?\(codeComplete\?250:900\):\(step\.key==="date"\?1200:900\)\)/, "Speech fields wait longer before committing so split names and multi-part answers can finish.");
+assert.match(main, /if\(Number\(parts\[0\]\)>=1300&&Number\(parts\[0\]\)<=1500\)\{\[year,month,day\]=parts\.map\(Number\);\}/, "Dates are accepted in year-month-day order as well as day-month-year order.");
+assert.match(main, /تاریخ ناقص است؛ روز، ماه و سال هر سه لازم‌اند/, "A partial date is not committed as a complete date.");
