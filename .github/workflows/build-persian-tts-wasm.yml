@@ -1,0 +1,11 @@
+name: Retired Mana TTS build (disabled)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  retired:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain retirement
+        run: echo "The Mana/Sherpa TTS build has been retired. The site now uses the standalone Parisa browser model.";

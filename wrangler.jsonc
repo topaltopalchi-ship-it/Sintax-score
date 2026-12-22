@@ -4,7 +4,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-18",
   "assets": {
-    "directory": "./public",
+    "directory": "./docs",
     "binding": "ASSETS"
   }
 }

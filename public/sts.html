@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b33">
+<title>STS Cardiac Surgery Risk Assessment | Cardio Voice</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111e32;--line:#263b57;--text:#edf5ff;--muted:#9db0c8;--teal:#42d6c3;--warn:#f5c66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -20%,#18385a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.65 Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:20px 14px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#42d6c3,#3984d8);display:grid;place-items:center;color:#061421;font-size:23px;font-weight:bold}
+h1{font-size:21px;margin:0}.muted{color:var(--muted);font-size:12px}.tag{border:1px solid #31516a;border-radius:999px;padding:5px 10px;color:var(--teal);font-size:11px}
+.card{background:linear-gradient(150deg,rgba(23,39,64,.96),rgba(14,27,45,.96));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}.card h2{font-size:16px;margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}input,select,textarea{width:100%;background:#0b1728;border:1px solid #304762;border-radius:10px;color:var(--text);padding:10px;font:inherit;min-width:0}
+button,.button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:bold;cursor:pointer;background:var(--teal);color:#06201f;text-decoration:none;display:inline-block}.secondary{background:#203b59;color:var(--text);border:1px solid #365573}.actions{display:flex;flex-wrap:wrap;gap:8px}.notice{border-left:3px solid var(--warn);padding:9px 12px;background:#30281766;color:#f4d99e;font-size:12px;border-radius:7px}.status{font-size:12px;color:var(--teal);min-height:22px;margin-top:8px}.voicebox{background:#0b1728;border:1px solid #365573;border-radius:12px;padding:12px}.transcript{white-space:pre-wrap;min-height:65px;color:var(--text);font-size:13px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.card{padding:13px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><div class="logo">+</div><div><h1>STS Cardiac Surgery Risk Assessment</h1><div class="muted">Cardio Voice · English module prototype</div></div></div><span class="tag">ENGLISH</span></header>
+<section class="card">
+<h2>About this module</h2>
+<p>This is an English-language intake prototype for collecting information relevant to a cardiac surgery risk assessment. It does not calculate or predict an STS risk score.</p>
+<div class="notice"><strong>Clinical safety:</strong> Do not use this prototype to make treatment decisions. An official STS estimate requires the correct procedure-specific model, current model version, complete validated inputs, and an authorized calculation pathway. No risk percentage is generated here.</div>
+</section>
+<section class="card">
+<h2>1. Planned procedure</h2>
+<div class="grid">
+<div class="field"><label for="procedure">Procedure category</label><select id="procedure"><option value="">Select procedure</option><option>Isolated CABG</option><option>Isolated valve surgery</option><option>CABG plus valve surgery</option><option>Other cardiac surgery</option><option>Not yet determined</option></select></div>
+<div class="field"><label for="urgency">Surgical urgency</label><select id="urgency"><option value="">Select urgency</option><option>Elective</option><option>Urgent</option><option>Emergent</option><option>Salvage</option><option>Not yet determined</option></select></div>
+</div>
+</section>
+<section class="card">
+<h2>2. Patient information</h2>
+<div class="grid">
+<div class="field"><label for="age">Age (years)</label><input id="age" type="number" min="0" max="120" inputmode="numeric"></div>
+<div class="field"><label for="sex">Sex recorded for the model</label><select id="sex"><option value="">Select</option><option>Female</option><option>Male</option><option>Not documented</option></select></div>
+<div class="field"><label for="height">Height (cm)</label><input id="height" type="number" min="0" step="0.1"></div>
+<div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min="0" step="0.1"></div>
+</div>
+</section>
+<section class="card">
+<h2>3. Relevant clinical history</h2>
+<div class="grid">
+<div class="field"><label for="diabetes">Diabetes status</label><select id="diabetes"><option value="">Select</option><option>No</option><option>Yes — diet controlled</option><option>Yes — oral medication</option><option>Yes — insulin</option><option>Unknown</option></select></div>
+<div class="field"><label for="renal">Renal function / dialysis</label><select id="renal"><option value="">Select</option><option>No known renal disease</option><option>Chronic renal impairment</option><option>On dialysis</option><option>Unknown</option></select></div>
+<div class="field"><label for="lung">Chronic lung disease</label><select id="lung"><option value="">Select</option><option>None</option><option>Mild</option><option>Moderate</option><option>Severe</option><option>Unknown</option></select></div>
+<div class="field"><label for="vascular">Peripheral or cerebrovascular disease</label><select id="vascular"><option value="">Select</option><option>No</option><option>Yes</option><option>Unknown</option></select></div>
+<div class="field"><label for="heartfailure">Heart failure status</label><select id="heartfailure"><option value="">Select</option><option>No</option><option>Yes</option><option>Unknown</option></select></div>
+<div class="field"><label for="ef">Left ventricular ejection fraction (%)</label><input id="ef" type="number" min="0" max="100" step="1"></div>
+<div class="field"><label for="mi">Recent myocardial infarction</label><select id="mi"><option value="">Select</option><option>No</option><option>Yes</option><option>Unknown</option></select></div>
+<div class="field"><label for="shock">Cardiogenic shock</label><select id="shock"><option value="">Select</option><option>No</option><option>Yes</option><option>Unknown</option></select></div>
+</div>
+<p class="muted">These are preliminary intake fields only, not a complete STS data dictionary. Additional procedure-specific and model-required variables must be added after the exact STS model is selected.</p>
+</section>
+<section class="card">
+<h2>4. English voice input</h2>
+<p class="muted">Use the microphone to dictate notes in English. Speech recognition depends on browser and device support and may require an internet connection.</p>
+<div class="voicebox"><div class="actions"><button type="button" id="startInterview">Start voice interview</button><button type="button" class="secondary" id="start">Start / resume listening</button><button type="button" class="secondary" id="stop">Stop</button><button type="button" class="secondary" id="speak">Read current question</button></div><div class="actions" style="margin-top:8px"><button type="button" class="secondary" id="repeatQuestion">Repeat question</button><button type="button" class="secondary" id="skipQuestion">Skip question</button></div><div class="muted" id="interviewProgress">Voice interview not started.</div><div class="status" id="status" role="status" aria-live="polite">Ready. Press Start listening and speak in English.</div><div class="transcript" id="transcript" aria-live="polite"></div></div>
+<label for="notes" style="display:block;color:var(--muted);font-size:12px;margin:12px 0 4px">Clinician notes (English)</label><textarea id="notes" rows="4" placeholder="Enter additional clinical notes here..."></textarea>
+</section>
+<section class="card">
+<h2>5. Review and next steps</h2>
+<p>Review every field against the medical record. This prototype stores entries only in the current page and does not submit patient data to a server.</p>
+<div class="actions"><button type="button" id="completeAssessment">Check all answers &amp; finish assessment</button><button type="button" class="secondary" id="review">Review entered information</button><a class="button secondary" href="./index.html">Return to Cardio Voice</a></div>
+<div id="completionStatus" class="status" role="status" aria-live="polite">Assessment not yet marked complete.</div>
+<div id="reviewOutput" class="status" aria-live="polite"></div>
+</section>
+<footer class="muted" style="text-align:center">Prototype only · No validated STS calculation · Clinician review required</footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let recognition=null,active=false,index=0,candidate=null,mode="notes";
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const questions=[
+["procedure","Planned procedure","What is the planned cardiac surgery procedure? Say isolated coronary artery bypass grafting (CABG), isolated valve surgery, CABG plus valve surgery, other cardiac surgery, or not yet determined."],
+["urgency","Surgical urgency","What is the surgical urgency? Say elective, urgent, emergent, salvage, or not yet determined."],
+["age","Age","What is the patient's age in years?"],
+["sex","Sex","What sex is recorded for the model? Say female, male, or not documented."],
+["height","Height","What is the patient's height in centimeters?"],
+["weight","Weight","What is the patient's weight in kilograms?"],
+["diabetes","Diabetes status","What is the diabetes status? Say no, diet controlled, oral medication, insulin, or unknown."],
+["renal","Renal function","What is the renal status? Say no known renal disease, chronic renal impairment, on dialysis, or unknown."],
+["lung","Chronic lung disease","What is the chronic lung disease severity? Say none, mild, moderate, severe, or unknown."],
+["vascular","Vascular disease","Is peripheral or cerebrovascular disease present? Say yes, no, or unknown."],
+["heartfailure","Heart failure","Is heart failure present? Say yes, no, or unknown."],
+["ef","Ejection fraction","What is the left ventricular ejection fraction in percent?"],
+["mi","Recent myocardial infarction","Has there been a recent myocardial infarction? Say yes, no, or unknown."],
+["shock","Cardiogenic shock","Is cardiogenic shock present? Say yes, no, or unknown."]
+];
+const norm=v=>String(v||"").toLowerCase().normalize("NFKC").replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();
+function status(v){$("status").textContent=v;}
+function speak(v,done){if(!("speechSynthesis"in window)){if(done)done();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v);u.lang="en-US";u.onend=()=>{if(done)done();};speechSynthesis.speak(u);}
+function listen(m){if(!recognition){status("This browser does not support speech recognition. Please use Chrome on Android or enter the answer manually.");return;}mode=m||mode;try{recognition.start();status("Requesting microphone…");}catch(e){status("Could not start microphone ("+(e.name||"error")+"). Check browser microphone permission, then tap Start / resume listening.");}}
+function ask(){if(!active)return;if(recognition){try{recognition.stop();}catch(e){}}if(index>=questions.length){active=false;$("interviewProgress").textContent="Interview complete. Review every field in the medical record.";status("All interview questions have been asked. Please review the entries.");speak("The voice interview is complete. Please review every answer.");return;}candidate=null;const q=questions[index];$("interviewProgress").textContent="Question "+(index+1)+" of "+questions.length+": "+q[1];speak(q[2],()=>listen("interview"));}
+function parse(q,raw){const txt=norm(raw),el=$(q[0]);if(el.tagName==="SELECT"){const opts=[...el.options].filter(o=>o.value);let found=opts.filter(o=>norm(o.text)===txt||norm(o.value)===txt);if(found.length===1)return found[0].value;
+const patterns={
+procedure:[["CABG plus valve surgery",/cabg.*valve|valve.*cabg|coronary artery bypass grafting.*valve|valve.*coronary artery bypass grafting/],["Isolated CABG",/\b(isolated\s+)?cabg\b|coronary artery bypass grafting/],["Isolated valve surgery",/\b(isolated\s+)?valve\b/],["Other cardiac surgery",/\bother\b/],["Not yet determined",/not yet determined|undetermined|unknown/]],
+urgency:[["Elective",/elective/],["Urgent",/urgent/],["Emergent",/emergent|emergency/],["Salvage",/salvage/],["Not yet determined",/not yet determined|unknown/]],
+sex:[["Female",/female|woman/],["Male",/male|man/],["Not documented",/not documented|unknown/]],
+diabetes:[["No",/^no$/],["Yes — diet controlled",/diet controlled/],["Yes — oral medication",/oral medication|oral agents|tablets/],["Yes — insulin",/insulin/],["Unknown",/unknown/]],
+renal:[["No known renal disease",/no known renal disease|no kidney disease/],["Chronic renal impairment",/chronic renal|renal impairment|chronic kidney/],["On dialysis",/dialysis/],["Unknown",/unknown/]],
+lung:[["None",/^none$|no lung disease/],["Mild",/^mild$/],["Moderate",/^moderate$/],["Severe",/^severe$/],["Unknown",/^unknown$/]],
+vascular:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
+heartfailure:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
+mi:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]],
+shock:[["Yes",/^yes$|present/],["No",/^no$/],["Unknown",/^unknown$/]]
+};
+const hit=(patterns[q[0]]||[]).find(([v,re])=>re.test(txt));if(hit){const op=opts.find(o=>o.text===hit[0]);if(op)return op.value;}return null;}
+const m=txt.match(/\d+(?:\.\d+)?/);if(!m)return null;const n=Number(m[0]);if(q[0]==="age"&&(n<0||n>120))return null;if(q[0]==="ef"&&(n<0||n>100))return null;if(["height","weight"].includes(q[0])&&n<=0)return null;return String(n);}
+function propose(raw){if(recognition){try{recognition.stop();}catch(e){}}const q=questions[index],value=parse(q,raw);if(value===null){status("That answer did not match an available option for "+q[1]+". Please repeat.");speak("Please repeat your answer.",()=>listen("interview"));return;}$(q[0]).value=value;index++;status(q[1]+" saved automatically. Moving to the next question.");ask();}
+if(SR){recognition=new SR();recognition.lang="en-US";recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>status(mode==="interview"?"Microphone is active. Speak your answer now…":"Microphone is active. Speak your notes…");recognition.onnomatch=()=>{status("No clear speech was detected. Please speak again.");if(active&&mode==="interview")speak("I did not catch that. Please repeat your answer.",()=>listen("interview"));};recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const heard=e.results[i][0]?.transcript?.trim();if(!heard)continue;if(mode==="interview"&&active){const cmd=norm(heard);if(/^(repeat|repeat question|say again)$/.test(cmd)){ask();continue;}if(/^(skip|skip question)$/.test(cmd)){index++;ask();continue;}propose(heard);}else{$("transcript").textContent+=($("transcript").textContent?" ":"")+heard;$("notes").value+=($("notes").value?" ":"")+heard;}}};recognition.onerror=e=>{const messages={"not-allowed":"Microphone permission is blocked. Allow microphone access for this website in browser settings.","service-not-allowed":"The browser speech service is unavailable. Try Google Chrome with internet access.","no-speech":"No speech was detected. Tap Start / resume listening and speak after the prompt.","audio-capture":"No working microphone was found."};status(messages[e.error]||("Speech recognition error: "+e.error));};recognition.onend=()=>{if(active&&mode==="interview"&&!candidate)status("Listening paused. Tap Start / resume listening to answer.");else if(!active)status("Listening stopped.");};}else{$("start").disabled=true;status("Speech recognition is not supported in this browser. You can still complete the form manually.");}
+$("startInterview").addEventListener("click",()=>{if(!recognition){status("Speech recognition is unavailable in this browser.");return;}active=true;index=0;candidate=null;status("Starting English voice interview…");ask();});
+$("start").addEventListener("click",()=>listen(active?"interview":"notes"));
+$("stop").addEventListener("click",()=>{if(recognition)recognition.stop();status("Listening stopped.");});
+$("speak").addEventListener("click",()=>{if(active&&questions[index])speak(questions[index][2]);else speak("Please select the planned procedure, then complete the patient information and relevant clinical history.");});
+
+$("repeatQuestion").addEventListener("click",()=>{if(active)ask();else speak("Please select the planned procedure, then complete the patient information and relevant clinical history.");});
+$("skipQuestion").addEventListener("click",()=>{if(active){candidate=null;index++;ask();}});
+const fields=[["Procedure","procedure"],["Urgency","urgency"],["Age","age"],["Sex","sex"],["Height","height"],["Weight","weight"],["Diabetes","diabetes"],["Renal status","renal"],["Lung disease","lung"],["Vascular disease","vascular"],["Heart failure","heartfailure"],["Ejection fraction","ef"],["Recent MI","mi"],["Cardiogenic shock","shock"]];
+function reviewFields(){const filled=fields.filter(([label,id])=>$(id).value.trim());const missing=fields.filter(([label,id])=>!$(id).value.trim());$("reviewOutput").textContent=filled.length+" of "+fields.length+" intake fields entered. "+(missing.length?"Still missing: "+missing.map(x=>x[0]).join(", ")+". ":"All intake fields have an entry. ")+"Please verify every value against the medical record. No STS risk estimate has been calculated.";$("completionStatus").textContent=filled.length+"/"+fields.length+" fields completed.";
+}
+$("review").addEventListener("click",reviewFields);
+$("completeAssessment").addEventListener("click",()=>{const missing=fields.filter(([label,id])=>!$(id).value.trim());if(missing.length){$("completionStatus").textContent="Assessment incomplete — "+missing.length+" of "+fields.length+" fields still need an answer.";$("reviewOutput").textContent="Please complete: "+missing.map(x=>x[0]).join(", ")+". You may select Unknown / Not documented where offered, when clinically appropriate.";const first=$(missing[0][1]);first.focus();first.scrollIntoView({behavior:"smooth",block:"center"});return;}
+$("completionStatus").textContent="All 14 of 14 intake questions have an entry. Assessment marked complete for clinician review.";$("reviewOutput").textContent="Intake summary ready. Verify all 14 answers against the medical record. IMPORTANT: this prototype does not contain the validated STS calculator, so no STS risk percentage or operative mortality estimate can be produced.";});
+})();
+</script>
+</body></html>
