@@ -2077,6 +2077,28 @@
   });
   function reportHandleCorrectionSpeech(heard){
     const command=normalizeSpeech(heard).toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"");
+    if(command==="اصلاح"||command==="اصلاحکن"||command==="اصلاحشود"||command==="correct"||command==="correction"){
+      if(reportLastCommittedField){
+        reportCorrectionPending=reportLastCommittedField;
+      }else if(reportActive&&reportSections[reportSectionIndex]?.key==="patient"&&reportPatientSteps[reportPatientStepIndex]){
+        const step=reportPatientSteps[reportPatientStepIndex],input=document.querySelector('[data-report="'+step.key+'"]');
+        if(input)reportCorrectionPending={kind:"patient",input,step};
+      }else if(reportActive&&String($("reportDictation").value||"").trim()){
+        reportCorrectionPending={kind:"transcript",input:$("reportDictation")};
+      }else{
+        $("reportSectionStatus").textContent="هنوز فیلدی برای اصلاح مشخص نیست؛ ابتدا همان مورد را بیان کنید.";
+        return true;
+      }
+      reportCorrectionNameBuffer="";if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);reportCorrectionNameTimer=null;
+      $("reportDictation").value="";
+      if(reportCorrectionPending?.input){
+        reportSetVoiceField(reportCorrectionPending.input,"ready");
+        reportCorrectionPending.input.scrollIntoView?.({behavior:"smooth",block:"center"});
+      }
+      $("reportPrompt").textContent="🔵 چراغ آبی به فیلد قبلی برگشت؛ پاسخ اصلاح‌شده همان‌جا جایگزین می‌شود.";
+      $("reportSectionStatus").textContent="در حال اصلاح فیلد قبلی؛ پاسخ جدید را بیان کنید.";
+      return true;
+    }
     if(reportCorrectionPending){
       const target=reportCorrectionPending;
       if(target.kind==="checkbox"){
@@ -2154,28 +2176,6 @@
       if(target.kind==="patient"&&reportPatientSteps[reportPatientStepIndex]?.key===target.step.key){reportPatientStepBuffer="";if(reportPatientStepTimer)clearTimeout(reportPatientStepTimer);reportPatientStepTimer=null;reportPatientStepIndex++;}
       $("reportSectionStatus").textContent="پاسخ قبلی اصلاح و در همان خانه جایگزین شد.";
       if(target.kind==="patient")reportSpeakPrompt();else if(target.kind==="detail")reportAskNextDetail();else if(target.kind==="pci")reportAskPciStep();
-      return true;
-    }
-    if(command==="اصلاح"||command==="اصلاحکن"||command==="اصلاحشود"||command==="correct"||command==="correction"){
-      if(reportLastCommittedField){
-        reportCorrectionPending=reportLastCommittedField;
-      }else if(reportActive&&reportSections[reportSectionIndex]?.key==="patient"&&reportPatientSteps[reportPatientStepIndex]){
-        const step=reportPatientSteps[reportPatientStepIndex],input=document.querySelector('[data-report="'+step.key+'"]');
-        if(input)reportCorrectionPending={kind:"patient",input,step};
-      }else if(reportActive&&String($("reportDictation").value||"").trim()){
-        reportCorrectionPending={kind:"transcript",input:$("reportDictation")};
-      }else{
-        $("reportSectionStatus").textContent="هنوز فیلدی برای اصلاح مشخص نیست؛ ابتدا همان مورد را بیان کنید.";
-        return true;
-      }
-      reportCorrectionNameBuffer="";if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);reportCorrectionNameTimer=null;
-      $("reportDictation").value="";
-      if(reportCorrectionPending?.input){
-        reportSetVoiceField(reportCorrectionPending.input,"ready");
-        reportCorrectionPending.input.scrollIntoView?.({behavior:"smooth",block:"center"});
-      }
-      $("reportPrompt").textContent="🔵 چراغ آبی به فیلد قبلی برگشت؛ پاسخ اصلاح‌شده همان‌جا جایگزین می‌شود.";
-      $("reportSectionStatus").textContent="در حال اصلاح فیلد قبلی؛ پاسخ جدید را بیان کنید.";
       return true;
     }
     return false;
