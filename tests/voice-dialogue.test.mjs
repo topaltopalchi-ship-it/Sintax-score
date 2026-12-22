@@ -14,6 +14,8 @@ assert.doesNotMatch(publicHtml, /ثبت ضایعه عروق کرونر|name="les
 const main = html.match(/<script>\s*([\s\S]*?)\s*<\/script>/)?.[1];
 assert.ok(main, "Main app script exists.");
 new Function(main);
+assert.match(main, /function reportCommitLivePreview\(\)/, "Final recognition preserves live text already visible in the patient field.");
+assert.match(main, /reportCommitLivePreview\(\)/, "Patient final results release the preview without restoring the previous field value.");
 
 assert.match(main, /key:"affectedVessels"[\s\S]*?type:"vessels"/);
 assert.match(main, /ذخیره کن\|ذخیره\|سیو کن\|save\|save segments\|confirm segments/, "The segment picker accepts a spoken save command in Persian and English.");
