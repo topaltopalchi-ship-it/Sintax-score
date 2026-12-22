@@ -687,10 +687,10 @@ assert.match(main, /const reportPatientSteps=\[([\s\S]*?)resident[\s\S]*?\]/, "P
 assert.match(main, /input\.value=String\(numbers\[0\]\)|input\.value=value/, "Each patient answer is immediately written into its matching form field.");
 assert.match(main, /reportQueuePatientField\(heard\);return;/, "Patient speech is routed directly to the current field.");
 assert.match(main, /reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false/, "Angiography detail entry tracks its active question.");
-assert.match(main, /input\.value=parsed\.value;input\.dispatchEvent\(new Event\("input",\{bubbles:true\}\)\);reportLastCommittedField=\{kind:"detail",input,suffix:field\.suffix\}/, "Each lesion detail is inserted immediately into its dedicated table cell.");
+assert.match(main, /input\.value=parsed\.value;input\.dispatchEvent\(new Event\("input",\{bubbles:true\}\)\);reportRememberCommittedField\(\{kind:"detail",input,suffix:field\.suffix\}\)/, "Each lesion detail is inserted immediately into its dedicated table cell and added to correction history.");
 assert.match(main, /reportDetailPending\.fields\.shift\(\);reportAskNextDetail\(\)/, "Lesion dialogue advances automatically after each saved answer.");
 assert.match(main, /if\(reportDetailPending\)\{reportCommitDetail\(heard\);return;\}/, "Spoken lesion answers are committed directly without a confirmation phrase.");
-assert.match(main, /reportLastCommittedField=\{kind:"detail",input,suffix:field\.suffix\}/, "The last lesion detail remains available for voice correction.");
+assert.match(main, /reportRememberCommittedField\(\{kind:"detail",input,suffix:field\.suffix\}\)/, "The last lesion detail remains available for voice correction.");
 assert.match(main, /قابل اصلاح دستی هستند/, "The clinician is told that each inserted value remains manually editable.");
 
 assert.match(html, /<input id="reportDictation" type="hidden"/, "The large multiline dictation box is replaced with a compact single-line answer field.");
