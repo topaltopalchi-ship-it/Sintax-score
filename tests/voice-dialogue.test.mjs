@@ -1,3 +1,4 @@
+// Six-digit code capture regression coverage.
 import fs from "node:fs";
 import assert from "node:assert/strict";
 
