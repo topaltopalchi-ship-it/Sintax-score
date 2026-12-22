@@ -392,7 +392,7 @@ assert.match(html, /data-report="code" dir="ltr" inputmode="numeric"/, "Patient 
 assert.match(main, /command==="اصلاح"/, "The spoken word اصلاح starts correction mode.");
 const correctionHandlerStart=main.indexOf("function reportHandleCorrectionSpeech(heard)");
 const correctionCommandStart=main.indexOf('if(command==="اصلاح"',correctionHandlerStart);
-const correctionPendingStart=main.indexOf("\\n    if(reportCorrectionPending){",correctionCommandStart);
+const correctionPendingStart=main.indexOf("\n    if(reportCorrectionPending){",correctionCommandStart);
 assert.ok(correctionCommandStart>=0&&correctionPendingStart>correctionCommandStart,
   "Every repeated اصلاح command is handled before pending correction speech, so it re-arms the blue field indicator instead of being saved as field content.");
 assert.match(main.slice(correctionCommandStart,correctionPendingStart),/reportCorrectionHistoryIndex=Math\.max\(0,reportCorrectionHistoryIndex-1\)/,
