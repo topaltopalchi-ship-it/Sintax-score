@@ -2063,8 +2063,7 @@
           if(!corrected)return;
           target.input.value=corrected;target.input.dispatchEvent(new Event("input",{bubbles:true}));
           reportCorrectionPending=null;reportLastCommittedField={kind:"transcript",input:target.input};
-          reportSectionStatusText="متن اصلاح‌شده جایگزین شد.";
-          $("reportSectionStatus").textContent=reportSectionStatusText;
+          $("reportSectionStatus").textContent="متن اصلاح‌شده جایگزین شد.";
         },1000);
         $("reportSectionStatus").textContent="متن اصلاح‌شده را بگویید؛ پس از مکث کوتاه جایگزین می‌شود.";
         return true;
