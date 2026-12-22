@@ -70,6 +70,7 @@
 .report-table input,.report-table select{width:100%;min-width:0;border:0;border-radius:0;padding:3px 2px;background:#fff;color:#17212b;font:10px Arial;text-align:center}
 .report-lower{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.report-notes textarea{width:100%;min-height:55px;background:#fff;color:#17212b;border:1px solid #b8c0c8;border-radius:2px;font:11px Arial;padding:6px}
 .report-dialogue{direction:rtl;background:#101e31;color:#edf5ff;border:1px solid #365573;border-radius:12px;padding:12px;margin:12px 0}
+.report-field.report-voice-ready,.report-field:has(input.report-voice-ready){border:2px solid #1688ff;border-radius:8px;background:#e8f3ff;box-shadow:0 0 0 3px rgba(22,136,255,.18);animation:reportVoicePulse 1.4s ease-in-out infinite}.report-field.report-voice-processing,.report-field:has(input.report-voice-processing){border:2px solid #e04444;border-radius:8px;background:#fff0f0;box-shadow:0 0 0 3px rgba(224,68,68,.16)}.report-voice-ready{outline:2px solid #1688ff!important;outline-offset:1px}.report-voice-processing{outline:2px solid #e04444!important;outline-offset:1px}@keyframes reportVoicePulse{50%{box-shadow:0 0 0 6px rgba(22,136,255,.08)}}
 .report-dialogue #reportDictation{min-height:0;height:44px;padding:8px 11px}.report-dialogue .btn{margin:3px}report-section-status{font-size:12px;color:#42d6c3}.report-review{border:1px solid #6b8298;border-radius:8px;padding:10px;margin-top:8px;color:#e5edf7}.report-review button{margin:4px}.report-review-item{padding:7px;border-bottom:1px solid #365573}
 .report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .report-ptca{margin-top:8px;border:1px solid #9aa8b7;padding:8px;background:#fff;color:#17212b}.report-ptca table{width:100%;border-collapse:collapse;font:10px Arial}.report-ptca th,.report-ptca td{border:1px solid #aeb8c2;padding:3px;text-align:center}.report-ptca input,.report-ptca select{width:100%;min-width:65px;box-sizing:border-box;font:10px Arial;padding:4px;border:1px solid #c5cbd1}.report-ptca .ptca-row-remove{font-size:10px;padding:4px}.report-ptca-note{font-size:11px;margin:6px 0;color:#475569}.report-ptca-actions{margin:6px 0}.report-ptca-placeholder{display:none}
@@ -1038,7 +1039,7 @@
   // Repeated same-segment lesions are review-only and never enter the single-value score form.
   let reportMultiLesionRecords=[], reportMultiLesionSequence=0;
   let reportFinalApproved=false;
-  function reportAskNextDetail(){if(!reportDetailPending)return;const field=reportDetailPending.fields[0];if(!field){const name=reportDetailPending.name;reportDetailPending=null;reportDetailBuffer="";$("reportSectionStatus").textContent="پاسخ‌های تکمیلی برای "+name+" ثبت شدند؛ همه خانه‌ها قابل اصلاح دستی هستند؛ لطفاً جدول را بازبینی کنید.";$("reportPrompt").textContent="پاسخ‌های تکمیلی ثبت شد؛ جدول را بازبینی کنید.";speakPrompt("پاسخ‌های تکمیلی ثبت شد. لطفاً جدول را بازبینی کنید.");return;}$("reportDictation").value="";reportDetailBuffer="";const question="برای "+reportDetailPending.name+"، "+field.label+" را اعلام کنید.";$("reportPrompt").textContent=question;$("reportSectionStatus").textContent="پاسخ را بگویید؛ مقدار ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود.";speakPrompt(question);}
+  function reportAskNextDetail(){if(!reportDetailPending)return;const field=reportDetailPending.fields[0];if(!field){const name=reportDetailPending.name;reportDetailPending=null;reportDetailBuffer="";$("reportSectionStatus").textContent="پاسخ‌های تکمیلی برای "+name+" ثبت شدند؛ همه خانه‌ها قابل اصلاح دستی هستند؛ لطفاً جدول را بازبینی کنید.";$("reportPrompt").textContent="پاسخ‌های تکمیلی ثبت شد؛ جدول را بازبینی کنید.";speakPrompt("پاسخ‌های تکمیلی ثبت شد. لطفاً جدول را بازبینی کنید.");return;}$("reportDictation").value="";reportDetailBuffer="";reportSetVoiceField(document.querySelector('[data-vessel="'+reportDetailPending.index+field.suffix+'"]'),"ready");const question="🔵 چراغ آبی: برای "+reportDetailPending.name+"، "+field.label+" را بگویید.";$("reportPrompt").textContent=question;$("reportSectionStatus").textContent="پاسخ را بگویید؛ مقدار ثبت می‌شود و سؤال بعدی خودکار پرسیده می‌شود.";speakPrompt(question);}
   function reportParseDetailValue(raw,suffix){
     const value=String(raw||"").trim();
     if(!value)return {ok:false,reason:"پاسخ خالی است؛ لطفاً پاسخ دهید یا «نامشخص» بگویید."};
@@ -1079,6 +1080,7 @@
   function reportQueuePatientField(heard){
     const part=String(heard||"").trim();if(!part)return;
     const step=reportPatientSteps[reportPatientStepIndex];if(!step)return;
+    reportSetVoiceField(document.querySelector('[data-report="'+step.key+'"]'),"processing");
     const isName=step.key==="patientName";
     const previous=isName?reportPatientNameBuffer:reportPatientStepBuffer;
     const normalizeChunk=value=>normalizeSpeech(String(value||"")).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[،؛.!؟?,]/g," ").replace(/\s+/g," ").trim();
@@ -1133,11 +1135,19 @@
     },waitMs);
     if(isName)reportPatientNameTimer=nextTimer;else reportPatientStepTimer=nextTimer;
   }
+  function reportSetVoiceField(input,state){
+    document.querySelectorAll(".report-voice-ready,.report-voice-processing").forEach(node=>node.classList.remove("report-voice-ready","report-voice-processing"));
+    if(!input||!input.isConnected)return;
+    const cls=state==="processing"?"report-voice-processing":"report-voice-ready";
+    input.classList.add(cls);
+    const field=input.closest(".report-field");if(field)field.classList.add(cls);
+  }
   function reportSpeakPrompt(){
     const section=reportSections[reportSectionIndex],step=section?.key==="patient"?reportPatientSteps[reportPatientStepIndex]:null;
     const prompt=step?step.prompt:(section.enPrompt||section.prompt);
     if(step){
-      $("reportPrompt").textContent="پزشک موارد را به ترتیب در فیلدهای فرم بیان کند؛ نرم‌افزار هیچ پرسشی مطرح نمی‌کند.";
+      reportSetVoiceField(document.querySelector('[data-report="'+step.key+'"]'),"ready");
+      $("reportPrompt").textContent="🔵 چراغ آبی: اکنون همین فیلد را بگویید؛ با قرمز شدن چراغ، صحبت را متوقف کنید.";
       $("reportSectionStatus").textContent="ثبت خودکار مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ پس از مکث کافی، گفتار در خانهٔ مربوط ذخیره می‌شود. همهٔ خانه‌ها قابل اصلاح دستی هستند.";
       return;
     }
