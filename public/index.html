@@ -1152,7 +1152,10 @@
       $("reportSectionStatus").textContent="ثبت خودکار مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ پس از مکث کافی، گفتار در خانهٔ مربوط ذخیره می‌شود. همهٔ خانه‌ها قابل اصلاح دستی هستند.";
       return;
     }
-    $("reportPrompt").textContent="گفتار پزشک را ثبت کنید؛ نرم‌افزار پرسش صوتی مطرح نمی‌کند.";
+    const target=section?.target?document.querySelector('[data-report="'+section.target+'"]'):null;
+    const group=section?.key==="history"?document.querySelector('[data-checkgroup="risk"]'):null;
+    reportSetVoiceField(group||target,"ready");
+    $("reportPrompt").textContent="🔵 چراغ آبی: موارد این بخش را بیان کنید؛ پس از قرمز شدن چراغ مکث کنید. گفتار پزشک ثبت می‌شود؛ نرم‌افزار پرسش صوتی مطرح نمی‌کند.";
     $("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+section.title+" — متن گفتار ذخیره می‌شود.";
   }
   function reportCheckSpokenOptions(raw){
