@@ -671,7 +671,7 @@ assert.match(main, /const patientText=reportSections\[reportSectionIndex\].*repo
 
 assert.match(html, /data-report="fileNumber" dir="ltr" inputmode="numeric"/, "File number input explicitly uses left-to-right numeric entry.");
 assert.match(html, /data-report="fileNumber"[^}]*\}/, "File number input is present with explicit direction metadata.");
-assert.match(html, /unicode-bidi:isolate;text-align:left/, "Numeric report fields isolate left-to-right text from the RTL form.");
+assert.match(html, /unicode-bidi:isolate!important;text-align:left!important/, "Numeric report fields force left-to-right text from the RTL form.");
 
 assert.match(html, /id="reportCommitPatientStep"/, "The report provides a one-item-at-a-time patient dictation control.");
 assert.match(main, /const reportPatientSteps=\[([\s\S]*?)resident[\s\S]*?\]/, "Patient information is collected as ordered individual steps.");
