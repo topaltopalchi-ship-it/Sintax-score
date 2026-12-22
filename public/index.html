@@ -1105,7 +1105,9 @@
     const timer=isName?reportPatientNameTimer:reportPatientStepTimer;
     if(timer)clearTimeout(timer);
     // Full names can arrive in separate recognition results; allow a short joining window.
-    const waitMs=isName?1100:(step.key==="code"?5200:900);
+    const codeDigits=step.key==="code"?reportNormalizeDigits(combined).replace(/\D/g,""):"";
+    const codeComplete=step.key==="code"&&(codeDigits.length===6||!!reportPersianIntegerValue(combined));
+    const waitMs=isName?450:(step.key==="code"?(codeComplete?0:450):250);
     const nextTimer=window.setTimeout(()=>{
       const complete=(isName?reportPatientNameBuffer:reportPatientStepBuffer).trim();
       if(!complete)return;
