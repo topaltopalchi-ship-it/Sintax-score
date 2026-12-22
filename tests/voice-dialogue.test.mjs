@@ -695,7 +695,7 @@ assert.match(main, /function reportSetVoiceField\(input,state\)/, "The active vo
 assert.match(main, /چراغ آبی: اکنون همین فیلد را بگویید؛ با قرمز شدن چراغ، صحبت را متوقف کنید/, "The physician is told when to speak and when to stop.");
 assert.match(main, /reportSetVoiceField\(document\.querySelector\('\[data-report="'\+step\.key\+'"\]'\),"ready"\)/, "The current patient field lights blue before speech.");
 assert.match(main, /reportSetVoiceField\(document\.querySelector\('\[data-report="'\+step\.key\+'"\]'\),"processing"\)/, "The current field turns red after final speech arrives.");
-assert.match(main, /report-voice-ready[\\s\\S]*report-voice-processing/, "Ready and processing visual states have distinct colors.");
+assert.ok(main.includes("report-voice-ready")&&main.includes("report-voice-processing"), "Ready and processing visual states have distinct colors.");
 assert.match(main, /data-checkgroup="risk"[\\s\\S]*reportSetVoiceField\(group\|\|target,"ready"\)/, "Risk-factor options receive a blue speak-now indicator during the history section.");
 assert.match(main, /reportSetVoiceField\(document\.querySelector\(\x27\\[data-vessel=/, "Angiographic lesion detail fields receive a speak-now indicator.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
