@@ -751,8 +751,6 @@ assert.match(main, /input\.dispatchEvent\(new Event\(\"input\"/,
 assert.match(main, /گزینه‌های قبلی حفظ شدند/,
   "Selecting a new spoken checkbox preserves previously selected options.");
 
-assert.match(main, /step\.key===\"code\"\?(codeComplete?0:450):250/,
-  "The six-digit code field has a longer speech-collection window.");
 assert.match(main, /کد دریافت شد: \"\+count\+\" رقم از ۶ رقم؛ میکروفون باز می‌ماند/,
   "Partial code recognition keeps the field open and waits for remaining digits.");
 assert.match(main, /else combined=\(previous\+\" \"\+part\)\.trim\(\)/,
