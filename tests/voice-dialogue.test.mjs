@@ -401,7 +401,7 @@ assert.match(main, /replace\(\/\[\\s‌ـ،؛.!؟\?\]\/g/, "Correction command s
 assert.match(main, /matchAll\(\/\\d\+\/g\)/, "Corrected patient ages are parsed as digits.");
 assert.match(main, /if\(nums\.length!==1\)nums=reportSpokenNumberGroups\(value\)/, "Corrected patient ages also accept spoken Persian number words.");
 assert.match(main, /reportPatientSteps\[reportPatientStepIndex\]\?\.key===target\.step\.key[\s\S]*?reportPatientStepIndex\+\+/, "Correcting the active patient field resumes at the next patient field.");
-assert.match(main, /reportCorrectionPending=reportLastCommittedField/, "Correction mode targets the last saved field rather than advancing the current question.");
+assert.match(main, /reportCorrectionPending=reportCommittedFieldHistory\[reportCorrectionHistoryIndex\]\|\|reportLastCommittedField/, "Correction mode targets the selected historical field.");
 assert.match(main, /target\.input\.value=parsed\.value/, "A corrected answer replaces the value in the original field.");
 assert.match(main, /چراغ آبی به فیلد قبلی برگشت؛ پاسخ اصلاح‌شده همان‌جا جایگزین می‌شود/, "The correction prompt explains that the blue indicator returned to the previous field.");
 assert.match(main, /kind:"detail",input,suffix:field\.suffix/, "The last lesion-detail field is retained for correction.");
