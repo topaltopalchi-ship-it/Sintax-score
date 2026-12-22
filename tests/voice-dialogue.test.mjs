@@ -381,6 +381,12 @@ assert.match(main, /reportActive=false;reportModeSelected=false/,
   "Clearing the report resets the report-mode flag.");
 
 assert.match(main, /function reportHandleCorrectionSpeech\(heard\)/, "The app recognizes the physician spoken correction command.");
+assert.match(main, /if\(reportLastCommittedField\)\{\s*reportCorrectionPending=reportLastCommittedField;/, "Correction returns to the last completed field rather than the next field.");
+assert.match(main, /reportSetVoiceField\(reportCorrectionPending\.input,"ready"\)/, "Correction moves the blue indicator back to the field being corrected.");
+assert.match(html, /unicode-bidi:isolate!important;text-align:left!important/, "Numeric fields isolate left-to-right digit order inside the RTL report.");
+assert.match(html, /data-report="age" dir="ltr" inputmode="numeric"/, "Age explicitly uses left-to-right numeric entry.");
+assert.match(html, /data-report="code" dir="ltr" inputmode="numeric"/, "Patient code explicitly uses left-to-right numeric entry.");
+
 assert.match(main, /command==="اصلاح"/, "The spoken word اصلاح starts correction mode.");
 assert.match(main, /replace\(\/\[\\s‌ـ،؛.!؟\?\]\/g/, "Correction command strips whitespace and punctuation.");
 assert.match(main, /matchAll\(\/\\d\+\/g\)/, "Corrected patient ages are parsed as digits.");
