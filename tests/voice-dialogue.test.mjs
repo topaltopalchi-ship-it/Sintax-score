@@ -771,6 +771,6 @@ assert.match(main, /کد دریافت شد: \"\+count\+\" رقم از ۶ رقم�
 assert.match(main, /else combined=\(previous\+\" \"\+part\)\.trim\(\)/,
   "Code fragments from consecutive recognition results are accumulated.");
 
-assert.match(main, /const waitMs=isName\?1500:\(step\.key==="code"\?\(codeComplete\?250:900\):\(step\.key==="date"\?1200:900\)\)/, "Speech fields wait longer before committing so split names and multi-part answers can finish.");
+assert.match(main, /const waitMs=isName\?450:\(step\.key==="code"\?\(codeComplete\?0:450\):250\)/, "Patient fields use reduced pauses while preserving a short window for split names and incomplete codes.");
 assert.match(main, /if\(Number\(parts\[0\]\)>=1300&&Number\(parts\[0\]\)<=1500\)\{\[year,month,day\]=parts\.map\(Number\);\}/, "Dates are accepted in year-month-day order as well as day-month-year order.");
 assert.match(main, /تاریخ ناقص است؛ روز، ماه و سال هر سه لازم‌اند/, "A partial date is not committed as a complete date.");
