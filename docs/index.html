@@ -2100,7 +2100,8 @@
       if(target.kind==="patient"){
         const value=reportNormalizeDigits(heard).trim();
         if(target.step.key==="age"){
-          const nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));
+          let nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));
+          if(nums.length!==1)nums=reportSpokenNumberGroups(value);
           if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن اصلاح‌شده باید عدد صحیح صفر تا ۱۲۰ باشد؛ دوباره بگویید.";return true;}
           parsed={ok:true,value:String(nums[0])};
         }else if(target.step.key==="code"){
@@ -2128,6 +2129,7 @@
       target.input.dispatchEvent(new Event("input",{bubbles:true}));
       target.input.dispatchEvent(new Event("change",{bubbles:true}));
       reportCorrectionPending=null;reportLastCommittedField=target;$("reportDictation").value="";
+      if(target.kind==="patient"&&reportPatientSteps[reportPatientStepIndex]?.key===target.step.key){reportPatientStepBuffer="";if(reportPatientStepTimer)clearTimeout(reportPatientStepTimer);reportPatientStepTimer=null;reportPatientStepIndex++;}
       $("reportSectionStatus").textContent="پاسخ قبلی اصلاح و در همان خانه جایگزین شد.";
       if(target.kind==="patient")reportSpeakPrompt();else if(target.kind==="detail")reportAskNextDetail();else if(target.kind==="pci")reportAskPciStep();
       return true;
