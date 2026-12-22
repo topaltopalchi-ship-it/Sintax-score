@@ -691,7 +691,7 @@ assert.match(main, /reportStart\(\);status\("گزارش آنژیوگرافی ف�
 assert.match(main, /function reportQueuePatientField\(heard\)/, "All patient fields are captured in sequence without spoken questions.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /reportPatientStepBuffer=combined/, "Recognition fragments are combined for file number, code, and clinician names.");
-assert.match(main, /const waitMs=isName\?2600:\(step\.key===\"code\"\?5200:2300\)/, "The code field waits longer than other fields for all six digits.");
+assert.match(main, /const waitMs=isName\?1100:\(step\.key===\"code\"\?5200:900\)/, "Patient names and ordinary fields use short pauses while the six-digit code keeps a longer capture window.");
 assert.match(main, /نرم‌افزار هیچ پرسشی مطرح نمی‌کند/, "Patient intake does not speak questions or field prompts.");
 assert.doesNotMatch(main.slice(main.indexOf("function reportSpeakPrompt"),main.indexOf("function reportCommitPatientStep")), /speakPrompt\(/, "Patient field progression does not play spoken prompts.");
 assert.match(main, /نام و نام خانوادگی اصلاح‌شده ثبت شد/, "The corrected full name replaces the original after re-listening.");
