@@ -691,6 +691,11 @@ assert.doesNotMatch(html, /id="reportStart"/, "The separate start button is remo
 assert.doesNotMatch(main, /\$\("reportStart"\)\.addEventListener/, "No removed start-button handler remains.");
 assert.match(main, /reportStart\(\);status\("گزارش آنژیوگرافی فعال شد/, "Selecting angiography report automatically starts voice intake.");
 assert.match(main, /function reportQueuePatientField\(heard\)/, "All patient fields are captured in sequence without spoken questions.");
+assert.match(main, /function reportSetVoiceField\(input,state\)/, "The active voice field has an explicit visual state.");
+assert.match(main, /چراغ آبی: اکنون همین فیلد را بگویید؛ با قرمز شدن چراغ، صحبت را متوقف کنید/, "The physician is told when to speak and when to stop.");
+assert.match(main, /reportSetVoiceField\(document\.querySelector\('\[data-report="'\+step\.key\+'"\]'\),"ready"\)/, "The current patient field lights blue before speech.");
+assert.match(main, /reportSetVoiceField\(document\.querySelector\('\[data-report="'\+step\.key\+'"\]'\),"processing"\)/, "The current field turns red after final speech arrives.");
+assert.match(main, /report-voice-ready[\\s\\S]*report-voice-processing/, "Ready and processing visual states have distinct colors.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /reportPatientStepBuffer=combined/, "Recognition fragments are combined for file number, code, and clinician names.");
 assert.match(main, /const waitMs=isName\?450:\(step\.key===\"code\"\?(codeComplete?0:450):250\)/, "Patient fields use short pauses while the six-digit code retains a adaptive short capture window.");
