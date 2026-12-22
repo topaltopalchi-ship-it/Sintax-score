@@ -696,6 +696,8 @@ assert.match(main, /چراغ آبی: اکنون همین فیلد را بگوی�
 assert.match(main, /reportSetVoiceField\(document\.querySelector\('\[data-report="'\+step\.key\+'"\]'\),"ready"\)/, "The current patient field lights blue before speech.");
 assert.match(main, /reportSetVoiceField\(document\.querySelector\('\[data-report="'\+step\.key\+'"\]'\),"processing"\)/, "The current field turns red after final speech arrives.");
 assert.match(main, /report-voice-ready[\\s\\S]*report-voice-processing/, "Ready and processing visual states have distinct colors.");
+assert.match(main, /data-checkgroup="risk"[\\s\\S]*reportSetVoiceField\(group\|\|target,"ready"\)/, "Risk-factor options receive a blue speak-now indicator during the history section.");
+assert.match(main, /reportSetVoiceField\(document\.querySelector\(\x27\\[data-vessel=/, "Angiographic lesion detail fields receive a speak-now indicator.");
 assert.match(main, /reportPatientNameBuffer=combined/, "Recognition fragments are combined so first and last name are not split.");
 assert.match(main, /reportPatientStepBuffer=combined/, "Recognition fragments are combined for file number, code, and clinician names.");
 assert.match(main, /const waitMs=isName\?450:\(step\.key===\"code\"\?(codeComplete?0:450):250\)/, "Patient fields use short pauses while the six-digit code retains a adaptive short capture window.");
