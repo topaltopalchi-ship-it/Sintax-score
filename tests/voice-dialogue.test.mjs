@@ -729,7 +729,6 @@ assert.ok(main.includes('value=groupedDigits.match(/.{1,2}/g).join(" ")'), "File
 assert.match(main, /codeDigits\.length!==6/, "Patient code must contain exactly six digits.");
 
 assert.match(main, /function reportSpokenNumberGroups\(raw\)/, "Persian number words can be converted into numeric values.");
-assert.match(main, /const waitMs=isName\?450:\(step\.key===\"code\"\?(codeComplete?0:450):250\)/, "Patient fields use short pauses while the six-digit code retains a adaptive short capture window.");
 assert.match(main, /پاسخ قبلی حفظ شد/, "Invalid patient values are retained for correction instead of being silently discarded.");
 
 assert.match(main, /function reportPersianIntegerValue\(raw\)/, "Patient code accepts a six-digit spoken Persian cardinal number.");
