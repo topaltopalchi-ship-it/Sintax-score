@@ -2260,6 +2260,11 @@
     if(input && input.isConnected){input.value=previous;input.dispatchEvent(new Event("input",{bubbles:true}));}
     reportLivePreviewTarget=null;
   }
+  function reportCommitLivePreview(){
+    // Keep the visible interim text when recognition finalizes; the normal field queue
+    // will validate and commit the final transcript without restoring the previous value.
+    reportLivePreviewTarget=null;
+  }
   function reportShowLivePreview(raw){
     if(!reportActive || !raw)return;
     let input=null,preview=String(raw).trim();
@@ -2335,13 +2340,20 @@
         const preview=interim[0].transcript.trim();
         if(preview && reportActive) reportShowLivePreview(preview);
         else if(preview) status("در حال تشخیص گفتار: «"+preview+"»");
-      }else if(reportLivePreviewTarget){
+      }else if(reportLivePreviewTarget && !finalParts.length){
         reportClearLivePreview();
       }
       if(!finalParts.length)return;
-      reportClearLivePreview();
       // Guided SYNTAX answers are short; process the finalized recognition once.
       lastHeard=finalParts.join(" ").trim();
+      // Correction speech restores the old preview. Normal patient speech keeps the
+      // text already displayed in the field and only releases its preview snapshot.
+      const correctionCommand=["اصلاح","اصلاحکن","اصلاحشود","correct","correction"].includes(
+        normalizeSpeech(lastHeard).toLowerCase().replace(/[\\s‌ـ،؛.!؟?]/g,"")
+      );
+      if(reportActive && (correctionCommand || reportCorrectionPending)) reportClearLivePreview();
+      else if(reportActive&&reportPatientStarted&&reportSections[reportSectionIndex]?.key==="patient") reportCommitLivePreview();
+      else reportClearLivePreview();
       // Correction is the highest-priority report command. Route it before checkbox
       // matching or patient buffering so a correction never gets mistaken for data.
       if(reportActive&&reportHandleCorrectionSpeech(lastHeard))return;
