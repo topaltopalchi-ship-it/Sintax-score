@@ -1120,6 +1120,7 @@
         const spokenCount=reportNormalizeDigits(complete).split(/[\s،,؛]+/).filter(token=>digitWords.has(token)).length;
         const count=numeric.length===6||spoken?6:Math.min(6,Math.max(numeric.length,spokenCount));
         if(count<6){
+          reportSetVoiceField(document.querySelector('[data-report="'+step.key+'"]'),"ready");
           reportPatientRetryPending=true;
           $("reportSectionStatus").textContent="کد دریافت شد: "+count+" رقم از ۶ رقم؛ میکروفون باز می‌ماند، ادامه کد را بگویید.";
           reportPatientStepTimer=null;
@@ -1127,7 +1128,7 @@
         }
       }
       const committed=reportCommitPatientStep(complete);
-      if(!committed)reportPatientRetryPending=true;
+      if(!committed){reportPatientRetryPending=true;reportSetVoiceField(document.querySelector('[data-report="'+step.key+'"]'),"ready");}
       if(committed){reportPatientRetryPending=false;
         if(isName){reportPatientNameBuffer="";reportPatientNameTimer=null;}
         else {reportPatientStepBuffer="";reportPatientStepTimer=null;}
