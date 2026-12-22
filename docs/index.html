@@ -71,7 +71,7 @@
 .report-lower{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.report-notes textarea{width:100%;min-height:55px;background:#fff;color:#17212b;border:1px solid #b8c0c8;border-radius:2px;font:11px Arial;padding:6px}
 /* VOICE FIELD INDICATOR: corrected detail assertion */
 .report-dialogue{direction:rtl;background:#101e31;color:#edf5ff;border:1px solid #365573;border-radius:12px;padding:12px;margin:12px 0}
-.report-field.report-voice-ready,.report-field:has(input.report-voice-ready){border:2px solid #1688ff;border-radius:8px;background:#e8f3ff;box-shadow:0 0 0 3px rgba(22,136,255,.18);animation:reportVoicePulse 1.4s ease-in-out infinite}.report-field.report-voice-processing,.report-field:has(input.report-voice-processing){border:2px solid #e04444;border-radius:8px;background:#fff0f0;box-shadow:0 0 0 3px rgba(224,68,68,.16)}.report-voice-ready{outline:2px solid #1688ff!important;outline-offset:1px}.report-voice-processing{outline:2px solid #e04444!important;outline-offset:1px}@keyframes reportVoicePulse{50%{box-shadow:0 0 0 6px rgba(22,136,255,.08)}}
+.report-field.report-voice-ready,.report-field:has(input.report-voice-ready){border:2px solid #1688ff;border-radius:8px;background:#e8f3ff;box-shadow:0 0 0 3px rgba(22,136,255,.18);animation:reportVoicePulse 1.4s ease-in-out infinite}.report-field.report-voice-processing,.report-field:has(input.report-voice-processing){border:2px solid #e04444;border-radius:8px;background:#fff0f0;box-shadow:0 0 0 3px rgba(224,68,68,.16)}.report-voice-ready{outline:2px solid #1688ff!important;outline-offset:1px}.report-voice-processing{outline:2px solid #e04444!important;outline-offset:1px}.report-checks.report-voice-ready{border:2px solid #1688ff;border-radius:9px;background:#e8f3ff;box-shadow:0 0 0 3px rgba(22,136,255,.18);padding:8px}.report-checks.report-voice-processing{border:2px solid #e04444;border-radius:9px;background:#fff0f0;box-shadow:0 0 0 3px rgba(224,68,68,.16);padding:8px}@keyframes reportVoicePulse{50%{box-shadow:0 0 0 6px rgba(22,136,255,.08)}}
 .report-dialogue #reportDictation{min-height:0;height:44px;padding:8px 11px}.report-dialogue .btn{margin:3px}report-section-status{font-size:12px;color:#42d6c3}.report-review{border:1px solid #6b8298;border-radius:8px;padding:10px;margin-top:8px;color:#e5edf7}.report-review button{margin:4px}.report-review-item{padding:7px;border-bottom:1px solid #365573}
 .report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .report-ptca{margin-top:8px;border:1px solid #9aa8b7;padding:8px;background:#fff;color:#17212b}.report-ptca table{width:100%;border-collapse:collapse;font:10px Arial}.report-ptca th,.report-ptca td{border:1px solid #aeb8c2;padding:3px;text-align:center}.report-ptca input,.report-ptca select{width:100%;min-width:65px;box-sizing:border-box;font:10px Arial;padding:4px;border:1px solid #c5cbd1}.report-ptca .ptca-row-remove{font-size:10px;padding:4px}.report-ptca-note{font-size:11px;margin:6px 0;color:#475569}.report-ptca-actions{margin:6px 0}.report-ptca-placeholder{display:none}
@@ -1144,6 +1144,13 @@
     input.classList.add(cls);
     const field=input.closest(".report-field");if(field)field.classList.add(cls);
   }
+  function reportSetSectionVoiceState(state){
+    const section=reportSections[reportSectionIndex];
+    if(!section)return;
+    const group=section.key==="history"?document.querySelector('[data-checkgroup="risk"]'):section.key==="indication"?document.querySelector('[data-checkgroup="indication"]'):null;
+    const target=group||(section.target?document.querySelector('[data-report="'+section.target+'"]'):null);
+    reportSetVoiceField(target,state);
+  }
   function reportSpeakPrompt(){
     const section=reportSections[reportSectionIndex],step=section?.key==="patient"?reportPatientSteps[reportPatientStepIndex]:null;
     const prompt=step?step.prompt:(section.enPrompt||section.prompt);
@@ -1153,9 +1160,7 @@
       $("reportSectionStatus").textContent="ثبت خودکار مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ پس از مکث کافی، گفتار در خانهٔ مربوط ذخیره می‌شود. همهٔ خانه‌ها قابل اصلاح دستی هستند.";
       return;
     }
-    const target=section?.target?document.querySelector('[data-report="'+section.target+'"]'):null;
-    const group=section?.key==="history"?document.querySelector('[data-checkgroup="risk"]'):null;
-    reportSetVoiceField(group||target,"ready");
+    reportSetSectionVoiceState("ready");
     $("reportPrompt").textContent="🔵 چراغ آبی: موارد این بخش را بیان کنید؛ پس از قرمز شدن چراغ مکث کنید. گفتار پزشک ثبت می‌شود؛ نرم‌افزار پرسش صوتی مطرح نمی‌کند.";
     $("reportSectionStatus").textContent="بخش "+(reportSectionIndex+1)+" از "+reportSections.length+": "+section.title+" — متن گفتار ذخیره می‌شود.";
   }
@@ -2341,6 +2346,7 @@
       // Correction is the highest-priority report command. Route it before checkbox
       // matching or patient buffering so a correction never gets mistaken for data.
       if(reportActive&&reportHandleCorrectionSpeech(lastHeard))return;
+      if(reportActive&&reportSections[reportSectionIndex]?.key!=="patient")reportSetSectionVoiceState("processing");
       // Route spoken checkbox labels directly from finalized recognition.
       if(reportActive&&reportSections[reportSectionIndex]?.key!=="patient"&&reportCheckSpokenOptions(lastHeard)){
         return;
