@@ -63,7 +63,7 @@
 .report-topgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:8px}.report-box{border:1px solid #536171;padding:8px;min-width:0}
 .report-box h4{margin:2px 0 7px;font-size:13px}.report-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .report-field{display:flex;align-items:center;gap:5px;font-size:11px;min-width:0}.report-field span{white-space:nowrap}.report-field input,.report-field select{background:#fff;color:#17212b;border:1px solid #b8c0c8;border-radius:2px;padding:4px 5px;font:11px Arial;min-width:0}
-.report-field input{width:100%}.report-field input[data-report="date"],.report-field input[data-report="age"],.report-field input[data-report="fileNumber"],.report-field input[data-report="code"],.report-field input[data-report="ef"],.report-field input[data-report="sys"],.report-field input[data-report="dias"]{direction:ltr;unicode-bidi:isolate;text-align:left}.report-field.full{grid-column:1/-1}
+.report-field input{width:100%}.report-field input[data-report="date"],.report-field input[data-report="age"],.report-field input[data-report="fileNumber"],.report-field input[data-report="code"],.report-field input[data-report="ef"],.report-field input[data-report="sys"],.report-field input[data-report="dias"],.report-field input[inputmode="numeric"],.report-table input[inputmode="numeric"],.report-ptca input[inputmode="numeric"]{direction:ltr!important;unicode-bidi:plaintext!important;text-align:left!important}.report-field input[data-report="fileNumber"],.report-field input[data-report="code"]{font-variant-numeric:tabular-nums;letter-spacing:.04em}.report-field.full{grid-column:1/-1}
 .report-checks{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;margin:6px 0}.report-checks label{display:flex;align-items:center;gap:3px;color:#17212b;margin:0;font-size:11px}
 .report-table-wrap{overflow-x:auto;margin-top:8px}.report-table{width:100%;border-collapse:collapse;min-width:660px;font-size:10px;background:#fff;color:#17212b}
 .report-table th,.report-table td{border:1px solid #64717e;padding:3px 4px;text-align:center}.report-table th{font-weight:bold;background:#e8edf2}
@@ -2038,6 +2038,21 @@
   $("reportAddPciRow").addEventListener("click",reportAddPciRow);
   reportAddPciRow();
 
+  function reportApplyNumericDirection(){
+    document.querySelectorAll('#reportShell input, #reportShell textarea, .report-table input, .report-ptca input').forEach(input=>{
+      const key=input.getAttribute("data-report")||"";
+      if(/^(date|age|fileNumber|code|ef|sys|dias)$/.test(key)||input.inputMode==="numeric"||input.type==="number"){
+        input.dir="ltr";input.style.direction="ltr";input.style.unicodeBidi="plaintext";input.style.textAlign="left";
+      }
+    });
+  }
+  reportApplyNumericDirection();
+  document.getElementById("reportShell")?.addEventListener("input",event=>{
+    const input=event.target;
+    if(input instanceof HTMLInputElement&&(/^(date|age|fileNumber|code|ef|sys|dias)$/.test(input.getAttribute("data-report")||"")||input.inputMode==="numeric"||input.type==="number")){
+      input.dir="ltr";input.style.direction="ltr";input.style.unicodeBidi="plaintext";input.style.textAlign="left";
+    }
+  });
   function reportHandleCorrectionSpeech(heard){
     const command=normalizeSpeech(heard).toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"");
     if(reportCorrectionPending){
