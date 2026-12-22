@@ -1105,7 +1105,7 @@
     const timer=isName?reportPatientNameTimer:reportPatientStepTimer;
     if(timer)clearTimeout(timer);
     // Full names can arrive in separate recognition results; allow a short joining window.
-    const waitMs=isName?2600:(step.key==="code"?5200:2300);
+    const waitMs=isName?1100:(step.key==="code"?5200:900);
     const nextTimer=window.setTimeout(()=>{
       const complete=(isName?reportPatientNameBuffer:reportPatientStepBuffer).trim();
       if(!complete)return;
@@ -1195,6 +1195,7 @@
         input.checked=true;
         input.dispatchEvent(new Event("input",{bubbles:true}));
         input.dispatchEvent(new Event("change",{bubbles:true}));
+        reportLastCommittedField={kind:"checkbox",input,label:label||key};
         matched.push(label||key);
       }
     });
@@ -2041,6 +2042,19 @@
     const command=normalizeSpeech(heard).toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"");
     if(reportCorrectionPending){
       const target=reportCorrectionPending;
+      if(target.kind==="checkbox"){
+        target.input.checked=false;
+        target.input.dispatchEvent(new Event("input",{bubbles:true}));
+        target.input.dispatchEvent(new Event("change",{bubbles:true}));
+        reportCorrectionPending=null;
+        reportLastCommittedField=null;
+        if(reportCheckSpokenOptions(heard)){
+          $("reportSectionStatus").textContent="گزینه قبلی اصلاح شد و گزینه جایگزین تیک خورد.";
+        }else{
+          $("reportSectionStatus").textContent="تیک قبلی برداشته شد؛ گزینه درست را دوباره بگویید.";
+        }
+        return true;
+      }
       if(target.kind==="patient"&&target.step.key==="patientName"){
         reportCorrectionNameBuffer=(reportCorrectionNameBuffer+" "+String(heard||"").trim()).trim();
         if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);
@@ -2195,9 +2209,10 @@
       if(!finalParts.length)return;
       // Guided SYNTAX answers are short; process the finalized recognition once.
       lastHeard=finalParts.join(" ").trim();
-      // Route patient-form speech directly from recognition; do not let wake-word/session or TTS guards swallow a recognized name.
-      // Route spoken checkbox labels directly from finalized recognition so other
-      // dialogue guards (TTS, patient-field state, or wake-word handling) cannot swallow them.
+      // Correction is the highest-priority report command. Route it before checkbox
+      // matching or patient buffering so a correction never gets mistaken for data.
+      if(reportActive&&reportHandleCorrectionSpeech(lastHeard))return;
+      // Route spoken checkbox labels directly from finalized recognition.
       if(reportActive&&reportSections[reportSectionIndex]?.key!=="patient"&&reportCheckSpokenOptions(lastHeard)){
         return;
       }
