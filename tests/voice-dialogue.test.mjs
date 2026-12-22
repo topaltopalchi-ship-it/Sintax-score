@@ -723,7 +723,7 @@ assert.match(main, /reportPatientNameBuffer \|\| reportPatientStepBuffer/, "Reco
 assert.match(main, /پس از مکث کافی/, "The interface explains that patient fields are committed after a sufficient pause.");
 assert.match(main, /reportPatientStepIndex\+\+/, "The patient interview advances automatically after each saved answer.");
 assert.match(main, /reportPatientStepBuffer="";if\(reportPatientStepTimer\)clearTimeout/, "The next field starts with a clean capture buffer.");
-assert.match(main, /reportLastCommittedField=\{kind:"patient",input,step\}/, "The most recent patient field is retained for voice correction.");
+assert.match(main, /reportRememberCommittedField\(\{kind:"patient",input,step\}\)/, "The most recent patient field is retained for voice correction.");
 assert.match(main, /reportHandleCorrectionSpeech\(heard\)/, "The spoken correction command is intercepted before the active question handler.");
 
 assert.match(main, /reportQueuePatientField\(lastHeard\)/, "Recognized patient speech is routed directly from the microphone result into the active field.");
