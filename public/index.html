@@ -1147,36 +1147,38 @@
     const normalize=value=>normalizeSpeech(String(value||"")).toLowerCase()
       .replace(/[يى]/g,"ی").replace(/ك/g,"ک")
       .replace(/[\u064b-\u065f\u0670]/g,"").replace(/[\u200cـ]/g," ")
-      .replace(/[،؛.!؟?,:：]/g," ").replace(/\s+/g," ").trim();
+      .replace(/[،؛.!؟?,:：()\[\]{}]/g," ").replace(/[-_]+/g," ")
+      .replace(/\s+/g," ").trim();
     const heard=normalize(raw);if(!heard)return false;
     const aliases={
-      "STEMI":["stemi","s t e m i","اس تی ای ام آی","اس تی ام آی","اس تی ای ام ای","استمی","سکته قلبی با بالا رفتن اس تی"],
-      "NSTEMI":["nstemi","n s t e m i","ان اس تی ای ام آی","ان اس تی ام آی","ان استمی"],
-      "Stable Angina":["stable angina","stable angina pectoris","آنژین پایدار","انژین پایدار","آنژین ثابت"],
-      "Unstable Angina":["unstable angina","آنژین ناپایدار","انژین ناپایدار"],
-      "Positive perfusion scan":["positive perfusion scan","perfusion scan positive","اسکن پرفیوژن مثبت","پرفیوژن مثبت","اسکن مثبت پرفیوژن"],
-      "Positive ETT":["positive ett","ett positive","e t t","ای تی تی مثبت","تست ورزش مثبت","تست ورزش مثبت است","تست ورزش"],
+      "STEMI":["stemi","s t e m i","s-t-e-m-i","اس تی ای ام آی","اس تی ام آی","اس تی ای ام ای","اس تی ام ای","استمی","اس تی ای ام آی مثبت","سکته قلبی با بالا رفتن اس تی"],
+      "NSTEMI":["nstemi","n s t e m i","n-s-t-e-m-i","ان اس تی ای ام آی","ان اس تی ام آی","ان استمی","ان استمی مثبت","ان اس تی ای ام ای"],
+      "Stable Angina":["stable angina","stable angina pectoris","stable","استیبل انجاینا","استیبل آنژاینا","استیبل انژاینا","آنژین پایدار","انژین پایدار","آنژین ثابت","آنژاینا پایدار"],
+      "Unstable Angina":["unstable angina","unstable","آنستابل انجاینا","آنستبل انجاینا","آنستابل آنژاینا","آنستبل آنژاینا","آنژین ناپایدار","انژین ناپایدار","آنژاینا ناپایدار"],
+      "Positive perfusion scan":["positive perfusion scan","perfusion scan positive","positive perfusion","پازیتیو پرفیوژن اسکن","پرفیوژن اسکن مثبت","اسکن پرفیوژن مثبت","پرفیوژن مثبت","اسکن مثبت پرفیوژن","اسکن پرفیوژن"],
+      "Positive ETT":["positive ett","ett positive","e t t","ای تی تی مثبت","ای تی تی","تست ورزش مثبت","تست ورزش مثبت است","تست ورزش"],
       "Smoking":["smoking","سیگار","مصرف دخانیات","سیگاری","استعمال دخانیات"],
-      "DM":["دیابت","قند خون","diabetes","d m","دیابت دارد"],
-      "HTN":["فشار خون","پرفشاری خون","hypertension","h t n","هایپرتنشن"],
-      "HLP":["چربی خون","هایپرلیپیدمی","کلسترول بالا","hlp","dyslipidemia","دیس لیپیدمی"],
-      "Familial CAD":["سابقه خانوادگی بیماری قلبی","سابقه خانوادگی بیماری عروق کرونر","سابقه فامیلی","familial cad","family history of cad"],
+      "DM":["دیابت","قند خون","diabetes","d m","دی ام","دیابت دارد"],
+      "HTN":["فشار خون","پرفشاری خون","hypertension","h t n","اچ تی ان","هایپرتنشن"],
+      "HLP":["چربی خون","هایپرلیپیدمی","کلسترول بالا","hlp","اچ ال پی","dyslipidemia","دیس لیپیدمی"],
+      "Familial CAD":["سابقه خانوادگی بیماری قلبی","سابقه خانوادگی بیماری عروق کرونر","سابقه فامیلی","familial cad","family history of cad","فامیلیال سی ای دی"],
       "angulated":["angulated","آنژوله","زاویه دار","زاویه‌دار"]
     };
     const controls=[...document.querySelectorAll('#reportShell input[type="checkbox"]')];
-    let matched=[];
-    const containsPhrase=(phrase)=>{
+    const compact=value=>normalize(value).replace(/[^a-z0-9\u0600-\u06ff]/g,"");
+    const containsPhrase=phrase=>{
       const token=normalize(phrase);if(!token)return false;
       const padded=" "+heard+" ";
       if(padded.includes(" "+token+" "))return true;
-      // Mobile dictation often spells clinical abbreviations letter by letter (S T E M I).
-      const compact=token.replace(/\s+/g,"");
-      if(/^[a-z]{2,8}$/i.test(compact)){
-        const escaped=compact.split("").map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("\\s*");
-        if(new RegExp("(?:^|\\s)"+escaped+"(?:$|\\s)","i").test(heard))return true;
-      }
+      // Browser dictation frequently returns English abbreviations with inconsistent spaces.
+      const latin=token.replace(/[^a-z0-9]/g,"");
+      if(/^[a-z]{2,12}$/i.test(latin)&&compact(heard).includes(latin))return true;
+      // Accept Persian phonetic variants as a phrase inside a longer utterance.
+      const persian=token.replace(/\s+/g,"");
+      if(/[\u0600-\u06ff]/.test(persian)&&persian.length>=5&&compact(heard).includes(persian))return true;
       return false;
     };
+    let matched=[];
     controls.forEach(input=>{
       const key=input.getAttribute("data-report-check")||input.value||"";
       const label=input.closest("label")?.textContent?.trim()||"";
@@ -1185,7 +1187,7 @@
         if(!containsPhrase(term))return false;
         const normalizedTerm=normalize(term);
         const at=heard.indexOf(normalizedTerm);
-        const prefix=at>=0?heard.slice(Math.max(0,at-24),at):"";
+        const prefix=at>=0?heard.slice(Math.max(0,at-30),at):"";
         if(/(?:بدون|فاقد|منفی|ندارد|نمی\s*کشد|مصرف نمی|no|not|negative|absent)\s*$/.test(prefix))return false;
         return true;
       });
