@@ -2055,6 +2055,19 @@
         }
         return true;
       }
+      if(target.kind==="transcript"){
+        reportCorrectionNameBuffer=(reportCorrectionNameBuffer+" "+String(heard||"").trim()).trim();
+        if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);
+        reportCorrectionNameTimer=window.setTimeout(()=>{
+          const corrected=reportCorrectionNameBuffer.trim();reportCorrectionNameBuffer="";reportCorrectionNameTimer=null;
+          if(!corrected)return;
+          target.input.value=corrected;target.input.dispatchEvent(new Event("input",{bubbles:true}));
+          reportCorrectionPending=null;reportLastCommittedField={kind:"transcript",input:target.input};
+          $("reportSectionStatus").textContent="متن اصلاح‌شده جایگزین شد.";
+        },1000);
+        $("reportSectionStatus").textContent="متن اصلاح‌شده را بگویید؛ پس از مکث کوتاه جایگزین می‌شود.";
+        return true;
+      }
       if(target.kind==="patient"&&target.step.key==="patientName"){
         reportCorrectionNameBuffer=(reportCorrectionNameBuffer+" "+String(heard||"").trim()).trim();
         if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);
@@ -2086,8 +2099,19 @@
       return true;
     }
     if(command==="اصلاح"||command==="اصلاحکن"||command==="اصلاحشود"||command==="correct"||command==="correction"){
-      if(!reportLastCommittedField){$("reportSectionStatus").textContent="هنوز پاسخی برای اصلاح ثبت نشده است.";return true;}
-      reportCorrectionPending=reportLastCommittedField;reportCorrectionNameBuffer="";if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);reportCorrectionNameTimer=null;$("reportDictation").value="";
+      if(reportLastCommittedField){
+        reportCorrectionPending=reportLastCommittedField;
+      }else if(reportActive&&reportSections[reportSectionIndex]?.key==="patient"){
+        const step=reportPatientSteps[reportPatientStepIndex],input=step?document.querySelector('[data-report="'+step.key+'"]'):null;
+        if(input)reportCorrectionPending={kind:"patient",input,step};
+      }else if(reportActive&&String($("reportDictation").value||"").trim()){
+        reportCorrectionPending={kind:"transcript",input:$("reportDictation")};
+      }else{
+        $("reportSectionStatus").textContent="هنوز فیلدی برای اصلاح مشخص نیست؛ ابتدا همان مورد را بیان کنید.";
+        return true;
+      }
+      reportCorrectionNameBuffer="";if(reportCorrectionNameTimer)clearTimeout(reportCorrectionNameTimer);reportCorrectionNameTimer=null;
+      $("reportDictation").value="";
       $("reportPrompt").textContent="لطفاً پاسخ اصلاح‌شده را بگویید.";
       $("reportSectionStatus").textContent="در حال اصلاح همان فیلد؛ پاسخ جدید را بیان کنید.";
       return true;
