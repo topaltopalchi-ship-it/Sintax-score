@@ -1111,7 +1111,7 @@
     // Full names can arrive in separate recognition results; allow a short joining window.
     const codeDigits=step.key==="code"?reportNormalizeDigits(combined).replace(/\D/g,""):"";
     const codeComplete=step.key==="code"&&(codeDigits.length===6||!!reportPersianIntegerValue(combined));
-    const waitMs=isName?1500:(step.key==="code"?(codeComplete?250:900):(step.key==="date"?1200:900));
+    const waitMs=isName?450:(step.key==="code"?(codeComplete?0:450):250);
     const nextTimer=window.setTimeout(()=>{
       const complete=(isName?reportPatientNameBuffer:reportPatientStepBuffer).trim();
       if(!complete)return;
