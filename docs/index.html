@@ -1033,7 +1033,8 @@
   // Report mode: six free-dictation sections; physician reviews and confirms structured fields.
   let reportActive=false, reportModeSelected=false, reportSectionIndex=0;
   let reportPatientStepIndex=0, reportPatientAwaitingConfirmation=false, reportPatientStarted=false, reportPatientRetryPending=false, reportPatientNameBuffer="", reportPatientNameTimer=null, reportPatientStepBuffer="", reportPatientStepTimer=null, reportCorrectionNameBuffer="", reportCorrectionNameTimer=null;
-  let reportLastCommittedField=null, reportCorrectionPending=null;
+  let reportLastCommittedField=null, reportCorrectionPending=null, reportCommittedFieldHistory=[], reportCorrectionHistoryIndex=-1;
+  function reportRememberCommittedField(field){reportLastCommittedField=field;reportCommittedFieldHistory.push(field);reportCorrectionHistoryIndex=reportCommittedFieldHistory.length-1;}
   let reportPciPending=null;
   const reportTranscripts={};
   let reportDetailPending=null, reportDetailBuffer="", reportDetailAwaitingConfirmation=false, reportMissingFieldPending=null, reportMissingFieldBuffer="";
@@ -1059,7 +1060,7 @@
     }
     return {ok:true,value};
   }
-  function reportCommitDetail(raw){if(!reportDetailPending)return;const field=reportDetailPending.fields[0],parsed=reportParseDetailValue(raw,field.suffix);if(!parsed.ok){$("reportSectionStatus").textContent=parsed.reason;return;}const input=document.querySelector('[data-vessel="'+reportDetailPending.index+field.suffix+'"]');if(!input){$("reportSectionStatus").textContent="فیلد مقصد پیدا نشد؛ پاسخ ثبت نشد.";return;}input.value=parsed.value;input.dispatchEvent(new Event("input",{bubbles:true}));reportLastCommittedField={kind:"detail",input,suffix:field.suffix};$("reportDictation").value="";reportDetailPending.fields.shift();reportAskNextDetail();}
+  function reportCommitDetail(raw){if(!reportDetailPending)return;const field=reportDetailPending.fields[0],parsed=reportParseDetailValue(raw,field.suffix);if(!parsed.ok){$("reportSectionStatus").textContent=parsed.reason;return;}const input=document.querySelector('[data-vessel="'+reportDetailPending.index+field.suffix+'"]');if(!input){$("reportSectionStatus").textContent="فیلد مقصد پیدا نشد؛ پاسخ ثبت نشد.";return;}input.value=parsed.value;input.dispatchEvent(new Event("input",{bubbles:true}));reportRememberCommittedField({kind:"detail",input,suffix:field.suffix});$("reportDictation").value="";reportDetailPending.fields.shift();reportAskNextDetail();}
   function reportSubmitDetailFromBox(){const answer=$("reportDictation").value;if(reportPciPending){reportCommitPciStep(answer);return;}if(reportDetailPending){reportCommitDetail(answer);return;}if(reportMissingFieldPending){reportCommitMissingSectionField(answer);return;}if(!String(answer||"").trim()){$("reportSectionStatus").textContent="ابتدا پاسخ پزشک را وارد یا بیان کنید.";return;}reportSaveSection();$("reportSectionStatus").textContent="پاسخ تکمیلی ذخیره شد؛ خانه‌های اختصاصی را بازبینی کنید.";}
 
   const reportSections=[
@@ -1217,7 +1218,7 @@
         input.checked=true;
         input.dispatchEvent(new Event("input",{bubbles:true}));
         input.dispatchEvent(new Event("change",{bubbles:true}));
-        reportLastCommittedField={kind:"checkbox",input,label:label||key};
+        reportRememberCommittedField({kind:"checkbox",input,label:label||key});
         matched.push(label||key);
       }
     });
@@ -1280,7 +1281,7 @@
     const result=total+current;
     return seen&&Number.isInteger(result)&&result>=100000&&result<=999999?String(result):null;
   }
-  function reportCommitPatientStep(answerOverride){if(reportSections[reportSectionIndex]?.key!=="patient")return false;const step=reportPatientSteps[reportPatientStepIndex];if(!step)return false;const input=document.querySelector('[data-report="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد پیدا نشد؛ پاسخ ثبت نشد. مراحل جلو نمی‌روند تا مقصد درست شود.";return false;}const answer=String(answerOverride??$("reportDictation").value??"").trim();if(!answer){$("reportSectionStatus").textContent="پاسخی دریافت نشد؛ همین فیلد در انتظار گفتار است.";return false;}let value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ دوباره بیان کنید.";return true;}if(step.key==="date"){const digits=value.replace(/[^0-9]/g," ");const parts=digits.trim().split(/\s+/).filter(Boolean);if(parts.length!==3){const spoken=reportSpokenNumberGroups(value);if(spoken.length===3)parts.splice(0,parts.length,...spoken.map(String));}if(parts.length!==3){$("reportSectionStatus").textContent="تاریخ کامل دریافت نشد؛ روز، ماه و سال را دوباره بگویید. پاسخ قبلی پاک نشده است.";return false;}const day=Number(parts[0]),month=Number(parts[1]),year=Number(parts[2]);if(!Number.isInteger(day)||!Number.isInteger(month)||!Number.isInteger(year)||year<1300||year>1500||month<1||month>12||day<1||day>31){$("reportSectionStatus").textContent="تاریخ شمسی معتبر نیست؛ روز، ماه و سال را دوباره بگویید. پاسخ قبلی حفظ شد.";return false;}value=String(year)+"/"+String(month).padStart(2,"0")+"/"+String(day).padStart(2,"0");}if(step.key==="fileNumber"){const digits=value.replace(/\D/g,"");if(digits.length<2||digits.length%2!==0){const spoken=reportSpokenNumberGroups(value);if(spoken.length>=2&&spoken.every(n=>n>=0&&n<=99))value=spoken.map(n=>String(n).padStart(2,"0")).join("");}const groupedDigits=value.replace(/\D/g,"");if(groupedDigits.length<2||groupedDigits.length%2!==0){$("reportSectionStatus").textContent="شماره پرونده کامل دریافت نشد؛ رقم‌ها را دو تا دو تا دوباره بگویید. پاسخ قبلی حفظ شد.";return false;}value=groupedDigits.match(/.{1,2}/g).join(" ");}if(step.key==="code"){let codeDigits=value.replace(/\D/g,"");if(codeDigits.length!==6){const spokenCode=reportPersianIntegerValue(value);if(spokenCode)codeDigits=spokenCode;}if(codeDigits.length!==6){$("reportSectionStatus").textContent="کد بیمار کامل تشخیص داده نشد؛ شش رقم باید دقیقاً کامل باشد. همان کد را دوباره بیان کنید؛ مرحله بعد تا ثبت کد جلو نمی‌رود.";return false;}value=codeDigits;}if(step.key==="age"){let nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));if(nums.length!==1)nums=reportSpokenNumberGroups(value);if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن کامل دریافت نشد؛ سن را دوباره به عدد یا حروف بیان کنید. پاسخ قبلی حفظ شد.";return false;}input.value=String(nums[0]);}else input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));reportLastCommittedField={kind:"patient",input,step};$("reportDictation").value="";reportPatientStepBuffer="";if(reportPatientStepTimer)clearTimeout(reportPatientStepTimer);reportPatientStepTimer=null;if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;reportPatientNameBuffer="";reportPatientStepIndex++;if(reportPatientStepIndex>=reportPatientSteps.length){reportTranscripts.patient=reportPatientSteps.map(item=>{const key=(item.key==="patientFirstName"||item.key==="patientLastName")?"patientName":item.key;return document.querySelector('[data-report="'+key+'"]')?.value||"";}).filter((value,index,array)=>value&&array.indexOf(value)===index).join("، ");$("reportSectionStatus").textContent="مشخصات بیمار ثبت شد؛ همه خانه‌ها برای اصلاح دستی در دسترس هستند.";reportMove(1);return true;}reportSpeakPrompt();return true;}
+  function reportCommitPatientStep(answerOverride){if(reportSections[reportSectionIndex]?.key!=="patient")return false;const step=reportPatientSteps[reportPatientStepIndex];if(!step)return false;const input=document.querySelector('[data-report="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد پیدا نشد؛ پاسخ ثبت نشد. مراحل جلو نمی‌روند تا مقصد درست شود.";return false;}const answer=String(answerOverride??$("reportDictation").value??"").trim();if(!answer){$("reportSectionStatus").textContent="پاسخی دریافت نشد؛ همین فیلد در انتظار گفتار است.";return false;}let value=reportNormalizeDigits(answer).replace(/^[\s:：=—-]+|[\s،,;؛.]+$/g,"").trim();if(!value){$("reportSectionStatus").textContent="پاسخ خالی است؛ دوباره بیان کنید.";return true;}if(step.key==="date"){const digits=value.replace(/[^0-9]/g," ");const parts=digits.trim().split(/\s+/).filter(Boolean);if(parts.length!==3){const spoken=reportSpokenNumberGroups(value);if(spoken.length===3)parts.splice(0,parts.length,...spoken.map(String));}if(parts.length!==3){$("reportSectionStatus").textContent="تاریخ کامل دریافت نشد؛ روز، ماه و سال را دوباره بگویید. پاسخ قبلی پاک نشده است.";return false;}const day=Number(parts[0]),month=Number(parts[1]),year=Number(parts[2]);if(!Number.isInteger(day)||!Number.isInteger(month)||!Number.isInteger(year)||year<1300||year>1500||month<1||month>12||day<1||day>31){$("reportSectionStatus").textContent="تاریخ شمسی معتبر نیست؛ روز، ماه و سال را دوباره بگویید. پاسخ قبلی حفظ شد.";return false;}value=String(year)+"/"+String(month).padStart(2,"0")+"/"+String(day).padStart(2,"0");}if(step.key==="fileNumber"){const digits=value.replace(/\D/g,"");if(digits.length<2||digits.length%2!==0){const spoken=reportSpokenNumberGroups(value);if(spoken.length>=2&&spoken.every(n=>n>=0&&n<=99))value=spoken.map(n=>String(n).padStart(2,"0")).join("");}const groupedDigits=value.replace(/\D/g,"");if(groupedDigits.length<2||groupedDigits.length%2!==0){$("reportSectionStatus").textContent="شماره پرونده کامل دریافت نشد؛ رقم‌ها را دو تا دو تا دوباره بگویید. پاسخ قبلی حفظ شد.";return false;}value=groupedDigits.match(/.{1,2}/g).join(" ");}if(step.key==="code"){let codeDigits=value.replace(/\D/g,"");if(codeDigits.length!==6){const spokenCode=reportPersianIntegerValue(value);if(spokenCode)codeDigits=spokenCode;}if(codeDigits.length!==6){$("reportSectionStatus").textContent="کد بیمار کامل تشخیص داده نشد؛ شش رقم باید دقیقاً کامل باشد. همان کد را دوباره بیان کنید؛ مرحله بعد تا ثبت کد جلو نمی‌رود.";return false;}value=codeDigits;}if(step.key==="age"){let nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));if(nums.length!==1)nums=reportSpokenNumberGroups(value);if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن کامل دریافت نشد؛ سن را دوباره به عدد یا حروف بیان کنید. پاسخ قبلی حفظ شد.";return false;}input.value=String(nums[0]);}else input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));reportRememberCommittedField({kind:"patient",input,step});$("reportDictation").value="";reportPatientStepBuffer="";if(reportPatientStepTimer)clearTimeout(reportPatientStepTimer);reportPatientStepTimer=null;if(reportPatientNameTimer)clearTimeout(reportPatientNameTimer);reportPatientNameTimer=null;reportPatientNameBuffer="";reportPatientStepIndex++;if(reportPatientStepIndex>=reportPatientSteps.length){reportTranscripts.patient=reportPatientSteps.map(item=>{const key=(item.key==="patientFirstName"||item.key==="patientLastName")?"patientName":item.key;return document.querySelector('[data-report="'+key+'"]')?.value||"";}).filter((value,index,array)=>value&&array.indexOf(value)===index).join("، ");$("reportSectionStatus").textContent="مشخصات بیمار ثبت شد؛ همه خانه‌ها برای اصلاح دستی در دسترس هستند.";reportMove(1);return true;}reportSpeakPrompt();return true;}
   function reportAppendDictation(value){
     const box=$("reportDictation"),incoming=String(value||"").trim();
     if(!incoming)return;
@@ -1932,7 +1933,7 @@
     }
     return {ok:true,value};
   }
-  function reportCommitPciStep(raw){if(!reportPciPending)return false;const step=reportPciSteps[reportPciPending.index];if(!step){reportAskPciStep();return true;}const input=reportPciPending.row?.querySelector('[data-pci="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد این مرحله پیدا نشد؛ پاسخ ثبت نشد.";return true;}const parsed=reportParsePciStepValue(raw,step);if(!parsed.ok){$("reportSectionStatus").textContent=parsed.reason;return true;}input.value=parsed.value;input.dispatchEvent(new Event("input",{bubbles:true}));reportLastCommittedField={kind:"pci",input,step};reportPciPending.index++;reportPciPending.skipped=!!parsed.skipped;$("reportDictation").value="";reportAskPciStep();return true;}
+  function reportCommitPciStep(raw){if(!reportPciPending)return false;const step=reportPciSteps[reportPciPending.index];if(!step){reportAskPciStep();return true;}const input=reportPciPending.row?.querySelector('[data-pci="'+step.key+'"]');if(!input){$("reportSectionStatus").textContent="خانه مقصد این مرحله پیدا نشد؛ پاسخ ثبت نشد.";return true;}const parsed=reportParsePciStepValue(raw,step);if(!parsed.ok){$("reportSectionStatus").textContent=parsed.reason;return true;}input.value=parsed.value;input.dispatchEvent(new Event("input",{bubbles:true}));reportRememberCommittedField({kind:"pci",input,step});reportPciPending.index++;reportPciPending.skipped=!!parsed.skipped;$("reportDictation").value="";reportAskPciStep();return true;}
   function reportRenderPciReview(){
     const review=$("reportPciReview");
     if(reportPciPending){
@@ -2078,8 +2079,12 @@
   function reportHandleCorrectionSpeech(heard){
     const command=normalizeSpeech(heard).toLowerCase().replace(/[\s‌ـ،؛.!؟?]/g,"");
     if(command==="اصلاح"||command==="اصلاحکن"||command==="اصلاحشود"||command==="correct"||command==="correction"){
-      if(reportLastCommittedField){
-        reportCorrectionPending=reportLastCommittedField;
+      if(reportCorrectionPending){
+        reportCorrectionHistoryIndex=Math.max(0,reportCorrectionHistoryIndex-1);
+        reportCorrectionPending=reportCommittedFieldHistory[reportCorrectionHistoryIndex]||reportLastCommittedField;
+      }else if(reportLastCommittedField){
+        reportCorrectionHistoryIndex=reportCommittedFieldHistory.length-1;
+        reportCorrectionPending=reportCommittedFieldHistory[reportCorrectionHistoryIndex]||reportLastCommittedField;
       }else if(reportActive&&reportSections[reportSectionIndex]?.key==="patient"&&reportPatientSteps[reportPatientStepIndex]){
         const step=reportPatientSteps[reportPatientStepIndex],input=document.querySelector('[data-report="'+step.key+'"]');
         if(input)reportCorrectionPending={kind:"patient",input,step};
@@ -2095,7 +2100,7 @@
         reportSetVoiceField(reportCorrectionPending.input,"ready");
         reportCorrectionPending.input.scrollIntoView?.({behavior:"smooth",block:"center"});
       }
-      $("reportPrompt").textContent="🔵 چراغ آبی به فیلد قبلی برگشت؛ پاسخ اصلاح‌شده همان‌جا جایگزین می‌شود.";
+      $("reportPrompt").textContent="🔵 چراغ آبی به فیلد قبلی برگشت؛ با تکرار «اصلاح» یک مرحله دیگر عقب می‌رود.";
       $("reportSectionStatus").textContent="در حال اصلاح فیلد قبلی؛ پاسخ جدید را بیان کنید.";
       return true;
     }
@@ -2121,7 +2126,7 @@
           const corrected=reportCorrectionNameBuffer.trim();reportCorrectionNameBuffer="";reportCorrectionNameTimer=null;
           if(!corrected)return;
           target.input.value=corrected;target.input.dispatchEvent(new Event("input",{bubbles:true}));
-          reportCorrectionPending=null;reportLastCommittedField={kind:"transcript",input:target.input};
+          reportCorrectionPending=null;reportRememberCommittedField({kind:"transcript",input:target.input});
           $("reportSectionStatus").textContent="متن اصلاح‌شده جایگزین شد.";
         },1000);
         $("reportSectionStatus").textContent="متن اصلاح‌شده را بگویید؛ پس از مکث کوتاه جایگزین می‌شود.";
