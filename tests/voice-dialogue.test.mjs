@@ -711,6 +711,9 @@ assert.match(main, /if\(reportCheckSpokenOptions\(heard\)\)return/, "Recognized 
 
 assert.match(main, /input\.checked=true/, "Speaking a recognized checkbox option checks it without toggling an existing selection off.");
 assert.match(main, /Positive perfusion scan.*اسکن پرفیوژن مثبت/, "Persian and English indication names are mapped to the same checkbox.");
+assert.match(main, /آنژین استیبل.*درد قفسه سینه پایدار/, "Stable angina accepts common Persian phonetic variants.");
+assert.match(main, /آنژین آنستابل.*درد قفسه سینه ناپایدار/, "Unstable angina accepts common Persian phonetic variants.");
+assert.match(main, /اسکن هسته ای مثبت.*تست پرفیوژن مثبت/, "Positive perfusion scan accepts common spoken variants.");
 assert.match(main, /Familial CAD.*سابقه خانوادگی بیماری قلبی/, "Persian family-history terms select the matching risk checkbox.");
 
 assert.match(main, /\{key:"date",prompt:"تاریخ شمسی را به ترتیب روز، ماه، سال/, "Persian date is captured immediately after patient name.");
