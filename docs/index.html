@@ -1148,7 +1148,7 @@
     const prompt=step?step.prompt:(section.enPrompt||section.prompt);
     if(step){
       reportSetVoiceField(document.querySelector('[data-report="'+step.key+'"]'),"ready");
-      $("reportPrompt").textContent="🔵 چراغ آبی: اکنون همین فیلد را بگویید؛ با قرمز شدن چراغ، صحبت را متوقف کنید.";
+      $("reportPrompt").textContent="🔵 چراغ آبی: اکنون همین فیلد را بگویید؛ با قرمز شدن چراغ، صحبت را متوقف کنید. نرم‌افزار هیچ پرسشی مطرح نمی‌کند.";
       $("reportSectionStatus").textContent="ثبت خودکار مورد "+(reportPatientStepIndex+1)+" از "+reportPatientSteps.length+"؛ پس از مکث کافی، گفتار در خانهٔ مربوط ذخیره می‌شود. همهٔ خانه‌ها قابل اصلاح دستی هستند.";
       return;
     }
