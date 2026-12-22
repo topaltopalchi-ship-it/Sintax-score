@@ -2103,22 +2103,42 @@
           const nums=[...value.matchAll(/\d+/g)].map(m=>Number(m[0]));
           if(nums.length!==1||!Number.isInteger(nums[0])||nums[0]<0||nums[0]>120){$("reportSectionStatus").textContent="سن اصلاح‌شده باید عدد صحیح صفر تا ۱۲۰ باشد؛ دوباره بگویید.";return true;}
           parsed={ok:true,value:String(nums[0])};
+        }else if(target.step.key==="code"){
+          const digits=value.replace(/\D/g,"");
+          if(digits.length!==6){$("reportSectionStatus").textContent="کد باید دقیقاً شش رقم باشد؛ شش رقم را دوباره و پیوسته بگویید. خانه کد هنوز تغییر نکرده است.";return true;}
+          parsed={ok:true,value:digits};
+        }else if(target.step.key==="fileNumber"){
+          const digits=value.replace(/\D/g,"");
+          if(digits.length<2||digits.length%2!==0){$("reportSectionStatus").textContent="شماره پرونده باید رقم‌های زوج داشته باشد؛ دوباره دو رقم دو رقم بگویید.";return true;}
+          parsed={ok:true,value:digits.match(/.{2}/g).join(" ")};
+        }else if(target.step.key==="date"){
+          const parts=value.replace(/[.\-]/g,"/").replace(/\s+/g,"/").split("/").filter(Boolean);
+          if(parts.length!==3){$("reportSectionStatus").textContent="تاریخ را روز، ماه، سال بگویید؛ مثلاً ۳۰ ۹ ۱۴۰۵.";return true;}
+          const [day,month,year]=parts.map(Number);
+          if(day<1||day>31||month<1||month>12||year<1300||year>1500){$("reportSectionStatus").textContent="تاریخ معتبر نیست؛ دوباره بیان کنید.";return true;}
+          parsed={ok:true,value:String(year)+"/"+String(month).padStart(2,"0")+"/"+String(day).padStart(2,"0")};
         }else parsed={ok:!!value,value};
       }else if(target.kind==="detail")parsed=reportParseDetailValue(heard,target.suffix);
       else if(target.kind==="pci")parsed=reportParsePciStepValue(heard,target.step);
       if(!parsed?.ok){$("reportSectionStatus").textContent=parsed?.reason||"پاسخ اصلاح‌شده معتبر نیست؛ دوباره بگویید.";return true;}
-      target.input.value=parsed.value;target.input.dispatchEvent(new Event("input",{bubbles:true}));
+      target.input.value=parsed.value;
+      if(target.kind==="patient"&&["date","age","fileNumber","code"].includes(target.step.key)){
+        target.input.dir="ltr";target.input.style.direction="ltr";target.input.style.unicodeBidi="isolate";target.input.style.textAlign="left";
+      }
+      target.input.dispatchEvent(new Event("input",{bubbles:true}));
+      target.input.dispatchEvent(new Event("change",{bubbles:true}));
       reportCorrectionPending=null;reportLastCommittedField=target;$("reportDictation").value="";
       $("reportSectionStatus").textContent="پاسخ قبلی اصلاح و در همان خانه جایگزین شد.";
       if(target.kind==="patient")reportSpeakPrompt();else if(target.kind==="detail")reportAskNextDetail();else if(target.kind==="pci")reportAskPciStep();
       return true;
     }
     if(command==="اصلاح"||command==="اصلاحکن"||command==="اصلاحشود"||command==="correct"||command==="correction"){
-      if(reportLastCommittedField){
-        reportCorrectionPending=reportLastCommittedField;
-      }else if(reportActive&&reportSections[reportSectionIndex]?.key==="patient"){
-        const step=reportPatientSteps[reportPatientStepIndex],input=step?document.querySelector('[data-report="'+step.key+'"]'):null;
+      if(reportActive&&reportSections[reportSectionIndex]?.key==="patient"&&reportPatientSteps[reportPatientStepIndex]){
+        const step=reportPatientSteps[reportPatientStepIndex],input=document.querySelector('[data-report="'+step.key+'"]');
         if(input)reportCorrectionPending={kind:"patient",input,step};
+        else if(reportLastCommittedField)reportCorrectionPending=reportLastCommittedField;
+      }else if(reportLastCommittedField){
+        reportCorrectionPending=reportLastCommittedField;
       }else if(reportActive&&String($("reportDictation").value||"").trim()){
         reportCorrectionPending={kind:"transcript",input:$("reportDictation")};
       }else{
