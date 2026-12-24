@@ -29,19 +29,28 @@
     if (bar) bar.value = Math.max(0, Math.min(100, value));
   }
   async function ensureServiceWorker() {
-    if (!("serviceWorker" in navigator) || !("caches" in window))
-      throw new Error("مرورگر از ذخیره‌سازی آفلاین پشتیبانی نمی‌کند.");
-    await navigator.serviceWorker.register("./sw.js?v=54", { updateViaCache: "none" });
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await new Promise(resolve => {
-        const done = () => {
-          navigator.serviceWorker.removeEventListener("controllerchange", done);
-          resolve();
-        };
-        navigator.serviceWorker.addEventListener("controllerchange", done, { once: true });
-        if (navigator.serviceWorker.controller) done();
-      });
+    if (!("caches" in window))
+      throw new Error("مرورگر از ذخیره‌سازی محلی فایل‌ها پشتیبانی نمی‌کند.");
+    if (!("serviceWorker" in navigator)) {
+      setStatus("ذخیره‌سازی آفلاین در دسترس نیست؛ دانلود مستقیم ادامه می‌یابد.");
+      return false;
+    }
+    const timeout = (promise, label) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(label)), 10000))
+    ]);
+    try {
+      await timeout(
+        navigator.serviceWorker.register("./sw.js?v=55", { updateViaCache: "none" }),
+        "ثبت سرویس‌ورکر زمان‌بر شد."
+      );
+      await timeout(navigator.serviceWorker.ready, "آماده‌سازی سرویس‌ورکر زمان‌بر شد.");
+      // CacheStorage and fetch work without a controlling service worker.
+      // Never wait indefinitely for controllerchange on mobile browsers.
+      return Boolean(navigator.serviceWorker.controller);
+    } catch (error) {
+      setStatus("سرویس‌ورکر آماده نشد؛ دانلود مستقیم فایل‌ها ادامه می‌یابد.");
+      return false;
     }
   }
   async function cacheAsset(cache, asset, index) {
@@ -54,27 +63,33 @@
     }
     setStatus("دریافت فایل " + (index + 1) + " از " + ASSETS.length + ": " + asset.name);
     const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok || !response.body) throw new Error("دریافت فایل ناموفق بود: " + asset.name);
-    const reader = response.body.getReader();
-    const chunks = [];
-    let received = 0;
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      chunks.push(part.value);
-      received += part.value.byteLength;
-      const before = ASSETS.slice(0, index).reduce((n, a) => n + a.size, 0);
-      setProgress((before + Math.min(received, asset.size)) / TOTAL_BYTES * 100);
+    if (!response.ok) throw new Error("دریافت فایل ناموفق بود: " + asset.name);
+    let bytes;
+    if (response.body && typeof response.body.getReader === "function") {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        chunks.push(part.value);
+        received += part.value.byteLength;
+        const before = ASSETS.slice(0, index).reduce((n, a) => n + a.size, 0);
+        setProgress((before + Math.min(received, asset.size)) / TOTAL_BYTES * 100);
+      }
+      if (received !== asset.size) throw new Error("اندازه فایل معتبر نیست: " + asset.name);
+      bytes = new Uint8Array(received);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    } else {
+      bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.byteLength !== asset.size) throw new Error("اندازه فایل معتبر نیست: " + asset.name);
     }
-    if (received !== asset.size) throw new Error("اندازه فایل معتبر نیست: " + asset.name);
-    const bytes = new Uint8Array(received);
-    let offset = 0;
-    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
     await cache.put(key, new Response(bytes, { headers: { "Content-Type": "application/octet-stream" } }));
     setProgress((ASSETS.slice(0, index + 1).reduce((n, a) => n + a.size, 0)) / TOTAL_BYTES * 100);
   }
   async function cacheRuntime() {
-    const appCache = await caches.open("cardio-voice-app-v54");
+    const appCache = await caches.open("cardio-voice-app-v122");
     for (const name of RUNTIME) {
       const url = new URL("./tts/onnxruntime/" + name, document.baseURI).href;
       if (await appCache.match(url)) continue;
@@ -177,9 +192,15 @@
     if (navigator.storage && navigator.storage.persist) {
       try { await navigator.storage.persist(); } catch (_) {}
     }
-    const estimate = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
-    if (estimate && estimate.quota - (estimate.usage || 0) < (TOTAL_BYTES + 34 * 1024 * 1024) * 1.2)
-      throw new Error("فضای خالی گوشی کافی نیست؛ دست‌کم ۷۵ مگابایت فضای آزاد لازم است.");
+    let estimate = null;
+    if (navigator.storage && navigator.storage.estimate) {
+      try { estimate = await navigator.storage.estimate(); } catch (_) {}
+    }
+    const quota = estimate && Number(estimate.quota);
+    const usage = estimate && Number(estimate.usage || 0);
+    if (Number.isFinite(quota) && Number.isFinite(usage) &&
+        quota - usage < (TOTAL_BYTES + 34 * 1024 * 1024) * 1.2)
+      throw new Error("فضای ذخیره‌سازی گوشی کافی نیست؛ لطفاً حداقل ۷۵ مگابایت فضای آزاد کنید.");
     const cache = await caches.open(CACHE_NAME);
     setProgress(0);
     for (let i = 0; i < ASSETS.length; i++) await cacheAsset(cache, ASSETS[i], i);
