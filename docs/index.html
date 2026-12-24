@@ -211,7 +211,7 @@
 
   <footer>Cardio Voice · Prototype · اطلاعات این صفحه با بستن یا تازه‌سازی مرورگر پاک می‌شود.</footer>
 </main>
-<script src="./tts/voice-engine.js?v=parisa-v1-24"></script>
+<script src="./tts/voice-engine.js?v=parisa-v1-25"></script>
 <script>
 (() => {
   // Do not reload on service-worker controller changes: doing so can interrupt
@@ -2426,8 +2426,11 @@
   }
   $("downloadPersianVoice").addEventListener("click", async () => {
     const button = $("downloadPersianVoice");
+    const originalLabel = button.textContent;
     button.disabled = true;
-    status("دریافت فایل‌های صدای فارسی آغاز شد؛ صفحه را نبندید.");
+    button.textContent = "در حال آماده‌سازی دانلود...";
+    $("ttsStatus").textContent = "در حال آماده‌سازی؛ دانلود صدای فارسی به‌زودی آغاز می‌شود...";
+    status("در حال آماده‌سازی دانلود صدای فارسی؛ لطفاً صفحه را باز نگه دارید.");
     try {
       await window.PersianTTS.downloadAndInitialize();
       syncTtsControls(true);
@@ -2435,6 +2438,7 @@
     } catch (error) {
       $("ttsStatus").textContent = "دانلود یا راه‌اندازی ناموفق بود: " + (error && error.message ? error.message : "خطای نامشخص");
       button.disabled = false;
+      button.textContent = originalLabel;
     }
   });
   window.addEventListener("persian-tts-ready", () => syncTtsControls(true));
